@@ -9,7 +9,7 @@ import {
   type NewsletterSource
 } from '@/lib/marketing/consent';
 import { newsletterEmailHash } from '@/lib/marketing/email-address';
-import { screenSubscriberAgainstAttio, type AttioRestrictionConfig, type RestrictionResult } from '@/lib/marketing/attio-restrictions';
+import { screenSubscriber, type HubSpotRestrictionConfig, type RestrictionResult } from '@/lib/marketing/hubspot-restrictions';
 import {
   applyResendSyncPlan,
   readRemoteContact,
@@ -22,10 +22,10 @@ import type { MarketingStore, ReconciliationRow } from '@/lib/marketing/marketin
 export type NewsletterDeps = {
   store: MarketingStore;
   resend: MarketingResendConfig;
-  attio: AttioRestrictionConfig | null;
+  crm: HubSpotRestrictionConfig | null;
   pepper: string;
   siteUrl: string;
-  screen?: (email: string, config: AttioRestrictionConfig | null) => Promise<RestrictionResult>;
+  screen?: (email: string, config: HubSpotRestrictionConfig | null) => Promise<RestrictionResult>;
   readRemote?: typeof readRemoteContact;
   applyPlan?: typeof applyResendSyncPlan;
   sendConfirmation?: typeof sendConfirmationEmail;
@@ -90,12 +90,12 @@ export async function requestNewsletterSubscription(deps: NewsletterDeps, input:
 
 export async function confirmNewsletterSubscription(deps: NewsletterDeps, input: { rawToken: string; ip: string | null; userAgent: string | null }) {
   const tokenHash = hashConfirmationToken(input.rawToken);
-  // Resolve the address without consuming the token, screen it against Attio, then record the
+  // Resolve the address without consuming the token, screen it against HubSpot, then record the
   // confirmation together with the screening decision in one atomic write.
   const peek = await deps.store.peekConfirmationToken(tokenHash);
   if (peek.state !== 'valid' || !peek.email) return { outcome: peek.state };
 
-  const restriction = await (deps.screen ?? screenSubscriberAgainstAttio)(peek.email, deps.attio);
+  const restriction = await (deps.screen ?? screenSubscriber)(peek.email, deps.crm);
   const confirmed = await deps.store.confirmSubscription({
     p_token_hash: tokenHash,
     p_ip_hash: hashPart(input.ip, deps.pepper, 'ip'),
@@ -146,18 +146,18 @@ function toLocal(row: ReconciliationRow, restriction: RestrictionResult['decisio
 
 /**
  * Bring one person's provider state in line with local state. Re-screens restrictions every time
- * for anyone who would receive email, so a restriction ChatGPT adds in Attio applies before the
+ * for anyone who would receive email, so a restriction ChatGPT adds in HubSpot applies before the
  * next broadcast. A restriction-only hold that clears is released here (and only here).
  */
 export async function syncOneSubscriber(deps: NewsletterDeps, row: ReconciliationRow): Promise<{ outcome: string; detail?: string }> {
-  const screen = deps.screen ?? screenSubscriberAgainstAttio;
-  // Only a hold caused by an unreachable Attio is re-screened for automatic release.
+  const screen = deps.screen ?? screenSubscriber;
+  // Only a hold caused by an unreachable HubSpot is re-screened for automatic release.
   const restrictionOnlyHold = row.status === 'held' && row.hold_reason === 'restriction_check_unavailable';
   const reachable = row.status === 'subscribed' || restrictionOnlyHold;
 
   let restriction: RestrictionResult | null = null;
   if (reachable) {
-    restriction = await screen(row.email, deps.attio);
+    restriction = await screen(row.email, deps.crm);
     if (restriction.decision !== 'clear') {
       const reason = restriction.decision === 'restricted' ? 'restricted_organisation' : restriction.decision === 'ambiguous' ? 'ambiguous_organisation' : 'restriction_check_unavailable';
       await removeFromDistributionIfPresent(deps, row);

@@ -24,7 +24,7 @@ export function emailDomain(email: string): string {
 
 /**
  * Consumer mailbox domains. A subscriber on one of these has no organisational association that a
- * domain can reveal, so restriction screening relies on an Attio person match only.
+ * domain can reveal, so restriction screening relies on a HubSpot contact match only.
  */
 const PERSONAL_MAILBOX_DOMAINS = new Set([
   'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'icloud.com',

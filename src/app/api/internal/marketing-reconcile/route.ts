@@ -17,7 +17,7 @@ function authorised(request: Request): boolean {
 }
 
 /**
- * Proportionate reconciliation for gaps in webhook coverage: re-screens Attio restrictions for
+ * Proportionate reconciliation for gaps in webhook coverage: re-screens HubSpot restrictions for
  * everyone who would receive email, re-reads Resend state, pushes withdrawals outward, holds any
  * person whose systems disagree. Run before every broadcast and on a schedule (every 6 hours).
  * Also returns the audience snapshot used for broadcast audience verification.

@@ -1,7 +1,7 @@
 -- MK Fraud Signals: consent evidence, reconciled subscription state and marketing provider events.
 --
 -- Authority: Supabase is authoritative for consent EVIDENCE and integration event history. Resend is
--- authoritative for operational preferences and suppression; Attio for organisation restrictions.
+-- authoritative for operational preferences and suppression; HubSpot (the CRM) for restrictions.
 -- Everything here lives in a private schema reachable only through the SECURITY DEFINER functions
 -- at the end, which are executable by service_role alone. No anon or authenticated access.
 --
@@ -451,7 +451,7 @@ begin
   if p_outcome = 'synced' and v_sub.status = 'held' and v_sub.hold_reason = 'restriction_check_unavailable'
      and p_restriction_decision = 'clear' and v_sub.consent_confirmed_at is not null
      and (v_sub.unsubscribed_at is null or v_sub.consent_confirmed_at > v_sub.unsubscribed_at) then
-    -- The only automated release: a hold placed solely because Attio could not be reached, now
+    -- The only automated release: a hold placed solely because the CRM (HubSpot) could not be reached, now
     -- screened clear. Restricted and ambiguous holds are released by an operator, never here.
     update marketing.newsletter_subscribers
        set status = 'subscribed', hold_reason = null, restriction_decision = 'clear',

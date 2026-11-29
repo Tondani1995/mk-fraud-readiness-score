@@ -1,4 +1,4 @@
-import { attioRestrictionConfigFromEnv } from '@/lib/marketing/attio-restrictions';
+import { hubspotRestrictionConfigFromEnv } from '@/lib/marketing/hubspot-restrictions';
 import { marketingStore } from '@/lib/marketing/marketing-store';
 import { marketingResendConfigFromEnv } from '@/lib/marketing/resend-marketing';
 import type { NewsletterDeps } from '@/lib/marketing/newsletter-service';
@@ -16,7 +16,7 @@ export function newsletterDepsFromEnv(): NewsletterDeps | null {
   return {
     store: marketingStore(),
     resend,
-    attio: attioRestrictionConfigFromEnv(),
+    crm: hubspotRestrictionConfigFromEnv(),
     pepper,
     siteUrl
   };

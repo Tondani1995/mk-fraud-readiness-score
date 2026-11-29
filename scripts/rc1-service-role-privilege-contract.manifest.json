@@ -1990,7 +1990,7 @@
         "src/lib/marketing/marketing-store.ts"
       ],
       "classification": "MK FRAUD SIGNALS MARKETING CONSENT; service-role only; private marketing schema",
-      "justification": "Read-only token look-up returning the address for a valid, unused, newest token so the Attio restriction screen runs before confirmation. Consumes nothing."
+      "justification": "Read-only token look-up returning the address for a valid, unused, newest token so the HubSpot restriction screen runs before confirmation. Consumes nothing."
     },
     {
       "signature": "public.marketing_confirm_subscription(text,text,text,text,jsonb)",

@@ -4,7 +4,7 @@
  * Authority model (see docs/marketing/mk-fraud-signals-architecture.md):
  *   - Supabase holds consent EVIDENCE and the reconciled subscription state.
  *   - Resend holds operational preferences (global unsubscribe, topic opt-out) and suppression.
- *   - Attio holds commercial relationship and organisation RESTRICTION data.
+ *   - HubSpot (the MK CRM) holds commercial relationship and contact and organisation RESTRICTION data.
  *
  * Two invariants are enforced by every function here:
  *   1. A withdrawal (unsubscribe, topic opt-out), bounce, complaint or explicit suppression is

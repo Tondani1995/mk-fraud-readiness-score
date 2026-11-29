@@ -15,7 +15,7 @@ import type { RemoteContact, ResendSyncPlan } from '@/lib/marketing/subscription
  *
  * Resend API keys are either full access or sending only; there is no contacts-only scope. The
  * marketing key therefore has full access and must be a dedicated key that lives only in the
- * server environment of this project. It is never sent to Attio, ChatGPT or the browser.
+ * server environment of this project. It is never sent to HubSpot, ChatGPT or the browser.
  */
 
 export type MarketingMode = 'disabled' | 'test' | 'live';

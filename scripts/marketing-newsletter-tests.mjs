@@ -19,7 +19,7 @@ import {
   mapResendMarketingEvent,
   planResendContactSync
 } from '../src/lib/marketing/subscription-state.ts';
-import { screenSubscriberAgainstAttio, resetRestrictionCacheForTests } from '../src/lib/marketing/attio-restrictions.ts';
+import { screenSubscriber } from '../src/lib/marketing/hubspot-restrictions.ts';
 import { applyResendSyncPlan, readRemoteContact, MarketingRecipientNotAllowedError } from '../src/lib/marketing/resend-marketing.ts';
 import { verifyResendWebhook } from '../src/lib/reports/email/resend-webhook.ts';
 
@@ -192,53 +192,59 @@ await test('T14', 'invalid webhook signature, stale timestamp and missing header
   assert.match(route, /Never fall back to the transactional RESEND_WEBHOOK_SECRET/);
 });
 
-// ---------------------------------------------------------------- Attio restriction screen (HTTP mocked)
-function attioFetch({ restricted = [], excluded = [], people = [], companies = [], fail = false }) {
+// ---------------------------------------------------------------- HubSpot restriction screen (HTTP mocked)
+function hubspotFetch({ contacts = [], associations = {}, domainCompanies = [], companyRestrictions = {}, propertyExists = true, fail = false }) {
   const calls = [];
   const fetchImpl = async (url, init) => {
-    calls.push({ url, body: JSON.parse(init.body) });
+    const body = init.body ? JSON.parse(init.body) : undefined;
+    calls.push({ method: init.method, url, body });
     if (fail) return new Response('{}', { status: 503 });
-    if (url.includes('/lists/RESTRICTED/entries/query')) return Response.json({ data: restricted.map((id) => ({ parent_record_id: id })) });
-    if (url.includes('/lists/REGISTER/entries/query')) return Response.json({ data: excluded.map((id) => ({ parent_record_id: id })) });
-    if (url.includes('/objects/people/records/query')) return Response.json({ data: people });
-    if (url.includes('/objects/companies/records/query')) return Response.json({ data: companies });
+    const u = new URL(url);
+    if (u.pathname.startsWith('/crm/v3/properties/companies/')) return propertyExists ? Response.json({ name: 'mk_commercial_restriction' }) : new Response('{}', { status: 404 });
+    if (u.pathname === '/crm/v3/objects/contacts/search') return Response.json({ results: contacts });
+    if (u.pathname.startsWith('/crm/v4/objects/contacts/')) {
+      const id = u.pathname.split('/')[5];
+      return Response.json({ results: (associations[id] ?? []).map((toObjectId) => ({ toObjectId })) });
+    }
+    if (u.pathname === '/crm/v3/objects/companies/search') return Response.json({ results: domainCompanies.map((id) => ({ id })) });
+    if (u.pathname === '/crm/v3/objects/companies/batch/read') return Response.json({ results: body.inputs.map(({ id }) => ({ id, properties: { mk_commercial_restriction: companyRestrictions[id] ?? null } })) });
     return new Response('{}', { status: 404 });
   };
   return { fetchImpl, calls };
 }
-const attioConfig = (fetchImpl) => ({ token: 't', restrictedListId: 'RESTRICTED', commercialRegisterListId: 'REGISTER', exclusionStatusAttribute: 'relationship_status', exclusionStatuses: ['Excluded'], fetchImpl });
-const person = (id, companyIds) => ({ id: { record_id: id }, values: { company: companyIds.map((c) => ({ target_record_id: c })) } });
-const company = (id) => ({ id: { record_id: id } });
+const hubspotConfig = (fetchImpl) => ({ token: 't', companyRestrictionProperty: 'mk_commercial_restriction', restrictedCompanyValues: ['hold_clearance_required', 'do_not_prospect'], fetchImpl });
+const contact = (id, properties = {}) => ({ id, properties });
 
-await test('T11', 'restricted organisation prevention across both registers, aliases and related people', async () => {
-  resetRestrictionCacheForTests();
-  let mock = attioFetch({ restricted: ['co-restricted'], companies: [company('co-restricted')] });
-  assert.equal((await screenSubscriberAgainstAttio('analyst@restricted-alias.co.za', attioConfig(mock.fetchImpl))).decision, 'restricted', 'domain alias stored on the restricted company');
-  resetRestrictionCacheForTests();
-  mock = attioFetch({ excluded: ['co-excluded'], people: [person('p1', ['co-excluded'])] });
-  assert.equal((await screenSubscriberAgainstAttio('someone@gmail.com', attioConfig(mock.fetchImpl))).decision, 'restricted', 'personal mailbox linked to an excluded company in the commercial register');
-  const registerCall = mock.calls.find((c) => c.url.includes('/lists/REGISTER/'));
-  assert.deepEqual(registerCall.body.filter, { $or: [{ relationship_status: { status: { $eq: 'Excluded' } } }] });
-  resetRestrictionCacheForTests();
-  mock = attioFetch({ restricted: ['p9'], people: [person('p9', [])] });
-  assert.equal((await screenSubscriberAgainstAttio('named@person.co.za', attioConfig(mock.fetchImpl))).decision, 'restricted', 'restricted person record');
+await test('T11', 'restricted prevention from HubSpot: company register (incl. alias domains), linked companies and contact flags', async () => {
+  let mock = hubspotFetch({ domainCompanies: ['co1'], companyRestrictions: { co1: 'hold_clearance_required' } });
+  assert.equal((await screenSubscriber('analyst@restricted-alias.co.za', hubspotConfig(mock.fetchImpl))).decision, 'restricted', 'domain or alias domain on a restricted company');
+  const domainSearch = mock.calls.find((c) => c.url.endsWith('/crm/v3/objects/companies/search'));
+  assert.ok(JSON.stringify(domainSearch.body).includes('hs_additional_domains'), 'alias domains are searched');
+  mock = hubspotFetch({ contacts: [contact('p1')], associations: { p1: ['co2'] }, companyRestrictions: { co2: 'do_not_prospect' } });
+  assert.equal((await screenSubscriber('someone@gmail.com', hubspotConfig(mock.fetchImpl))).decision, 'restricted', 'personal mailbox linked to a restricted company');
+  for (const flags of [{ mk_marketing_classification: 'do_not_market' }, { mk_recommended_contact_motion: 'do_not_contact' }, { mk_recommended_contact_motion: 'hold_current_recruitment' }, { hs_email_optout: 'true' }]) {
+    mock = hubspotFetch({ contacts: [contact('p9', flags)] });
+    assert.equal((await screenSubscriber('named@person.co.za', hubspotConfig(mock.fetchImpl))).decision, 'restricted', JSON.stringify(flags));
+  }
 });
 
-await test('T11b', 'ambiguous associations and Attio outages fail closed', async () => {
-  resetRestrictionCacheForTests();
-  let mock = attioFetch({ people: [person('p1', []), person('p2', [])] });
-  assert.equal((await screenSubscriberAgainstAttio('dup@co.za', attioConfig(mock.fetchImpl))).decision, 'ambiguous');
-  resetRestrictionCacheForTests();
-  mock = attioFetch({ companies: [company('a'), company('b')] });
-  assert.equal((await screenSubscriberAgainstAttio('x@shared.co.za', attioConfig(mock.fetchImpl))).decision, 'ambiguous');
-  resetRestrictionCacheForTests();
-  mock = attioFetch({ fail: true });
-  assert.equal((await screenSubscriberAgainstAttio('x@any.co.za', attioConfig(mock.fetchImpl))).decision, 'unchecked');
-  assert.equal((await screenSubscriberAgainstAttio('x@any.co.za', null)).decision, 'unchecked', 'missing configuration is never "clear"');
-  resetRestrictionCacheForTests();
-  mock = attioFetch({});
-  assert.equal((await screenSubscriberAgainstAttio('new@unknown.co.za', attioConfig(mock.fetchImpl))).decision, 'clear');
-  assert.ok(mock.calls.every((c) => c.url.includes('/query')), 'the screen only reads');
+await test('T11b', 'ambiguous matches, missing register and HubSpot outages fail closed; the screen only reads', async () => {
+  let mock = hubspotFetch({ contacts: [contact('p1'), contact('p2')] });
+  assert.equal((await screenSubscriber('dup@co.za', hubspotConfig(mock.fetchImpl))).decision, 'ambiguous');
+  mock = hubspotFetch({ contacts: [contact('p1', { mk_marketing_classification: 'needs_review' })] });
+  assert.equal((await screenSubscriber('review@co.za', hubspotConfig(mock.fetchImpl))).decision, 'ambiguous');
+  mock = hubspotFetch({ propertyExists: false });
+  const missing = await screenSubscriber('x@any.co.za', hubspotConfig(mock.fetchImpl));
+  assert.equal(missing.decision, 'unchecked');
+  assert.equal(missing.evidence.detail, 'restriction_property_missing', 'no company register in HubSpot means hold, never clear');
+  mock = hubspotFetch({ fail: true });
+  assert.equal((await screenSubscriber('x@any.co.za', hubspotConfig(mock.fetchImpl))).decision, 'unchecked');
+  assert.equal((await screenSubscriber('x@any.co.za', null)).decision, 'unchecked', 'missing configuration is never "clear"');
+  mock = hubspotFetch({ domainCompanies: ['co3'] });
+  assert.equal((await screenSubscriber('new@unrestricted.co.za', hubspotConfig(mock.fetchImpl))).decision, 'clear');
+  mock = hubspotFetch({});
+  assert.equal((await screenSubscriber('new@unknown.co.za', hubspotConfig(mock.fetchImpl))).decision, 'clear');
+  assert.ok(mock.calls.every((c) => c.method === 'GET' || /\/(search|batch\/read)$/.test(new URL(c.url).pathname)), 'the screen only reads');
 });
 
 // ---------------------------------------------------------------- Resend adapter (HTTP mocked)
@@ -324,11 +330,12 @@ await test('W2', 'a plan that re-subscribes a withdrawn contact is always detect
   assert.equal(planLiftsProviderWithdrawal({ ...base, setUnsubscribed: true }, remoteOk), false);
 });
 
-await test('S1', 'stale CRM data cannot drive sending: the integration never reads Attio newsletter mirror fields', () => {
+await test('S1', 'stale CRM data cannot drive sending: the integration never reads CRM newsletter mirror fields or writes the CRM', () => {
   for (const file of fs.readdirSync('src/lib/marketing')) {
     const src = fs.readFileSync(path.join('src/lib/marketing', file), 'utf8');
     assert.doesNotMatch(src, /mk_newsletter_(subscription|consent|eligibility)|mk_resend_contact_id|mk_marketing_(sync|suppression|engagement)|mk_last_marketing/i, file);
-    assert.doesNotMatch(src, /method:\s*'(PATCH|PUT|DELETE)'[\s\S]{0,80}api\.attio\.com/, `${file} never writes Attio`);
+    assert.doesNotMatch(src, /api\.attio\.com/, `${file} has no Attio dependency`);
+    if (file === 'hubspot-restrictions.ts') assert.match(src, /hubspot_non_read_call_refused/, 'HubSpot client refuses writes');
   }
 });
 
@@ -378,7 +385,7 @@ if (!pgliteDir) {
   const baseDeps = (overrides = {}) => ({
     store, pepper, siteUrl: 'https://preview.example',
     resend: resendConfig(mock.fetchImpl),
-    attio: null,
+    crm: null,
     screen: async () => ({ decision: 'clear', evidence: { detail: 'test_clear' } }),
     sendConfirmation: async (_c, input) => { sentEmails.push(input); return 'email-x'; },
     tokenBytes: () => `tok_${String(++tokenCounter).padStart(44, '0')}`,
@@ -516,31 +523,31 @@ if (!pgliteDir) {
     assert.ok(healthy.state.segments.includes('seg-qa'));
   });
 
-  await test('T16b', 'Attio outage at confirmation holds; the reconciler releases it automatically once screened clear', async () => {
-    await requestNewsletterSubscription(baseDeps(), input('attio-down@mkfraud.co.za'));
-    const outage = baseDeps({ screen: async () => ({ decision: 'unchecked', evidence: { detail: 'attio_503' } }) });
+  await test('T16b', 'HubSpot outage at confirmation holds; the reconciler releases it automatically once screened clear', async () => {
+    await requestNewsletterSubscription(baseDeps(), input('crm-down@mkfraud.co.za'));
+    const outage = baseDeps({ screen: async () => ({ decision: 'unchecked', evidence: { detail: 'hubspot_503' } }) });
     await confirmNewsletterSubscription(outage, { rawToken: tokenFromLastEmail(), ip: null, userAgent: null });
-    assert.equal((await subRow('attio-down@mkfraud.co.za')).hold_reason, 'restriction_check_unavailable');
+    assert.equal((await subRow('crm-down@mkfraud.co.za')).hold_reason, 'restriction_check_unavailable');
     const healthy = resendMock();
-    const deps = baseDeps({ resend: { ...resendConfig(healthy.fetchImpl), testAllowlist: new Set(['attio-down@mkfraud.co.za']) } });
+    const deps = baseDeps({ resend: { ...resendConfig(healthy.fetchImpl), testAllowlist: new Set(['crm-down@mkfraud.co.za']) } });
     await reconcileNewsletterBatch(deps, 50);
-    assert.equal((await subRow('attio-down@mkfraud.co.za')).status, 'subscribed');
+    assert.equal((await subRow('crm-down@mkfraud.co.za')).status, 'subscribed');
     await reconcileNewsletterBatch(deps, 50);
-    assert.equal((await subRow('attio-down@mkfraud.co.za')).sync_status, 'synced');
+    assert.equal((await subRow('crm-down@mkfraud.co.za')).sync_status, 'synced');
     // ...but a restricted hold is never auto-released.
     await reconcileNewsletterBatch(deps, 50);
     assert.equal((await subRow('qa2@mkfraud.co.za')).status, 'held');
   });
 
-  await test('T11c-DB', 'a restriction added later in Attio holds an existing subscriber and removes them from the segment', async () => {
+  await test('T11c-DB', 'a restriction added later in HubSpot holds an existing subscriber and removes them from the segment', async () => {
     const healthy = resendMock();
-    const deps = baseDeps({ resend: { ...resendConfig(healthy.fetchImpl), testAllowlist: new Set(['attio-down@mkfraud.co.za']) } });
-    await db.query("update marketing.newsletter_subscribers set last_synced_at = now() - interval '2 days' where email = 'attio-down@mkfraud.co.za'");
+    const deps = baseDeps({ resend: { ...resendConfig(healthy.fetchImpl), testAllowlist: new Set(['crm-down@mkfraud.co.za']) } });
+    await db.query("update marketing.newsletter_subscribers set last_synced_at = now() - interval '2 days' where email = 'crm-down@mkfraud.co.za'");
     healthy.state.contact = { id: 'c9', unsubscribed: false };
     healthy.state.topics = [{ id: 'topic-1', subscription: 'opt_in' }];
     healthy.state.segments = ['seg-qa'];
     await reconcileNewsletterBatch({ ...deps, screen: async () => ({ decision: 'restricted', evidence: { detail: 'new_restriction' } }) }, 50);
-    const row = await subRow('attio-down@mkfraud.co.za');
+    const row = await subRow('crm-down@mkfraud.co.za');
     assert.equal(row.status, 'held');
     assert.equal(row.hold_reason, 'restricted_organisation');
     assert.ok(!healthy.state.segments.includes('seg-qa'));
