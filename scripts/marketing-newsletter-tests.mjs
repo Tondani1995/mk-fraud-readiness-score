@@ -41,7 +41,12 @@ await test('T05', 'consent wording is versioned, hashed and identical on screen 
   const sha = consentWordingSha256();
   assert.match(sha, /^[0-9a-f]{64}$/);
   const pinFile = path.join(process.cwd(), 'scripts', 'marketing-consent-wording.pin.json');
-  const pins = fs.existsSync(pinFile) ? JSON.parse(fs.readFileSync(pinFile, 'utf8')) : {};
+  let pins = {};
+  try {
+    pins = JSON.parse(fs.readFileSync(pinFile, 'utf8'));
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw error;
+  }
   if (pins[CONSENT_WORDING_VERSION]) {
     assert.equal(pins[CONSENT_WORDING_VERSION], sha, 'consent wording changed without a new CONSENT_WORDING_VERSION');
   } else if (PINNED_WORDING_SHA === 'pin-on-first-run') {

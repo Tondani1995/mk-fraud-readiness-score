@@ -142,7 +142,6 @@ export async function readRemoteContact(config: MarketingResendConfig, email: st
  */
 export async function applyResendSyncPlan(config: MarketingResendConfig, email: string, plan: Extract<ResendSyncPlan, { action: 'apply' }>, existingContactId: string | null): Promise<{ contactId: string | null }> {
   assertRecipientAllowed(config, email);
-  const encoded = encodeURIComponent(email);
   let contactId = existingContactId;
 
   const must = (result: ResendResult<unknown>, label: string) => {

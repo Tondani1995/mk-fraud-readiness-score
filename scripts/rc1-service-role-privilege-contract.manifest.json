@@ -2256,7 +2256,7 @@
       "src/lib/reports/premium-report-service-core.ts:708:rpc",
       "src/lib/reports/premium-report-service-core.ts:74:rpc"
     ],
-    "fullAstInventorySha256": "dc76254d2b3789384e56ef73c6b18e2f507dbb4cdd4bd4f44ed3ea9440d2ef6d"
+    "fullAstInventorySha256": "b5b9630e4a2d405b5df07bed0bb6d40984d92f4c9d741c0c2cfebbfee34157a6"
   },
   "rc2PrivilegeReview": {
     "reviewedAt": "2026-08-27",
@@ -2789,6 +2789,6 @@
     "affectedCode": "src/lib/marketing/*, src/app/api/newsletter/*, src/app/api/webhooks/resend-events (shared Resend endpoint), src/app/api/internal/marketing-reconcile",
     "productionCustomerImpact": "None until the owner applies the migration and sets MK_MARKETING_MODE and NEXT_PUBLIC_MK_NEWSLETTER_ENABLED; no change to assessment, scoring, ordering, fulfilment, report delivery or the transactional Resend webhook",
     "approvedBy": "PENDING OWNER PRIVILEGE REVIEW (prepared on branch feature/mk-fraud-signals-newsletter-20261127)",
-    "analysisHash": "dc76254d2b3789384e56ef73c6b18e2f507dbb4cdd4bd4f44ed3ea9440d2ef6d"
+    "analysisHash": "b5b9630e4a2d405b5df07bed0bb6d40984d92f4c9d741c0c2cfebbfee34157a6"
   }
 }
