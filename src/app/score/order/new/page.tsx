@@ -80,6 +80,7 @@ export default async function NewOrderPage(props: OrderPageProps) {
   return (
     <ResultChrome assessmentReference={snapshot.assessmentReference}>
       <OrderJourney
+        addressSearchAvailable={Boolean(process.env.GOOGLE_MAPS_PLACES_API_KEY?.trim())}
         tier={tier}
         productLabel={product.label}
         amountDisplay={amountDisplay ? `${amountDisplay} incl. VAT` : ''}

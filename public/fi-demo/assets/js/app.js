@@ -1,6 +1,6 @@
 // Workspace shell: hash router, role, session audit trail and shared helpers.
 import { load } from "./lib/data.js";
-import { date } from "./lib/format.js";
+import { viewingDecisionTime } from "./lib/decision-time.js";
 import { safeDecode } from "./lib/presentation.js";
 import { ORGANISATIONS,resolveOrganisation,workspaceHref,availableRoute,datasetAllowed,sessionKey,validLab,labOrganisation } from "./lib/organisations.js";
 
@@ -60,7 +60,12 @@ toggle.addEventListener("click", () => {
   const nav = document.getElementById("railNav"), open = !nav.classList.contains("open");
   nav.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open));
 });
-if(org.id==="northvale")ctx.load("org/alerts.json").then(g=>{document.getElementById("asOf").textContent=`Decision time ${date(g.as_of)}, 10:00 SAST`;}).catch(()=>{});else document.getElementById("asOf").textContent="Source-record demonstration";
+// Viewing clock only; historical evidence dates and scenario/SLA calculations are unchanged.
+const decisionTime=document.getElementById("asOf");
+function updateDecisionTime(){decisionTime.textContent=viewingDecisionTime();decisionTime.title="Current South African viewing time. Historical evidence and demonstration data retain their source dates.";}
+updateDecisionTime();
+setInterval(updateDecisionTime,1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDecisionTime();});
 
 const VIEWS = {
   overview: () => org.id==="northvale"?import("./views/overview.js"):org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/insurance-enterprise.js"), alerts: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/alerts.js"), investigate: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/investigate.js"),
