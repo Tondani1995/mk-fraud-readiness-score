@@ -416,3 +416,45 @@ body.app { background: #F3F6F4; }
 .investigation-inspector .profile .rel { padding-block:10px; }
 @media(min-width:1181px){.investigate{grid-template-columns:minmax(0,1fr) minmax(300px,32%);}.investigation-canvas{position:sticky;top:100px;}}
 @media(max-width:860px){.investigation-canvas > svg {height:440px;} .graph-header{padding:15px;} .graph-controls{padding:10px 12px;} .graph-hint{font-size:.75rem;}}
+
+/* Executive dashboard: exposure and accountable decisions before diagnostic detail. */
+.executive-summary { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:18px; background:#EAF3EF; border:1px solid #CFDFD6; border-radius:22px; padding:clamp(18px,2.2vw,30px); }
+.exposure-lead { display:grid; gap:8px; align-content:start; min-width:0; }
+.exposure-number { color:#001030; font-weight:500; font-size:clamp(2.35rem,4.2vw,4rem); letter-spacing:-.035em; line-height:1.15; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.exposure-lead p { color:#465862; font-size:.875rem; }
+.exposure-lead details { margin-top:8px; color:#294B5C; font-size:.8125rem; }
+.exposure-lead summary { cursor:pointer; font-weight:500; }
+.exposure-lead details p { margin-top:7px; }
+.executive-metrics { display:grid; gap:1px; background:#CFDFD6; border:1px solid #CFDFD6; border-radius:16px; overflow:hidden; }
+.exec-metric { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 12px; text-decoration:none; background:#FCFDFC; padding:14px 18px; color:var(--ink); }
+.exec-metric:hover {background:#F4F8F5;}
+.exec-metric:focus-visible {outline:2px solid #356760;outline-offset:-3px;}
+.exec-metric > span { font-size:.875rem; font-weight:500; }
+.exec-metric strong {grid-column:2;grid-row:1/3;font-size:1.75rem;font-weight:500;line-height:1.25;align-self:center;color:#294B5C;font-variant-numeric:tabular-nums;}
+.exec-metric small {color:#465862;font-size:.8125rem;}
+.section-line {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+.section-line h2 {font-size:1.3rem;margin-top:3px;}
+.section-line > a {font-size:.875rem;}
+.decision-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+.decision-columns h3 {font-size:.9375rem;margin-bottom:8px;}
+.decision-item {display:grid;gap:5px;position:relative;border:1px solid #D7E2DE;border-radius:12px;padding:14px;color:var(--ink);text-decoration:none;margin-bottom:8px;}
+.decision-item:hover {background:#F3F7F4;border-color:#9DB9AD;}
+.decision-title {font-size:.9375rem;font-weight:500;line-height:1.48;}
+.decision-state {justify-self:start;font-size:.75rem;color:#8A5A00;background:#FDF4E3;border-radius:6px;padding:2px 7px;}
+.decision-state.neutral {color:#356760;background:#EAF3EF;}
+.decision-empty {font-size:.875rem;color:var(--muted);padding:14px;background:#F3F6F4;border-radius:10px;}
+.exposure-row {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:8px 0;text-decoration:none;color:var(--ink);font-size:.875rem;}
+.exposure-row:hover span:first-child {text-decoration:underline;}
+.exposure-row strong {font-weight:500;color:#294B5C;}
+.exposure-row .track {grid-column:1/-1;display:block;height:8px;border-radius:999px;background:#E8EFEB;overflow:hidden;}
+.exposure-row .fill {display:block;height:100%;border-radius:999px;background:#527A78;}
+.executive-bottom {grid-template-columns:minmax(0,1fr);}
+@media(min-width:1600px){.executive-bottom{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}}
+@media(max-width:860px){.executive-summary,.decision-columns{grid-template-columns:minmax(0,1fr);} .executive-summary{gap:16px;} .exec-metric{padding:12px 14px;}}
+/* Consistent shell finish and readable empty states. */
+.rail nav svg {stroke-linecap:round;stroke-linejoin:round;}
+.topbar .tenant {flex-wrap:wrap;}
+.topbar .controls select {min-height:40px;}
+.empty {padding:24px 16px;line-height:1.65;}
+.tablewrap tr:last-child td {border-bottom:0;}
+@media(prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition:none!important;animation:none!important;}}

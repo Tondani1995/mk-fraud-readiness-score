@@ -25,12 +25,14 @@ export async function render(el, r, ctx) {
     <div class="field"><label for="fp">Priority</label><select id="fp"><option value="">All</option>${Object.entries(PRIORITY).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
     <div class="field"><label for="fs">Status</label><select id="fs"><option value="">Open</option>${STATUS.map((s) => `<option>${s}</option>`).join("")}<option value="*">All</option></select></div>
     <div class="field"><label for="fc">Scenario</label><select id="fc"><option value="">All</option>${scen.map((s) => `<option>${esc(s)}</option>`).join("")}</select></div>
-    <p class="small muted" id="qcount" aria-live="polite" style="margin-left:auto"></p>
+    <div class="field"><label for="fd">Review deadline</label><select id="fd"><option value="">All deadlines</option><option value="due">Due or overdue</option></select></div><p class="small muted" id="qcount" aria-live="polite" style="margin-left:auto"></p>
   </div>
   <div class="tablewrap"><table><caption class="sr-only">Alerts</caption><thead><tr><th scope="col">Priority</th><th scope="col">Alert</th><th scope="col">Route</th><th scope="col" class="num">Fraud risk</th><th scope="col">Evidence confidence</th><th scope="col" class="num">Exposure</th><th scope="col">Status</th><th scope="col">Review by</th></tr></thead><tbody id="qbody"></tbody></table></div>`;
+  if (scen.includes(r.query.get("scenario"))) el.querySelector("#fc").value=r.query.get("scenario");
+  if (r.query.get("deadline")==="due") el.querySelector("#fd").value="due";
   const draw = () => {
     const p = el.querySelector("#fp").value, s = el.querySelector("#fs").value, c = el.querySelector("#fc").value;
-    const list = rows.filter((a) => (!p || a.result.intervention_priority === p) && (s === "*" || (s ? a.status === s : a.status !== "Closed")) && (!c || a.scenario === c))
+    const list = rows.filter((a) => (!p || a.result.intervention_priority === p) && (s === "*" || (s ? a.status === s : a.status !== "Closed")) && (!c || a.scenario === c) && (!el.querySelector("#fd").value || ["Overdue","Due today"].includes(slaStatus(a))))
       .sort((x, y) => (x.result.intervention_priority || "P9").localeCompare(y.result.intervention_priority || "P9") || x.sla_due.localeCompare(y.sla_due));
     el.querySelector("#qcount").textContent = `${list.length} alert${list.length === 1 ? "" : "s"}`;
     el.querySelector("#qbody").innerHTML = list.map((a) => `<tr class="clickable" data-id="${esc(a.id)}">
