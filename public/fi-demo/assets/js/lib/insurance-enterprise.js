@@ -15,7 +15,7 @@ export function assessInsurance(key,base,ext,threshold=INSURANCE_RULES[key].thre
  const d=INSURANCE_RULES[key];let rows;
  if(key==="claims"||key==="indemnity"){
   const t=base.tables,events=new Map(t.claims.map(r=>[key==="claims"?r.id:r.incident,r]));
-  rows=calculate(key,t,threshold,true).rows.map(r=>({...r,period:events.get(r.id)?.period||"Unspecified",measureValue:key==="claims"?r.amount:r.delta,entities:explain(key,t,r.id)?.entities||[],externalRefs:r.externalRef?r.externalRef.split(", "):[],owner:d.owner}));
+  rows=calculate(key,t,threshold,true).rows.map(r=>{const claim=events.get(r.id),payout=claim&&t.payout_profiles.find(x=>x.claimant===claim.claimant);return {...r,period:claim?.period||"Unspecified",measureValue:key==="claims"?r.amount:r.delta,entities:explain(key,t,r.id)?.entities||[],refs:[...new Set([...r.refs,...(key==="indemnity"?[claim&&"claims:"+claim.id,payout&&"payout_profiles:"+payout.id].filter(Boolean):[])])],externalRefs:r.externalRef?r.externalRef.split(", "):[],owner:d.owner};});
  }else{
   const t=ext.tables,B=new Map(t[d.baseline].map(r=>[r.event,r])),X=new Map(t[d.external].map(r=>[r.event,r])),groups=new Map();
   for(const a of t[d.actual]){const id=d.mode==="aggregate"?a.group:a.id;if(!groups.has(id))groups.set(id,[]);groups.get(id).push(a);}
