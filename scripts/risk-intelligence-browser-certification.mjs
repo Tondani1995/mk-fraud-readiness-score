@@ -40,6 +40,25 @@ try{
    for(const lab of org==="meridian"?["refunds","loyalty"]:["claims","indemnity"])await run(org+"/"+lab,async()=>{await open(org,"industry?lab="+lab);await width();await capture(org+"-industry-"+lab);});
   }
  }
+
+ await run("Northvale evidence and case-wide investigation",async()=>{
+  await open("northvale","investigate");check(await page.locator("#networkEvidence .network-evidence-metrics > div").count()===4,"evidence metrics");
+  const initial=await page.locator("#g .node").count();check(initial>1,"connected initial network");
+  await page.locator("#networkContext").click();check(await page.locator("#g .node").count()>=initial,"bounded expansion");await width();await capture("northvale-expanded-network");
+  await page.locator("#networkReset").click();check(await page.locator("#g .node").count()===initial,"reset network");
+  await open("northvale","investigate?case=MKC-2026-0042");check((await page.locator("#view").innerText()).includes("9 linked candidate(s)"),"full case scope");check(await page.locator("#g .node").count()===23,"case entity coverage");await capture("northvale-case-network");
+  await open("northvale","investigate?case=invalid");check((await page.locator("#view").innerText()).includes("Case not found"),"invalid case fails closed");
+ });
+ for(const org of ["meridian","asterline"])await run(org+"/evidence investigation",async()=>{
+  await open(org,"investigate");check(await page.locator("#networkEvidence .network-evidence-metrics > div").count()===4,"source metrics");
+  const n=await page.locator("#retGraph .node").count();check(n>1&&n<=36,"bounded default");
+  const start=await page.locator("#retGraph .node[aria-pressed=true]").getAttribute("data-id");
+  const target=await page.locator("#retGraph .node").evaluateAll((els,start)=>els.find(e=>e.dataset.id!==start).dataset.id,start);
+  await page.locator("#retPathTo").selectOption(target);await page.locator("#retTrace").click();check(await page.locator("#retGraph .edge.path").count()>0,"highlighted evidence path");
+  check((await page.locator("#retPathOut").innerText()).includes("relationships"),"path source details");await capture(org+"-evidence-path");
+  await page.locator("#retContext").click();check(await page.locator("#retGraph .node").count()<=72,"bounded expanded network");await width();await capture(org+"-expanded-network");
+  await page.locator("#retReset").click();check(await page.locator("#retGraph .node").count()===n,"reset restores network");
+ });
  const ids=JSON.parse(await readFile("public/fi-demo/data/library/index.json","utf8")).scenarios.map(x=>x.id);
  for(const id of ids)await run("scenario/"+id,async()=>{await open("northvale","library/"+id);check(await page.locator("#detail h2").count()>0,"scenario "+id);if(["PRC-002","RTL-001","INS-001"].includes(id))await capture("scenario-"+id);});
  await run("role and organisation isolation",async()=>{await open("northvale","overview");await page.locator("#roleSel").selectOption("AN-02");await ready();await Promise.all([page.waitForURL("**org=meridian**"),page.locator("#orgSel").selectOption("meridian")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-03","isolated role");await Promise.all([page.waitForURL("**org=northvale**"),page.locator("#orgSel").selectOption("northvale")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-02","preserved role");});

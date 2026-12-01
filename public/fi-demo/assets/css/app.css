@@ -545,3 +545,26 @@ body.app { background: #F3F6F4; }
   .org-select-wrap #orgSel {appearance:auto;-webkit-appearance:auto;}
   .org-select-chevron {display:none;}
 }
+
+/* MK evidence-led investigation instrument. Counts reflect the current canvas, not risk scores. */
+.network-evidence{padding:14px 16px 10px;background:#FCFDFC;border-bottom:1px solid #D7E2DE;}
+.network-evidence-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.network-evidence-metrics>div{display:grid;align-content:start;gap:3px;min-width:0;padding:10px;border:1px solid #D4E1DB;border-radius:11px;background:#F2F7F4;}
+.network-evidence-metrics strong{font-size:1.35rem;line-height:1.2;color:#001030;font-weight:500;font-variant-numeric:tabular-nums;}
+.network-evidence-metrics span{font-size:.6875rem;color:#465862;line-height:1.45;overflow-wrap:anywhere;}
+.network-caveat{font-size:.6875rem;color:#465862;line-height:1.6;max-width:none;margin-top:8px;}
+.network-leads{display:grid;gap:7px;padding-block:10px;border-block:1px solid #D7E2DE;}
+.network-lead{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font:inherit;width:100%;min-height:48px;padding:10px;border-radius:10px;border:1px solid #D4E1DB;background:#F6FAF8;color:#001030;cursor:pointer;}
+.network-lead>span:first-child{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;}
+.network-lead b{font-weight:500;font-size:.8125rem;}
+.network-lead small{color:#465862;font-size:.6875rem;line-height:1.5;}
+.network-lead-action{color:#356760;flex:none;font-size:1.125rem;}
+.network-lead:hover{background:#E1EFE7;border-color:#88AA9E;}
+.network-lead:focus-visible{outline:2px solid #1D3658;outline-offset:2px;}
+.network-path{display:grid;gap:10px;}
+.network-path select{width:100%;min-width:0;}
+.network-path-output{overflow-wrap:anywhere;font-size:.8125rem;}
+.network-path-output ol{display:grid;gap:8px;margin:10px 0;padding-left:20px;}
+.network-path-output li small{display:block;color:#465862;font-size:.75rem;}
+.investigation-canvas .node-alert-count text{font-family:inherit;}
+@media(max-width:640px){.network-evidence{padding:10px 12px;}.network-evidence-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.network-evidence-metrics>div{padding:8px;}.network-evidence-metrics strong{font-size:1.2rem;}.network-lead{min-height:44px;}}

@@ -3,6 +3,7 @@
 // tenders, sites). Measurements and findings are evidence about entities, shown in panels, never as nodes.
 import { esc } from "./format.js";
 import { entityIcon } from "./entity-icons.js";
+import {bundleEvidenceEdges} from "./network-intelligence.js";
 import { nodeLabelLines, spaceNodes, parallelOffsets, edgeCurve, viewportFit } from "./graph-presentation.js";
 
 export const CATEGORY = {
@@ -124,7 +125,7 @@ export function renderSVG(svg, state, ix) {
   const { visible, view, selected, pathEdges, focal } = state;
   const ids = [...visible];
   const vis = new Set(ids);
-  const edges = state.visibleEdges;
+  const edges = state.bundleRelationships?bundleEvidenceEdges(state.visibleEdges,pathEdges||[]):state.visibleEdges;
   const offsets=parallelOffsets(edges);
   const pathSet = new Set((pathEdges || []).map((e) => e.id));
   const pathNodes = new Set((pathEdges || []).flatMap((e) => [e.from, e.to]));
@@ -137,9 +138,11 @@ export function renderSVG(svg, state, ix) {
     let stroke = "#587483", dash = "", w = 1.5, op = 0.82;
     if (e.category === "transaction") { stroke = "#84979B"; w = Math.min(4, 1 + Math.log10(1 + (e.count || 1))); op = 0.6; }
     if (e.method === "probabilistic" || !e.verified) dash = "5 4";
+    if (e.method === "recorded co-occurrence") {stroke="#527C76";dash="5 4";w=1.7;op=.83;}
     if (e.shared_infrastructure) { stroke = "#9BAEA7"; dash = "2 4"; }
-    if (pathSet.has(e.id)) cls.push("path");
-    html += `<path class="${cls.join(" ")}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${edgeCurve(a,b,offsets.get(e.id)||0)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"><title>${esc(e.type)} · ${esc(e.source)}${e.valid_from?" · from "+esc(e.valid_from):e.period?" · cohort "+esc(e.period):""}</title></path>`;
+    if (pathSet.has(e.id)||(e.memberIds||[]).some(id=>pathSet.has(id))) cls.push("path");
+    if(e.bundleCount)w=Math.min(4,1.7+Math.log10(e.bundleCount));
+    html += `<path class="${cls.join(" ")}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${edgeCurve(a,b,offsets.get(e.id)||0)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"><title>${esc(e.type)}${e.bundleCount?" · "+e.bundleCount+" recorded links · "+e.records.length+" distinct references · "+e.bundleSources.length+" source labels · "+e.bundleEvents.length+" event groups":" · "+esc(e.source)+(e.valid_from?" · from "+esc(e.valid_from):e.period?" · cohort "+esc(e.period):"")}</title></path>`;
   }
   for (const id of ids) {
     const n = ix.nodes.get(id), p = state.pos.get(id);
@@ -149,11 +152,12 @@ export function renderSVG(svg, state, ix) {
     const alerted = alertCount>0;
     const fill = id === focal ? "#D4E6DD" : n.shared_infrastructure ? "#F1F4F7" : n.employee ? "#EDF6F4" : "#FFFFFF";
     const stroke = n.shared_infrastructure ? "#B5C0CC" : alerted ? "#2F6B64" : "#1D3658";
-    const cls = ["node"]; if (id === selected) cls.push("sel"); if (pathNodes.has(id)) cls.push("path");
+    const cls = ["node"]; if(alerted)cls.push("alerted"); if (id === selected) cls.push("sel"); if (pathNodes.has(id)) cls.push("path");
     const lines=nodeLabelLines(n.label);
     html += `<g class="${cls.join(" ")}" data-id="${esc(id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" ${state.interactive === false ? 'role="img"' : `tabindex="0" role="button" aria-pressed="${id===selected}"`} aria-label="${esc(TYPE_LABEL[n.type] || n.type)}: ${esc(n.label)}${alerted ? `, linked to ${alertCount} open alert(s)` : ""}"><title>${esc(n.label)} · ${esc(TYPE_LABEL[n.type] || n.type)}</title>`;
     if (alerted) html += `<circle r="${r + 6}" fill="none" stroke="#83B6AA" stroke-width="2.4" class="alert-ring"/>`;
     html += `<circle r="${r}" class="ring" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/><path class="entity-glyph" d="${entityIcon(n.employee && n.type === "person" ? "employee" : n.type)}" transform="translate(-12 -12)" aria-hidden="true"/>`;
+    if(alertCount>0)html+=`<g class="node-alert-count" aria-hidden="true" transform="translate(21 -22)"><circle r="10" fill="#356760" stroke="#fff" stroke-width="1.5"/><text text-anchor="middle" y="3.5" fill="#fff" font-size="9" font-weight="600">${Math.min(alertCount,99)}${alertCount>99?"+":""}</text></g>`;
     html += `<text class="node-label" y="${r+15}" text-anchor="middle">${lines.map((line,i)=>`<tspan x="0" dy="${i?14:0}">${esc(line)}</tspan>`).join("")}</text></g>`;
   }
   html += "</g>";

@@ -2,6 +2,7 @@ import { esc, date, money, prioWord, sentence, sourceRecords } from "../lib/form
 import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL, investigationSeed } from "../lib/graph.js";
 import { syncRange } from "../lib/controls.js";
 import { zoomViewport } from "../lib/graph-presentation.js";
+import { evidenceNeighbourhood,evidenceSummary,leadSummary } from "../lib/network-intelligence.js";
 
 let IX = null;
 const EXPAND_LIMIT = 24;
@@ -14,24 +15,32 @@ export async function render(el, r, ctx) {
   const requestedAlert=r.query.get("alert");
   const fromAlert = Object.hasOwn(alertById,requestedAlert)?alertById[requestedAlert]:null;
   if(requestedAlert&&!fromAlert){el.innerHTML='<div class="panel empty">Alert not found in this organisation. <a href="#/alerts">Return to the alert queue</a></div>';return;}
-  const seed=investigationSeed(IX,r.query.get("seed"),fromAlert);
+  const caseId=r.query.get("case");
+  const reviewCase=caseId?(await ctx.load("org/cases.json")).cases.find(c=>c.id===caseId):null;
+  if(caseId&&(!reviewCase||fromAlert&&!reviewCase.alerts.includes(fromAlert.id))){el.innerHTML='<div class="panel empty">Case not found in this investigation. <a href="#/cases">Return to cases</a></div>';return;}
+  const caseAlerts=reviewCase?alerts.filter(a=>reviewCase.alerts.includes(a.id)):[];
+  const scopedAlerts=fromAlert?[fromAlert]:caseAlerts;
+  const requested=r.query.get("seed"),caseEntities=new Set(scopedAlerts.flatMap(a=>a.entities||[]).filter(id=>IX.nodes.has(id)));
+  if(requested&&!IX.nodes.has(requested)&&!scopedAlerts.length){el.innerHTML='<div class="panel empty">Entity not found. <a href="#/investigate">Open entity search</a></div>';return;}
+  const seed=scopedAlerts.length?(caseEntities.has(requested)?requested:investigationSeed(IX,null,scopedAlerts[0])):investigationSeed(IX,requested,null);
   if(!seed){el.innerHTML='<div class="panel empty">No linked entities are available for this investigation. <a href="#/alerts">Return to the alert queue</a></div>';return;}
   const st = {
     visible: new Set([seed]), pos: new Map([[seed, { x: 0, y: 0 }]]), parent: new Map(), view: { x: 0, y: 0, k: 1 },
     selected: seed, focal: seed, pathEdges: null, visibleEdges: [], pinned: [],
     f: { categories: new Set(["ownership", "identity", "process"]), verifiedOnly: false, showInfra: false, asOf: "2026-12-01" },
   };
-  if (fromAlert) for (const e of fromAlert.entities) if (IX.nodes.has(e)) { st.visible.add(e); st.parent.set(e, seed); }
+  for (const id of caseEntities) { st.visible.add(id); if(id!==seed)st.parent.set(id,seed); }
+  let scoped=Boolean(scopedAlerts.length); const initialIds=new Set(st.visible);
 
   el.innerHTML = `
   <div class="view-head"><div><h1>Investigate</h1><p>Start from an entity, expand relationship by relationship, and ask how two parties are connected. Every link carries its source and date.</p></div>
     <form id="search" class="filters" role="search" style="gap:8px"><div class="field" style="min-width:260px"><label for="q">Find an entity</label><input id="q" type="search" list="entityList" placeholder="Name or account" autocomplete="off"></div><button class="btn small" type="submit">Open</button><datalist id="entityList"></datalist></form></div>
-  ${fromAlert ? `<div class="callout">Opened from alert <a href="#/alerts/${encodeURIComponent(fromAlert.id)}">${esc(fromAlert.title)}</a>. ${st.visible.size} entities are on the canvas, subject to the selected relationship filters.</div>` : ""}
+  ${reviewCase?`<div class="callout">Opened from case <a href="#/cases/${encodeURIComponent(reviewCase.id)}">${esc(reviewCase.title)}</a>. ${scopedAlerts.length} linked candidate(s); entities and evidence remain subject to the active filters.</div>`:fromAlert?`<div class="callout">Opened from alert <a href="#/alerts/${encodeURIComponent(fromAlert.id)}">${esc(fromAlert.title)}</a>. Entities are subject to the active evidence filters.</div>`:""}
   <div class="investigate">
     <div class="canvas investigation-canvas">
       <div class="graph-header"><div><span class="eyebrow">Entity network</span><h2 id="canvasTitle">${esc(IX.nodes.get(seed).label)}</h2></div><span class="graph-count" id="count" aria-live="polite"></span></div>
-      <div class="graph-controls" role="group" aria-label="Network display controls"><div class="zoom-tools"><button class="btn secondary small icon-control" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="zoomLevel" aria-label="Zoom level">100%</output><button class="btn secondary small icon-control" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div><button class="btn secondary small" id="zfit">Fit network</button><button class="btn secondary small" id="focusToggle" aria-pressed="false">Focus selection</button></div>
-      <svg id="g" role="group" aria-label="Entity network. Select a node with Enter or Space to see its profile. Use the Expand relationships button or the E key to add its relationships."></svg>
+      <div class="graph-controls" role="group" aria-label="Network display controls"><div class="zoom-tools"><button class="btn secondary small icon-control" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="zoomLevel" aria-label="Zoom level">100%</output><button class="btn secondary small icon-control" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div><button class="btn secondary small" id="zfit">Fit network</button><button class="btn secondary small" id="focusToggle" aria-pressed="false">Focus selection</button><button class="btn secondary small" id="networkContext" type="button">Explore two hops</button><button class="btn secondary small" id="networkReset" type="button">Reset network</button></div>
+      <div id="networkEvidence" class="network-evidence"></div><svg id="g" role="group" aria-label="Entity network. Select a node with Enter or Space to see its profile. Use the Expand relationships button or the E key to add its relationships."></svg>
       <div class="legend"><span><i></i>Verified</span><span><i class="inf"></i>Inferred or unverified</span><span><i class="tx"></i>Transactions</span><span><i class="infra"></i>Shared infrastructure</span><span><i class="path-key"></i>Selected path</span><span><i class="alert-key"></i>Open-alert link (current)</span></div><p class="graph-hint">Drag with a mouse to pan. Use the controls or Ctrl/⌘ + scroll to zoom. Select an entity to inspect its evidence; double-click or press E to expand.</p>
     </div>
     <div class="grid investigation-inspector" style="gap:16px">
@@ -78,6 +87,7 @@ export async function render(el, r, ctx) {
     renderSVG(svg, st, IX); updateSelection(); updateViewport();
     const hidden = [...st.visible].reduce((s, id) => s + neighbours(IX, id, st.f).filter((e) => !st.visible.has(other(e, id))).length, 0);
     el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} further links`;
+    el.querySelector("#networkEvidence").innerHTML=evidenceSummary(st.visibleEdges,st.openAlertIds);
     el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}</td></tr>`).join("")}</tbody></table>`;
   }
   svg.addEventListener("click",e=>{const n=e.target.closest(".node");if(n)select(n.dataset.id);});
@@ -87,7 +97,8 @@ export async function render(el, r, ctx) {
   function expand(id) {
     const ns = neighbours(IX, id, st.f).map((e) => other(e, id)).filter((n) => !st.visible.has(n));
     const uniq = [...new Set(ns)].sort((a, b) => (IX.nodes.get(b).alerts?.length || 0) - (IX.nodes.get(a).alerts?.length || 0));
-    const add = uniq.slice(0, EXPAND_LIMIT);
+    scoped=false;
+    const add = uniq.slice(0, Math.min(EXPAND_LIMIT,Math.max(0,72-st.visible.size)));
     add.forEach((n) => { st.visible.add(n); st.parent.set(n, id); });
     recompute();
     ctx.announce(add.length ? `Added ${add.length} related entities${uniq.length > add.length ? `; ${uniq.length - add.length} more remain` : ""}.` : "No further relationships under the current filters.");
@@ -108,6 +119,7 @@ export async function render(el, r, ctx) {
     el.querySelector("#profile").innerHTML = `
       <div><span class="badge">${esc(TYPE_LABEL[n.type] || n.type)}</span>${n.role ? ` <span class="badge">${esc(n.role.replace("_", " "))}</span>` : ""}${n.shared_infrastructure ? ' <span class="badge">Shared infrastructure</span>' : ""}<h2 style="margin-top:6px">${esc(n.label)}</h2>${n.reg || n.site ? `<p class="small muted">${n.reg ? `Registration ${esc(n.reg.replace(/^REG-/, ""))}` : ""}${n.reg && n.site ? " · " : ""}${n.site ? esc(IX.nodes.get(n.site)?.label || "") : ""}</p>` : ""}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="exp">Expand relationships</button><button class="btn secondary small" id="focus">Centre here</button></div>
+      ${leadSummary(g,id,neighbours(IX,id,st.f).filter(e=>!scoped||st.visible.has(other(e,id))),st.openAlertIds)}
       ${linked.length ? `<div><h3>Current open alerts (not historical)</h3>${linked.map((a) => `<p class="small"><a href="#/alerts/${encodeURIComponent(a.id)}">${esc(a.title)}</a> <span class="muted">${a.result.intervention_priority ? prioWord(a.result.intervention_priority) + " priority" : ""}</span></p>`).join("")}</div>` : ""}
       ${n.records ? `<div><h3>Resolved source records</h3>${n.records.map((x) => `<div class="rel"><span>Supplier record${x.name ? ` “${esc(x.name)}”` : ""} · match ${Math.round(100 * x.confidence)}% · ${esc(x.method)}</span><span class="prov">${esc(x.reasons.join("; "))}</span></div>`).join("")}</div>` : ""}
       <div><h3>Relationships (${rels.length})</h3>${Object.entries(groups).map(([cat, es]) => `<details class="relgroup" ${cat !== "transaction" ? "open" : ""}><summary>${CATEGORY_LABEL[cat]} (${es.length})</summary>${es.slice(0, 30).map((e) => {
@@ -115,6 +127,7 @@ export async function render(el, r, ctx) {
         const dir = e.from === id ? `${esc(e.type)} → ${esc(o.label)}` : `${esc(o.label)} → ${esc(e.type)}`;
         return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span></div>`;
       }).join("")}${es.length > 30 ? `<p class="small muted">${es.length - 30} more not listed</p>` : ""}</details>`).join("")}</div>`;
+    el.querySelector("#profile").querySelectorAll("[data-network-lead]").forEach(b=>b.onclick=()=>{const next=b.dataset.networkLead;if(st.visible.size>=72&&!st.visible.has(next)){ctx.announce("Canvas limit reached. Reset or open a new entity.");return;}if(!st.visible.has(next)){st.visible.add(next);st.parent.set(next,id);recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}select(next);});
     el.querySelector("#exp").onclick = () => expand(id);
     el.querySelector("#focus").onclick = () => { const p = st.pos.get(id); const w = svg.clientWidth, h = svg.clientHeight; if (p) st.view = { k: st.view.k, x: w / 2 - p.x * st.view.k, y: h / 2 - p.y * st.view.k }; updateViewport(); };
   }
@@ -178,20 +191,24 @@ export async function render(el, r, ctx) {
     if(!q){ctx.toast("Enter an entity name or reference.");return;}
     const hit = [...IX.nodes.values()].find((n) => n.id.toLowerCase() === q || n.label.toLowerCase() === q) || [...IX.nodes.values()].find((n) => n.label.toLowerCase().includes(q));
     if (!hit) { ctx.toast("No entity matches that search."); return; }
-    if (!st.visible.has(hit.id)) st.visible.add(hit.id);
+    scoped=false;
+    if (!st.visible.has(hit.id)) { st.visible=new Set([hit.id]);st.parent=new Map();st.pos=new Map([[hit.id,{x:0,y:0}]]);st.focal=hit.id;st.selected=hit.id; }
     st.pathEdges = null; recompute(); select(hit.id);fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
     ctx.announce(`${hit.label} added to the canvas. Use Expand relationships, or find a path to it.`);
   };
 
   recompute();
   select(seed);
-  if (!fromAlert) {
-    // Open two hops out so the first view already shows structure, then let the analyst expand further.
-    const first = [...new Set(neighbours(IX, seed, st.f).map((e) => other(e, seed)))].slice(0, EXPAND_LIMIT);
-    first.forEach((n) => { st.visible.add(n); st.parent.set(n, seed); });
-    first.forEach((n) => [...new Set(neighbours(IX, n, st.f).map((e) => other(e, n)))].slice(0, 6).forEach((m) => { if (!st.visible.has(m) && st.visible.size < 42) { st.visible.add(m); st.parent.set(m, n); } }));
-    recompute();
+  function expandContext(limit=42){
+    const eligibleEdges=[...IX.nodes.keys()].flatMap(id=>neighbours(IX,id,st.f));
+    const unique=[...new Map(eligibleEdges.map(e=>[e.id,e])).values()];
+    const context=evidenceNeighbourhood({nodes:g.nodes,edges:unique},[...st.visible],{hops:2,limit});
+    st.visible=context.scope;for(const [id,parent] of context.parents)st.parent.set(id,parent);
+    recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
   }
+  el.querySelector("#networkContext").onclick=()=>{scoped=false;st.pathEdges=null;el.querySelector("#pathOut").textContent="";expandContext(72);ctx.announce("Expanded source-backed context under the current filters.");};
+  el.querySelector("#networkReset").onclick=()=>{scoped=Boolean(scopedAlerts.length);st.visible=new Set(initialIds);st.selected=seed;st.focal=seed;st.parent=new Map();st.pos=new Map([[seed,{x:0,y:0}]]);st.pathEdges=null;el.querySelector("#pathOut").textContent="";if(!scoped)expandContext();else{recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}select(seed);};
+  if (!scoped) expandContext();
   requestAnimationFrame(()=>{if(svg.isConnected){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}});
   let lastW=svg.clientWidth,lastH=svg.clientHeight;
   const resize=new ResizeObserver(()=>{if(!svg.isConnected)return;const w=svg.clientWidth,h=svg.clientHeight;if(w!==lastW||h!==lastH){st.view.x+=(w-lastW)/2;st.view.y+=(h-lastH)/2;lastW=w;lastH=h;updateViewport();}});resize.observe(svg);

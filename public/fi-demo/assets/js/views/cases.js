@@ -36,7 +36,7 @@ function detail(el, c, alerts, ctx) {
     <div class="panel kpi"><span class="l">Linked alerts</span><span class="v">${linked.length}</span><span class="n">${[...new Set(linked.map((a) => a.scenario_id))].length} scenarios</span></div>
     <div class="panel kpi"><span class="l">Exposure, deduplicated</span><span class="v">${money(ex.total)}</span><span class="n">${ex.rows} transactions; summing alerts gives ${money(ex.naive)}</span></div>
     <div class="panel kpi"><span class="l">Highest priority</span><span class="v">${prioWord(linked.map((a) => a.result.intervention_priority).filter(Boolean).sort()[0])}</span><span class="n">Across linked alerts</span></div>
-    <div class="panel kpi"><span class="l">Entities involved</span><span class="v">${new Set(linked.flatMap((a) => a.entities)).size}</span><span class="n">${linked.length ? `<a href="#/investigate?seed=${encodeURIComponent(linked[0].focal.split("@")[0])}&alert=${encodeURIComponent(linked[0].id)}">Open linked investigation</a>` : "No linked alerts"}</span></div>
+    <div class="panel kpi"><span class="l">Entities involved</span><span class="v">${new Set(linked.flatMap((a) => a.entities)).size}</span><span class="n">${linked.length ? `<a href="#/investigate?case=${encodeURIComponent(c.id)}">Open case network</a>` : "No linked alerts"}</span></div>
   </div>
   <div class="grid g-main">
     <div class="panel"><h2>Working hypothesis</h2><p>${esc(c.hypothesis)}</p>
