@@ -28,11 +28,11 @@ async function main(){
     if(m.choices.w>=540&&m.wide==='true')assert.equal(m.columns.split(' ').length,2,'wide answer grid');
     results.push({w,h,...m});
   };
-  await p.goto(BASE+'/review');await p.locator('[data-review-start-form]').waitFor();
+  await p.goto(BASE+'/review',{waitUntil:'networkidle'});await p.locator('[data-review-start-form]').waitFor();
   const start=await p.locator('[data-review-start]').boundingBox();assert.ok(start.width>=Math.min(w-2,1560),'narrow start');
   await p.screenshot({path:OUT+'/start-'+w+'-'+h+'.png',fullPage:true});
-  await p.fill('[name=fullName]','MK Fictional QA');await p.fill('[name=email]','qa@example.test');await p.fill('#review-org','Fictional QA '+w+' '+h);await p.check('[data-review-start-form] input[type=checkbox]');
-  await p.click('[data-review-start-form] button[type=submit]');await p.locator('[data-question-stage]').waitFor({timeout:30000});const token=p.url().split('/').pop();
+  await p.fill('[name=fullName]','MK Fictional QA');await p.fill('[name=email]','qa-'+w+'-'+h+'@example.test');await p.fill('#review-org','Fictional QA '+w+' '+h);await p.check('[data-review-start-form] input[type=checkbox]');
+  await p.click('[data-review-start-form] button[type=submit]');await p.locator('[data-question-stage]').waitFor({timeout:30000});await p.waitForLoadState('networkidle');const token=p.url().split('/').pop();
   await assertLayout();await p.screenshot({path:OUT+'/first-'+w+'-'+h+'.png',fullPage:true});
   const max=w===1440?250:18;
   let completed=false;
@@ -43,12 +43,12 @@ async function main(){
     const t=Date.now();
     if(step.format==='multi'){await labels.first().click();await p.locator('[data-review-multi] button').click();}
     else {const choice=profile[q];const n=step.choices.findIndex(x=>x.value===choice);await labels.nth(n<0?0:n).click();}
-    await p.waitForFunction(prev=>document.querySelector('[data-question-stage]')?.getAttribute('data-question-id')!==prev,q,{timeout:30000});
+    try {await p.waitForFunction(prev=>document.querySelector('[data-question-stage]')?.getAttribute('data-question-id')!==prev,q,{timeout:30000});}catch(e){await p.screenshot({path:OUT+'/transition-failure-'+w+'-'+h+'-'+i+'.png',fullPage:true});const current=await (await fetch(BASE+'/review/api/s/'+token)).json();console.error('Transition failed',JSON.stringify({w,h,i,q,serverQuestion:current.view?.step?.q,errors,body:(await p.locator('body').innerText()).slice(-1800)}));throw e;}
     timings.push({w,h,ms:Date.now()-t});
     if(await p.locator('[data-review-complete]').count()){completed=true;await p.screenshot({path:OUT+'/complete-'+w+'.png',fullPage:true});break;}
     await p.locator('[data-question-stage]').waitFor();await assertLayout();
     if(i===4||i===10||i===17||i%40===39)await p.screenshot({path:OUT+'/question-'+(i+1)+'-'+w+'-'+h+'.png',fullPage:true});
-    if(i===7){const expected=await p.locator('[data-question-stage]').getAttribute('data-question-id');await p.reload();await p.locator('[data-question-stage]').waitFor();assert.equal(await p.locator('[data-question-stage]').getAttribute('data-question-id'),expected,'resume changed current question');}
+    if(i===7){const expected=await p.locator('[data-question-stage]').getAttribute('data-question-id');await p.reload({waitUntil:'networkidle'});await p.locator('[data-question-stage]').waitFor();assert.equal(await p.locator('[data-question-stage]').getAttribute('data-question-id'),expected,'resume changed current question');}
   }
   if(w===1440)assert.ok(completed,'Full journey did not reach completion');
   assert.equal(errors.length,0,'runtime errors: '+errors.join('; '));await ctx.close();console.log('PASS '+w+'x'+h+(completed?' completed':''));
