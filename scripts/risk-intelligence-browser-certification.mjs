@@ -65,7 +65,7 @@ try{
   const routeStart=performance.now();await open(org,"investigate");const readyMs=Math.round(performance.now()-routeStart);
   const svg=page.locator(org==="northvale"?"#g":"#retGraph"),wide=page.locator("#networkWide");
   const original=await svg.boundingBox();await wide.click();await page.locator(".investigate.network-wide").waitFor();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-  const expanded=await svg.boundingBox();check(expanded.width>original.width,"larger desktop canvas");check(await wide.getAttribute("aria-pressed")==="true","wide toggle state");await width();await capture(org+"-wide-network");
+  const expanded=await svg.boundingBox();check(expanded.width>original.width,"larger desktop canvas");check(await wide.getAttribute("aria-pressed")==="true","wide toggle state");const clipped=await svg.evaluate(el=>{const b=el.getBoundingClientRect();return [...el.querySelectorAll(".node")].filter(n=>{const r=n.getBoundingClientRect();return r.left<b.left-2||r.right>b.right+2||r.top<b.top-2||r.bottom>b.bottom+2;}).map(n=>n.dataset.id);});check(clipped.length===0,"expanded canvas nodes fit: "+clipped.join(", "));await width();await capture(org+"-wide-network");
   await wide.click();check(await wide.getAttribute("aria-pressed")==="false","standard canvas restored");
   const expand=page.locator(org==="northvale"?"#networkContext":"#retContext");
   const t=performance.now();await expand.click();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const expandMs=Math.round(performance.now()-t);

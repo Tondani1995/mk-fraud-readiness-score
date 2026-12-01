@@ -218,6 +218,6 @@ export async function render(el, r, ctx) {
   if (!scoped) expandContext();
   requestAnimationFrame(()=>{if(svg.isConnected){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}});
   let lastW=svg.clientWidth,lastH=svg.clientHeight;
-  const resize=new ResizeObserver(()=>{if(!svg.isConnected)return;const w=svg.clientWidth,h=svg.clientHeight;if(w!==lastW||h!==lastH){st.view.x+=(w-lastW)/2;st.view.y+=(h-lastH)/2;lastW=w;lastH=h;updateViewport();}});resize.observe(svg);
+  const resize=new ResizeObserver(()=>{if(!svg.isConnected)return;const w=svg.clientWidth,h=svg.clientHeight;if(w!==lastW||h!==lastH){lastW=w;lastH=h;fit(st,w,h);updateViewport();}});resize.observe(svg);
   return {cleanup:()=>resize.disconnect()};
 }
