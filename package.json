@@ -259,7 +259,7 @@
     "@sentry/nextjs": "10.78.0",
     "@sparticuz/chromium": "143.0.4",
     "@supabase/supabase-js": "2.109.0",
-    "ai": "6.0.83",
+    "ai": "6.0.341",
     "axios": "1.21.1",
     "bcryptjs": "3.0.3",
     "class-variance-authority": "0.7.1",
@@ -288,7 +288,7 @@
     "esbuild": "0.28.1",
     "eslint": "^8.57.0",
     "eslint-config-next": "15.5.29",
-    "ip-address": "10.3.1",
+    "ip-address": "10.7.7",
     "pg": "^8.22.0",
     "postcss": "^8.5.23",
     "read-excel-file": "^9.3.7",
@@ -305,7 +305,24 @@
     "sharp": "^0.35.3",
     "undici": "$undici",
     "@workflow/core": {
-      "nanoid": "^5.1.16"
-    }
+      "nanoid": "^5.1.16",
+      "devalue": "5.9.4"
+    },
+    "@oclif/core": {
+      "minimatch": "11.0.10"
+    },
+    "@vercel/queue": {
+      "minimatch": "11.0.10"
+    },
+    "@swc/cli": {
+      "minimatch": "11.0.10"
+    },
+    "@vercel/cli-auth": {
+      "zod": "4.6.7"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "14.0.7"
+    },
+    "cross-spawn": "7.1.2"
   }
 }

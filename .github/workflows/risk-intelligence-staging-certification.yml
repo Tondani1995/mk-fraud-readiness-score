@@ -3,6 +3,8 @@ on:
   push:
     branches: [mk-fraud-intelligence-integration]
     paths:
+      - 'package.json'
+      - 'package-lock.json'
       - 'public/fi-demo/**'
       - 'src/components/website/FraudIntelligence/**'
       - 'scripts/*intelligence*'
