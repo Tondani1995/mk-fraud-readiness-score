@@ -7,6 +7,9 @@ const { withWorkflow } = workflowNext;
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: '/fraud-intelligence', destination: '/risk-intelligence', permanent: true }];
+  },
   async rewrites() {
     return [
       {
