@@ -235,6 +235,11 @@ export const CAPABILITIES: readonly Capability[] = [
     ],
     services: [
       {
+        name: 'MK Risk Intelligence',
+        summary: 'An enterprise intelligence proposition for connected operational evidence, source-driven exception detection, investigations and accountable review. Explore the demonstration; delivery is scoped through discovery and client validation.',
+        href: '/risk-intelligence'
+      },
+      {
         anchor: 'detection-monitoring',
         name: 'Fraud Detection & Monitoring Design',
         summary:

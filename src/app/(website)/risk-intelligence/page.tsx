@@ -5,7 +5,7 @@ import "@/components/website/FraudIntelligence/product.css";
 
 export const metadata: Metadata = {
   title: "MK Risk Intelligence",
-  description: "Enterprise risk intelligence, initially specialising in fraud and operational integrity. Connect operational records, evaluate evidence and support accountable decisions.",
+  description: "Explore MK Risk Intelligence: connected operational evidence, fraud and integrity monitoring, investigations and accountable human review across industrial, retail and insurance demonstrations.",
   alternates: { canonical: "/risk-intelligence" },
   robots: { index: false, follow: false }, // Staging gate: change only in approved public release.
   openGraph: { title: "MK Risk Intelligence", description: "Connect what your systems see separately.", url: "/risk-intelligence", type: "website" },
