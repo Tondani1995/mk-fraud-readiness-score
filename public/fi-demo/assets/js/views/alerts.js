@@ -89,7 +89,7 @@ function detail(el, a, reasons, ctx, labels = {}) {
       <form id="act" class="grid" style="margin-top:14px;gap:10px" novalidate>
         <div class="field"><label for="rc">Decision</label><select id="rc" required><option value="">Choose a decision</option>${Object.entries(REASON_CODES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
         <div class="field"><label for="rt">Rationale</label><textarea id="rt" required minlength="20" aria-describedby="rt-hint"></textarea><span class="hint" id="rt-hint">At least 20 characters. Recorded against your name and time.</span></div>
-        <p class="small muted">Use example details only. This records a demonstration-session decision; no operational request is sent.</p><button class="btn small" type="submit">Record decision</button><p class="small" id="actMsg" role="status"></p>
+        <p class="small muted">Use example details only. This records a demonstration-session decision; no operational request is sent.</p><button class="btn small" type="submit" ${cur.status==="Closed"?"disabled":""}>Record decision</button>${cur.status==="Closed"?'<p class="small muted">This alert is closed. Decisions cannot be changed here.</p>':""}<p class="small" id="actMsg" role="status"></p>
       </form>
     </div>
   </div>
@@ -102,9 +102,10 @@ function detail(el, a, reasons, ctx, labels = {}) {
   el.querySelector("#act").addEventListener("submit", (e) => {
     e.preventDefault();
     const rc = el.querySelector("#rc"), rt = el.querySelector("#rt"), msg = el.querySelector("#actMsg");
-    const okRc = !!rc.value, okRt = rt.value.trim().length >= 20;
+    const okRc = Object.hasOwn(REASON_CODES,rc.value), okRt = rt.value.trim().length >= 20;
     rc.setAttribute("aria-invalid", String(!okRc)); rt.setAttribute("aria-invalid", String(!okRt));
     if (!okRc || !okRt) { msg.textContent = !okRc ? "Choose a decision." : "Give a rationale of at least 20 characters."; (okRc ? rt : rc).focus(); return; }
+    if (cur.status === "Closed") { msg.textContent = "This alert is closed. Its recorded decision remains available; reopening is not part of this demonstration."; return; }
     let status = cur.status, assignee = cur.assignee;
     if (rc.value === "ASSIGN-QUEUE") { status = "Assigned"; assignee = ctx.role; }
     else if (rc.value.startsWith("EVID")) status = "In investigation";

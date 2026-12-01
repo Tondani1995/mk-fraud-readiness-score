@@ -39,7 +39,7 @@ document.getElementById("orgMode").textContent=org.mode;
 document.getElementById("orgSector").textContent=org.sector;
 document.getElementById("roleControls").hidden=org.id!=="northvale";
 if(!explicit||explicit!==org.id){const url=new URL(location.href);url.searchParams.set("org",org.id);history.replaceState(null,"",url);}
-document.querySelectorAll("#railNav a").forEach(a=>{const route=a.dataset.route;if(route==="industry"&&org.id==="northvale"){a.href=workspaceHref("meridian","industry","refunds");a.textContent="Industry investigations";}else a.hidden=!availableRoute(org,route);});
+document.querySelectorAll("#railNav a").forEach(a=>{const route=a.dataset.route;if(route==="industry"&&org.id==="northvale"){a.href=workspaceHref("meridian","industry","refunds");}else a.hidden=!availableRoute(org,route);});
 const roleSel = document.getElementById("roleSel");
 roleSel.value = ctx.role;
 roleSel.addEventListener("change", () => {

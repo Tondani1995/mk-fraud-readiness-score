@@ -13,7 +13,7 @@ export async function render(el, r, ctx) {
 
   function population() {
     const hist = history.filter((h) => h.scenario_id === sid);
-    const cur = alerts.filter((a) => a.scenario_id === sid).map((a) => ({ families: Object.entries(a.result.signals).filter(([, v]) => v).map(([k]) => k), review_hours: 0, disposition: null }));
+    const cur = alerts.filter((a) => a.scenario_id === sid && (ctx.override("alert",a.id).status || a.status) !== "Closed").map((a) => ({ families: Object.entries(a.result.signals).filter(([, v]) => v).map(([k]) => k), review_hours: 0, disposition: null }));
     return { hist, cur, all: hist.concat(cur) };
   }
 

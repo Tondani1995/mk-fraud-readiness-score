@@ -50,7 +50,7 @@ function detail(el, c, alerts, ctx) {
         <div class="field" id="dispField" hidden><label for="cdisp">Disposition</label><select id="cdisp">${DISPOSITIONS.map((d) => `<option>${esc(d)}</option>`).join("")}</select></div>
         <div class="field" id="propField" hidden><label for="cprop">Proposed action</label><textarea id="cprop"></textarea></div>
         <div class="field"><label for="crat">Rationale</label><textarea id="crat" required aria-describedby="crat-h"></textarea><span class="hint" id="crat-h">At least 20 characters, referring to the evidence relied on.</span></div>
-        <p class="small muted">Use example details only. Decisions stay in this demonstration session.</p><button class="btn small" type="submit">Record decision</button><p class="small" id="cmsg" role="status"></p>
+        <p class="small muted">Use example details only. Decisions stay in this demonstration session.</p><button class="btn small" type="submit" ${status==="Closed"?"disabled":""}>Record decision</button><p class="small" id="cmsg" role="status"></p>
       </form>
       <h3 style="margin-top:16px">Audit trail (this session)</h3>
       <div class="audit" id="audit">${mine.length ? `<ol class="audit-entries">${mine.map(m=>`<li><div class="audit-meta"><time>${esc(new Date(m.at).toLocaleString("en-ZA",{dateStyle:"medium",timeStyle:"short"}))}</time><span>${esc(ctx.analysts[m.by]||m.by)}</span></div><strong>${esc(m.action)}</strong><p>${esc(m.rationale)}</p></li>`).join("")}</ol>` : '<p class="empty">No decisions recorded in this session.</p>'}</div>
@@ -72,7 +72,9 @@ function detail(el, c, alerts, ctx) {
   el.querySelector("#cform").onsubmit = (e) => {
     e.preventDefault();
     const msg = el.querySelector("#cmsg"), rat = el.querySelector("#crat").value.trim();
-    if (!code.value) { msg.textContent = "Choose an action."; code.focus(); return; }
+    if (!Object.hasOwn(codes,code.value)) { msg.textContent = "Choose an available action."; code.focus(); return; }
+    if (status==="Closed") { msg.textContent="This case is closed."; return; }
+    if (proposal.status.startsWith("Awaiting") && ["PROPOSE-HOLD","PROPOSE-CLOSE"].includes(code.value)) { msg.textContent="A proposal already awaits independent review. It cannot be replaced before the supervisor decides."; return; }
     if (rat.length < 20) { msg.textContent = "Give a rationale of at least 20 characters."; el.querySelector("#crat").focus(); return; }
     let next = { proposal: { ...proposal }, status };
     if (code.value === "PROPOSE-HOLD") {
@@ -89,7 +91,7 @@ function detail(el, c, alerts, ctx) {
       const ok = code.value === "APPROVE-ACTION";
       next.proposal.status = `${ok ? "Approved" : "Returned"} by ${ctx.analysts[ctx.role]}`;
       next.status = ok ? (proposal.text.startsWith("Close as") ? "Closed" : "Action approved") : "In investigation";
-    } else if (code.value === "REQUEST-MORE") next.status = "In investigation";
+    } else if (code.value === "REQUEST-MORE") { next.status = "In investigation"; if(proposal.status.startsWith("Awaiting"))next.proposal.status=`Returned for more evidence by ${ctx.analysts[ctx.role]}`; }
     ctx.setOverride("case", c.id, next);
     const entry = ctx.record({ object: c.id, action: (sup ? CODES.supervisor : CODES.analyst)[code.value], code: code.value, rationale: rat });
     ctx.toast(`Recorded: ${entry.action}`);
