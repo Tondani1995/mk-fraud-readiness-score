@@ -476,3 +476,6 @@ body.app { background: #F3F6F4; }
 .sector-metric strong { font-size:2.3rem; font-weight:500; font-variant-numeric:tabular-nums; }
 .sector-metric span { font-size:.875rem; }
 @media(max-width:860px){.organisation-context { align-items:stretch!important; } .organisation-context .field{width:100%;} .organisation-meta{grid-template-columns:1fr;}.topbar{position:static;}}
+
+/* Meridian: preserve the shared MK instrument styling. */
+.retail-card-link {color:var(--ink);text-decoration:none;border-color:#D7E2DE;box-shadow:none;}.retail-card-link:hover{background:#F3F7F4;border-color:#A4BFB3;}.retail-card-link .sector-metric strong{font-size:clamp(1.35rem,2.5vw,2rem);overflow-wrap:anywhere;}.ret-source{padding:12px 0;border-bottom:1px solid var(--line);}.ret-source summary{font-weight:500;color:#294B5C;cursor:pointer;}.ret-source dl{margin-top:12px;overflow-wrap:anywhere;}.ret-source:last-child{border-bottom:0;}#retSearch .field{min-width:min(100%,300px);max-width:100%;}#retSearch select{max-width:100%;}#retGraph{width:100%;}.sector-card .sector-metric{flex-wrap:wrap;}

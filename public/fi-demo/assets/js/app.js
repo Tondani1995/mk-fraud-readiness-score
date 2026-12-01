@@ -9,12 +9,13 @@ const announcer = Object.assign(document.createElement("div"), { className: "sr-
 announcer.setAttribute("aria-live", "polite");
 document.body.appendChild(announcer);
 
-const ANALYSTS = { "AN-01": "Analyst N. Velisho", "AN-02": "Analyst R. Kordela", "AN-03": "Analyst T. Ostombe", "SV-01": "Supervisor M. Selanga" };
+const NORTHVALE_ANALYSTS = { "AN-01": "Analyst N. Velisho", "AN-02": "Analyst R. Kordela", "AN-03": "Analyst T. Ostombe", "SV-01": "Supervisor M. Selanga" };
 const initialPath=location.hash.replace(/^#\/?/,"")||"overview";
 const initialRoute=initialPath.split("?")[0].split("/")[0];
 const initialLab=new URLSearchParams(initialPath.split("?")[1]||"").get("lab");
 const explicit=new URLSearchParams(location.search).get("org");
 const org=resolveOrganisation(explicit,initialRoute,initialLab);
+const ANALYSTS=org.id==="meridian"?{"AN-01":"Retail analyst L. Mokoena","AN-03":"Senior investigator A. Daniels","SV-01":"Retail risk supervisor S. Pillay"}:NORTHVALE_ANALYSTS;
 function readSession(kind,fallback){try{const v=sessionStorage.getItem(sessionKey(org,kind));return v===null?fallback:JSON.parse(v);}catch{return fallback;}}
 function writeSession(kind,value){try{sessionStorage.setItem(sessionKey(org,kind),JSON.stringify(value));}catch{/* storage unavailable: session remains in memory */}}
 let role;try{role=sessionStorage.getItem(sessionKey(org,"role"))||"AN-03";}catch{role="AN-03";}
@@ -37,10 +38,11 @@ orgSel.value=org.id;
 orgSel.addEventListener("change",()=>{location.assign(workspaceHref(orgSel.value));});
 document.getElementById("orgMode").textContent=org.mode;
 document.getElementById("orgSector").textContent=org.sector;
-document.getElementById("roleControls").hidden=org.id!=="northvale";
+document.getElementById("roleControls").hidden=org.id==="asterline";
 if(!explicit||explicit!==org.id){const url=new URL(location.href);url.searchParams.set("org",org.id);history.replaceState(null,"",url);}
 document.querySelectorAll("#railNav a").forEach(a=>{const route=a.dataset.route;if(route==="industry"&&org.id==="northvale"){a.href=workspaceHref("meridian","industry","refunds");}else a.hidden=!availableRoute(org,route);});
 const roleSel = document.getElementById("roleSel");
+if(org.id==="meridian"){roleSel.replaceChildren(...Object.entries(ANALYSTS).map(([id,name])=>new Option(name,id)));}
 roleSel.value = ctx.role;
 roleSel.addEventListener("change", () => {
   ctx.role = roleSel.value; try{sessionStorage.setItem(sessionKey(org,"role"),ctx.role);}catch{}
@@ -54,8 +56,8 @@ toggle.addEventListener("click", () => {
 if(org.id==="northvale")ctx.load("org/alerts.json").then(g=>{document.getElementById("asOf").textContent=`Decision time ${date(g.as_of)}, 10:00 SAST`;}).catch(()=>{});else document.getElementById("asOf").textContent="Source-record demonstration";
 
 const VIEWS = {
-  overview: () => org.id==="northvale"?import("./views/overview.js"):import("./views/sector-overview.js"), alerts: () => import("./views/alerts.js"), investigate: () => import("./views/investigate.js"),
-  industry: () => import("./views/industry.js"), cases: () => import("./views/cases.js"), strategy: () => import("./views/strategy.js"), library: () => import("./views/library.js"),
+  overview: () => org.id==="northvale"?import("./views/overview.js"):org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/sector-overview.js"), alerts: () => org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/alerts.js"), investigate: () => org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/investigate.js"),
+  industry: () => import("./views/industry.js"), cases: () => org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/cases.js"), strategy: () => org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/strategy.js"), library: () => import("./views/library.js"),
 };
 const TITLES = { industry: "Industry investigations", overview: "Executive view", alerts: "Alert queue", investigate: "Investigate", cases: "Cases", strategy: "Strategy and policy", library: "Scenario library" };
 
