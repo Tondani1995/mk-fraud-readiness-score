@@ -39,10 +39,26 @@ try{
  const ids=JSON.parse(await readFile("public/fi-demo/data/library/index.json","utf8")).scenarios.map(x=>x.id);
  for(const id of ids)await run("scenario/"+id,async()=>{await open("northvale","library/"+id);check(await page.locator("#detail h2").count()>0,"scenario "+id);});
  await run("role and organisation isolation",async()=>{await open("northvale","overview");await page.locator("#roleSel").selectOption("AN-02");await ready();await Promise.all([page.waitForURL("**org=meridian**"),page.locator("#orgSel").selectOption("meridian")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-03","isolated role");await Promise.all([page.waitForURL("**org=northvale**"),page.locator("#orgSel").selectOption("northvale")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-02","preserved role");});
+ await run("direct entry, preference and deep-link isolation",async()=>{
+  await page.goto(origin+"/risk-intelligence");await page.evaluate(()=>localStorage.removeItem("mkri.lastOrganisation"));
+  const cta=page.getByRole("link",{name:"Explore Risk Intelligence",exact:true});
+  check(await cta.isVisible(),"primary workspace entry visible");await cta.click();await ready();
+  check(await page.locator("#orgSel").inputValue()==="northvale","new visitor default");
+  check(await page.getByLabel("Switch organisation").isVisible(),"switcher accessible");
+  check(await page.locator(".org-select-chevron").isVisible(),"dropdown affordance");
+  for(const org of ["meridian","asterline","northvale","asterline"]){
+   await Promise.all([page.waitForURL("**org="+org+"**"),page.locator("#orgSel").selectOption(org)]);await ready();check(await page.locator("#orgSel").inputValue()===org,"switch "+org);
+  }
+  await page.reload();await ready();check(await page.locator("#orgSel").inputValue()==="asterline","refresh preserves context");
+  await page.goto(origin+"/risk-intelligence");await page.getByRole("link",{name:"Explore Risk Intelligence",exact:true}).click();await ready();check(await page.locator("#orgSel").inputValue()==="asterline","returning visitor preference");
+  await page.goto(origin+"/fi-demo/workspace.html#/investigate?seed=ACC-MULE1");await ready();check(await page.locator("#orgSel").inputValue()==="northvale","Northvale legacy deep link preserved");
+  await open("meridian","overview");await ready();check(await page.locator("#orgSel").inputValue()==="meridian","explicit organisation overrides preference");
+  await page.goto(origin+"/risk-intelligence");await page.evaluate(()=>localStorage.setItem("mkri.lastOrganisation","invalid"));await page.getByRole("link",{name:"Explore Risk Intelligence",exact:true}).click();await ready();check(await page.locator("#orgSel").inputValue()==="northvale","invalid preference safely falls back");
+ });
  for(const w of [390,768,1024,1440]){
   await page.setViewportSize({width:w,height:900});
   for(const org of ["northvale","meridian","asterline"])await run(org+"/responsive/"+w,async()=>{await open(org,"overview");await width();await capture(org+"-overview-"+w);await open(org,"investigate");await width();});
-  await run("product/"+w,async()=>{await page.goto(origin+"/risk-intelligence");await page.locator("#disciplineCards button").first().waitFor({timeout:15000});await width();await capture("product-"+w);});
+  await run("product/"+w,async()=>{await page.goto(origin+"/risk-intelligence");await page.locator("#disciplineCards").scrollIntoViewIfNeeded();await page.locator("#disciplineCards button").first().waitFor({timeout:15000});await width();await page.locator("#disciplineCards button").first().click();check(await page.locator("#libraryDisclosure").evaluate(el=>el.open),"discipline opens library");check(await page.locator("#disciplineCards button").first().getAttribute("aria-pressed")==="true","discipline selection active");await width();await capture("product-"+w);});
  }
  console.log(JSON.stringify({checks,routes:runs.length,errors,failures}));assert.equal(errors.length+failures.length,0,"See rendered certification failures above.");
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
