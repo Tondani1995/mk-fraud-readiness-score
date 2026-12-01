@@ -24,7 +24,11 @@ try{
  const ready=async()=>{await page.locator("#view[aria-busy=false]").waitFor({timeout:15000});check(!(await page.locator("#view").innerText()).includes("Unable to open this view"),page.url());};
  const open=async(org,route)=>{await page.goto(origin+"/fi-demo/workspace.html?org="+org+"#/"+route);await ready();check(await page.locator("#orgSel").inputValue()===org,"organisation");runs.push(org+"/"+route);};
  const capture=async(name)=>page.screenshot({path:out+"/"+name+".png",fullPage:true,animations:"disabled"});
- const width=async()=>check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"horizontal overflow "+page.url());
+ const width=async()=>{
+  const layout=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("body *")].filter(el=>{const b=el.getBoundingClientRect();return b.width>0&&b.right>innerWidth+2;}).slice(0,15).map(el=>({tag:el.tagName,id:el.id,classes:typeof el.className==="string"?el.className:"",right:Math.round(el.getBoundingClientRect().right)}))}));
+  if(layout.width>layout.viewport+2)await capture("overflow-"+layout.viewport+"-"+(new URL(page.url()).pathname.split("/").pop()||"page").replace(/[^a-z0-9-]/gi,"-"));
+  check(layout.width<=layout.viewport+2,"horizontal overflow "+page.url()+" "+JSON.stringify(layout));
+ };
  const run=async(name,fn)=>{try{await fn();}catch(e){failures.push({name,error:e.message});console.error(name,e.message);}};
  for(const org of ["northvale","meridian","asterline"]){
   for(const route of ["overview","alerts","investigate","cases","strategy","library"])await run(org+"/"+route,async()=>{await open(org,route);await width();if(["overview","investigate","strategy"].includes(route))await capture(org+"-"+route);});
