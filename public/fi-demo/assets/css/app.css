@@ -516,3 +516,32 @@ body.app { background: #F3F6F4; }
 .org-select-chevron {position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#1D3658;}
 .org-switch-help {color:#356760;font-size:.6875rem;line-height:1.4;}
 @media(max-width:860px){.organisation-context .field{min-width:0;width:100%;}}
+
+/* Rendered MK acceptance: compact context, legible controls, no duplicated selector arrow. */
+.org-select-wrap #orgSel { background-image:none; }
+.filters label.check {
+  display:inline-flex;align-items:center;gap:8px;min-height:40px;
+  padding:8px 10px;border:1px solid #D7E2DE;border-radius:10px;
+  background:#FCFDFC;cursor:pointer;line-height:1.4;min-width:0;
+}
+.filters label.check:has(input:checked) {background:#EAF3EF;border-color:#A4BFB3;}
+.app .filters input[type="checkbox"] {
+  width:20px;height:20px;min-height:20px;min-width:20px;padding:0;
+  flex:0 0 20px;align-self:center;
+}
+@media(max-width:640px){
+  .topbar {gap:8px;padding-block:10px;}
+  .topbar .organisation-context {gap:5px!important;}
+  .organisation-context .field {gap:4px;}
+  .organisation-meta {display:flex;flex-wrap:wrap;gap:2px 8px;line-height:1.4;}
+  .organisation-meta #asOf {flex-basis:100%;}
+  .topbar #roleControls {flex-wrap:nowrap;gap:8px;}
+  .topbar #roleControls label {flex:none;white-space:nowrap;}
+  .topbar #roleControls select {width:auto;flex:1 1 0;min-width:0;min-height:44px;}
+  .filters label.check {flex:1 1 100%;}
+  .insurance-evidence-strip>div {gap:8px;}
+}
+@media(forced-colors:active){
+  .org-select-wrap #orgSel {appearance:auto;-webkit-appearance:auto;}
+  .org-select-chevron {display:none;}
+}
