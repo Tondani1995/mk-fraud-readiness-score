@@ -14,7 +14,14 @@ const initialPath=location.hash.replace(/^#\/?/,"")||"overview";
 const initialRoute=initialPath.split("?")[0].split("/")[0];
 const initialLab=new URLSearchParams(initialPath.split("?")[1]||"").get("lab");
 const explicit=new URLSearchParams(location.search).get("org");
-const org=resolveOrganisation(explicit,initialRoute,initialLab);
+// Only the generic overview entry resumes the last demo organisation. Explicit links retain their own context.
+const preferenceKey="mkri.lastOrganisation";
+let remembered=null;
+try { remembered=localStorage.getItem(preferenceKey); } catch {}
+const genericEntry=!explicit&&initialPath==="overview";
+const preferred=genericEntry&&Object.hasOwn(ORGANISATIONS,remembered)?remembered:null;
+const org=resolveOrganisation(explicit||preferred,initialRoute,initialLab);
+try { localStorage.setItem(preferenceKey,org.id); } catch {}
 const ANALYSTS=org.id==="meridian"?{"AN-01":"Retail analyst L. Mokoena","AN-03":"Senior investigator A. Daniels","SV-01":"Retail risk supervisor S. Pillay"}:org.id==="asterline"?{"AN-01":"Claims analyst N. Jacobs","AN-03":"Special investigations lead K. Khumalo","SV-01":"Insurance risk supervisor M. Davids"}:NORTHVALE_ANALYSTS;
 function readSession(kind,fallback){try{const v=sessionStorage.getItem(sessionKey(org,kind));return v===null?fallback:JSON.parse(v);}catch{return fallback;}}
 function writeSession(kind,value){try{sessionStorage.setItem(sessionKey(org,kind),JSON.stringify(value));}catch{/* storage unavailable: session remains in memory */}}
