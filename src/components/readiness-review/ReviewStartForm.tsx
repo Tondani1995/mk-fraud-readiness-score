@@ -12,7 +12,7 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="mt-8"
+      className="review-start-form"
       data-review-start-form
       onSubmit={async (event) => {
         event.preventDefault();

@@ -73,8 +73,8 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
 
   if (!step && !reviewing) {
     return (
-      <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-20" aria-labelledby="done-title" data-review-complete>
-        <div className="review-rise">
+      <section className="review-completion assessment-session-entry" aria-labelledby="done-title" data-review-complete>
+        <div className="question-instrument review-rise">
           <div className="flex h-12 w-12 items-center justify-center rounded-full bg-mk-success/10 text-mk-success" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
           </div>
@@ -100,7 +100,7 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
           </div>
         </div>
         {changeable.length > 0 && (
-          <details className="mt-14 border-t border-mk-line pt-4" data-review-answers>
+          <details className="question-instrument review-answer-history" data-review-answers>
             <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-mk-navy">Change an answer</summary>
             <ul className="mt-2 divide-y divide-mk-line">
               {changeable.map(({ h, i }) => (
@@ -154,65 +154,60 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
   }
 
   return (
-    <div ref={topRef} className="min-h-[calc(100dvh-4rem)] bg-white lg:grid lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]" data-adaptive-assessment="true" data-review-interview data-save-state={saving ? 'saving' : 'ready'}>
-      {/* Progress: a bar on phones and tablets, a panel with the areas on large screens. */}
-      <div className="sticky top-0 z-10 border-b border-mk-line bg-white lg:hidden">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 pb-2 pt-3 text-sm text-mk-muted sm:px-6">
-          <span className="tabular-nums">{best.current}% complete</span>
-          <span className="tabular-nums">About {progress.minutesLeft} {progress.minutesLeft === 1 ? 'minute' : 'minutes'} left</span>
-        </div>
-        <div className="h-1 w-full bg-mk-line" role="progressbar" aria-label="Assessment progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={best.current} aria-valuetext={`About ${best.current}% complete, about ${progress.minutesLeft} minutes left`}>
-          <div className="h-1 bg-mk-navy transition-[width] duration-500 ease-out" style={{ width: `${best.current}%` }} />
-        </div>
-      </div>
-
-      <aside className="hidden border-r border-mk-line bg-mk-surface lg:block" aria-label="Assessment progress">
-        <div className="sticky top-0 flex max-h-[100dvh] flex-col gap-8 overflow-y-auto px-8 py-10">
-          <div className="flex items-center gap-4">
-            <ProgressRing pct={best.current} />
-            <div>
-              <p className="text-sm font-semibold text-mk-ink">{best.current}% complete</p>
-              <p className="mt-0.5 text-sm tabular-nums text-mk-muted">About {progress.minutesLeft} {progress.minutesLeft === 1 ? 'minute' : 'minutes'} left</p>
-            </div>
+    <div className="assessment-session-entry review-spatial-entry">
+      <div ref={topRef} className="assessment-instrument" data-adaptive-assessment="true" data-review-interview data-save-state={saving ? 'saving' : 'ready'}>
+        <header className="instrument-progress">
+          <div>
+            <p className="clarity-eyebrow">Fraud Readiness / Assessment</p>
+            <span className="tabular-nums">{best.current}% complete</span>
+            <span className="tabular-nums">About {progress.minutesLeft} {progress.minutesLeft === 1 ? 'minute' : 'minutes'} left</span>
           </div>
-          {areas.length > 0 && (
-            <ol className="space-y-1" aria-label="Areas">
-              {areas.map((a, i) => {
-                const done = !a.current && a.answered > 0 && i < currentArea;
-                return (
-                  <li key={a.id} aria-current={a.current ? 'step' : undefined} className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${a.current ? 'bg-white font-semibold text-mk-ink shadow-soft' : done ? 'text-mk-ink' : 'text-mk-muted'}`}>
-                    <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${a.current ? 'border-mk-navy bg-mk-navy text-white' : done ? 'border-mk-success bg-mk-success text-white' : 'border-mk-line bg-white'}`}>
-                      {done ? '✓' : a.current ? '•' : ''}
-                    </span>
-                    <span className="leading-snug">{a.name}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-          <p className="mt-auto text-xs leading-5 text-mk-muted">Your answers are saved as you go. You can close this page and return with the same link.</p>
-        </div>
-      </aside>
-
-      <section className="relative mx-auto w-full max-w-3xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-12 lg:pt-16 xl:max-w-4xl" aria-label="Current question">
+          <p role="status" aria-live="polite" aria-atomic="true" className="instrument-save" data-save-state={message ? 'error' : saving ? 'saving' : 'ready'}>
+            {saving ? 'Selected · Saving…' : message ? 'Save needs attention' : 'Answers saved as you go'}
+          </p>
+          <div className="instrument-progress-track" role="progressbar" aria-label="Assessment progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={best.current} aria-valuetext={`About ${best.current}% complete, about ${progress.minutesLeft} minutes left`}>
+            <i style={{ width: `${best.current}%` }} />
+          </div>
+        </header>
+        <div className="instrument-layout">
+          <aside className="domain-completion" aria-label="Assessment areas" data-review-areas>
+            <div className="domain-completion-title"><p className="clarity-eyebrow">Assessment areas</p></div>
+            {areas.length > 0 && (
+              <ol aria-label="Areas">
+                {areas.map((a, i) => {
+                  const done = !a.current && a.answered > 0 && i < currentArea;
+                  return (
+                    <li key={a.id} data-current={a.current ? 'true' : undefined} aria-current={a.current ? 'step' : undefined}>
+                      <span className="completion-node" aria-hidden>{done ? '✓' : a.current ? '•' : '○'}</span>
+                      <div><span>{a.name}</span>{a.current && <small>Current area</small>}</div>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </aside>
+          <section className="question-instrument relative" aria-label="Current question">
+            <div className="question-topline">
+              <p className="clarity-eyebrow">{reviewing ? 'Your earlier answer' : shown.areaName}</p>
+              <span className="question-confirmation">SELF-REPORTED ASSESSMENT</span>
+            </div>
         {/* A thin line runs while the answer is being recorded, so a slower save never looks stuck. */}
         <div aria-hidden className={`absolute inset-x-0 top-0 h-0.5 overflow-hidden transition-opacity duration-200 ${saving ? 'opacity-100' : 'opacity-0'}`}>
           <div className="review-saving h-full w-1/3 bg-mk-navy" />
         </div>
         <div
-          className={`${leaving ? 'review-leave' : 'review-enter'}`}
+          className={`review-question-stage ${leaving ? 'review-leave' : 'review-enter'}`}
           key={`${shown.q}-${reviewIndex ?? 'now'}`}
           data-question-stage
           data-question-id={shown.q}
         >
-          <p className="clarity-eyebrow">{reviewing ? 'Your earlier answer' : shown.areaName}</p>
-          <h1 ref={headingRef} tabIndex={-1} className="mt-3 text-xl font-semibold leading-8 text-mk-ink outline-none sm:text-2xl sm:leading-9 lg:text-[1.75rem] lg:leading-[2.4rem]">
+          <h1 ref={headingRef} tabIndex={-1}>
             {shown.text}
           </h1>
-          {shown.help && <p className="mt-3 max-w-2xl text-base leading-7 text-mk-muted">{shown.help}</p>}
-          <ReviewQuestion step={questionStep} initialValue={reviewing ? reviewing.value : null} saving={saving} onSubmit={submitAnswer} />
+          {shown.help && <p className="question-context">{shown.help}</p>}
+          <ReviewQuestion spatial step={questionStep} initialValue={reviewing ? reviewing.value : null} saving={saving} onSubmit={submitAnswer} />
           {shown.why && (
-            <details className="mt-6 text-sm text-mk-muted">
+            <details className="question-evidence review-inline-evidence">
               <summary className="min-h-11 cursor-pointer py-2 font-medium text-mk-navy">Why we ask this</summary>
               <p className="mt-1 max-w-2xl leading-6">{shown.why}</p>
             </details>
@@ -220,7 +215,7 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
         </div>
 
         {message && (
-          <div role="alert" className="mt-6 rounded-md border border-mk-danger/30 bg-white p-4 text-sm leading-6 text-mk-ink" data-review-message>
+          <div role="alert" className="instrument-recovery" data-review-message>
             <p>{message}</p>
             {retryable && (
               <div className="mt-3 flex flex-wrap gap-3">
@@ -248,7 +243,7 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
           </div>
         )}
 
-        <div className="mt-10 flex items-center justify-between gap-4 border-t border-mk-line pt-4 text-sm text-mk-muted">
+        <footer className="instrument-navigation">
           <button
             type="button"
             disabled={saving || retryable || previousChangeable(reviewIndex) === null}
@@ -264,8 +259,17 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
           ) : (
             <span className="hidden sm:inline">Press 1 to 9 to choose an answer</span>
           )}
+        </footer>
+          </section>
+          <aside className="assessment-contextual review-context" aria-label="Assessment context" data-review-context>
+            <p className="clarity-eyebrow">Your progress</p>
+            <div className="review-context-progress"><ProgressRing pct={best.current} /><div><p className="font-semibold text-mk-ink">{best.current}% complete</p><p className="text-xs leading-5 text-mk-muted">About {progress.minutesLeft} {progress.minutesLeft === 1 ? 'minute' : 'minutes'} left</p></div></div>
+            <div className="review-context-area"><p className="clarity-eyebrow">Current area</p><p className="mt-2 text-sm font-medium text-mk-ink">{shown.areaName}</p></div>
+            {shown.why && <details className="question-evidence"><summary>Why we ask this</summary><p>{shown.why}</p></details>}
+            <p className="domain-completion-boundary">Your answers are saved as you go. You can close this page and return with the same link.</p>
+          </aside>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

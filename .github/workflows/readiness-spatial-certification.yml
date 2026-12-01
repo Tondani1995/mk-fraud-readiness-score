@@ -1,0 +1,43 @@
+name: Readiness spatial customer certification
+on:
+  push:
+    branches: [fix/mk-readiness-spatial-restore, main]
+    paths:
+      - 'src/app/review/**'
+      - 'src/components/readiness-review/**'
+      - 'scripts/readiness-review-spatial-certification.cjs'
+      - '.github/workflows/readiness-spatial-certification.yml'
+permissions:
+  contents: read
+jobs:
+  customer-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      NEXT_PUBLIC_MK_READINESS_TRACK: review
+      MK_READINESS_REVIEW_HARNESS: fictional-local
+      MK_READINESS_REVIEW_CUSTOMER_PREVIEW: '1'
+      MK_READINESS_REVIEW_ENGINE: '1.6'
+      MK_READINESS_REVIEW_HARNESS_DIR: ${{ runner.temp }}/mk-fictional-review
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: node --experimental-strip-types --experimental-loader=./scripts/lib/ts-relative-resolve-loader.mjs scripts/revised-reports/review-experience-tests.mjs
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: |
+          npx next dev --hostname 127.0.0.1 --port 3200 > /tmp/mk-review.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:3200/review > /dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/readiness-review-spatial-certification.cjs http://127.0.0.1:3200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readiness-spatial-rendered-evidence
+          path: tmp/readiness-spatial-certification/
+          if-no-files-found: warn

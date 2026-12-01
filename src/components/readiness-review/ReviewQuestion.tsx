@@ -19,11 +19,13 @@ export function ReviewQuestion({
   step,
   initialValue = null,
   saving,
+  spatial = false,
   onSubmit
 }: {
   step: StepView;
   initialValue?: string | string[] | null;
   saving: boolean;
+  spatial?: boolean;
   /** Accepted for compatibility; motion is handled by the interview. */
   collapsing?: boolean;
   confirmed?: boolean;
@@ -73,17 +75,17 @@ export function ReviewQuestion({
   });
 
   const legend = `Choose an answer for: ${step.text}`;
-  const wide = step.choices.filter((c) => !c.uncertain).length >= 4;
+  const wide = step.choices.filter((c) => !c.uncertain).length >= (spatial ? 2 : 4);
   const key = (i: number, on: boolean) => (
     <span aria-hidden className={`hidden h-6 w-6 shrink-0 items-center justify-center rounded border text-xs font-semibold tabular-nums lg:flex ${on ? 'border-white/40 text-white' : 'border-mk-line text-mk-muted'}`}>{i + 1}</span>
   );
 
   if (isMulti) {
     return (
-      <fieldset className="mt-8" disabled={saving} data-review-multi>
+      <fieldset className={spatial ? "review-response-canvas" : "mt-8"} disabled={saving} data-review-multi>
         <legend className="sr-only">{legend}</legend>
         <p className="mb-3 text-sm text-mk-muted">Select every option that applies.</p>
-        <div className={`grid gap-2.5 ${wide ? 'xl:grid-cols-2' : ''}`}>
+        <div className={spatial ? "review-response-grid" : ("grid gap-2.5" + (wide ? " xl:grid-cols-2" : ""))} data-wide={wide ? "true" : "false"}>
           {step.choices.map((c, i) => {
             const on = multi.includes(c.value);
             const meaning = c.uncertain ? UNKNOWN_MEANING : c.meaning;
@@ -92,7 +94,7 @@ export function ReviewQuestion({
                 key={c.value}
                 className={`review-option flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mk-navy has-[:focus-visible]:ring-offset-2 ${
                   on ? 'border-mk-navy bg-mk-surface' : 'border-mk-line bg-white hover:border-mk-muted hover:shadow-soft'
-                } ${c.uncertain ? 'xl:col-span-2' : ''}`}
+                } ${c.uncertain ? (spatial ? 'review-uncertain' : 'xl:col-span-2') : ''}`}
               >
                 <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#001030]" checked={on} onChange={() => toggle(c.value)} />
                 <span className="min-w-0 flex-1">
@@ -119,9 +121,9 @@ export function ReviewQuestion({
   }
 
   return (
-    <fieldset className="mt-8" disabled={saving}>
+    <fieldset className={spatial ? "review-response-canvas" : "mt-8"} disabled={saving}>
       <legend className="sr-only">{legend}</legend>
-      <div className={`grid gap-2.5 ${wide ? 'xl:grid-cols-2' : ''}`} role="radiogroup" aria-label={legend}>
+      <div className={spatial ? "review-response-grid" : ("grid gap-2.5" + (wide ? " xl:grid-cols-2" : ""))} data-wide={wide ? "true" : "false"} role="radiogroup" aria-label={legend}>
         {step.choices.map((c, i) => {
           const on = chosen === c.value;
           const meaning = c.uncertain ? UNKNOWN_MEANING : c.meaning;
@@ -130,7 +132,7 @@ export function ReviewQuestion({
               key={c.value}
               className={`review-option flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mk-navy has-[:focus-visible]:ring-offset-2 ${
                 on ? 'review-chosen border-mk-navy bg-mk-navy text-white' : 'border-mk-line bg-white text-mk-ink hover:border-mk-muted hover:shadow-soft'
-              } ${c.uncertain ? 'mt-1 xl:col-span-2' : ''}`}
+              } ${c.uncertain ? (spatial ? 'review-uncertain' : 'xl:col-span-2') : ''}`}
             >
               <input
                 type="radio"
