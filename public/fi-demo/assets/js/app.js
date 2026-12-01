@@ -2,6 +2,7 @@
 import { load } from "./lib/data.js";
 import { date } from "./lib/format.js";
 import { safeDecode } from "./lib/presentation.js";
+import { ORGANISATIONS,resolveOrganisation,workspaceHref,availableRoute,datasetAllowed,sessionKey,validLab,labOrganisation } from "./lib/organisations.js";
 
 const view = document.getElementById("view");
 const announcer = Object.assign(document.createElement("div"), { className: "sr-only" });
@@ -9,37 +10,40 @@ announcer.setAttribute("aria-live", "polite");
 document.body.appendChild(announcer);
 
 const ANALYSTS = { "AN-01": "Analyst N. Velisho", "AN-02": "Analyst R. Kordela", "AN-03": "Analyst T. Ostombe", "SV-01": "Supervisor M. Selanga" };
+const initialPath=location.hash.replace(/^#\/?/,"")||"overview";
+const initialRoute=initialPath.split("?")[0].split("/")[0];
+const initialLab=new URLSearchParams(initialPath.split("?")[1]||"").get("lab");
+const explicit=new URLSearchParams(location.search).get("org");
+const org=resolveOrganisation(explicit,initialRoute,initialLab);
+function readSession(kind,fallback){try{const v=sessionStorage.getItem(sessionKey(org,kind));return v===null?fallback:JSON.parse(v);}catch{return fallback;}}
+function writeSession(kind,value){try{sessionStorage.setItem(sessionKey(org,kind),JSON.stringify(value));}catch{/* storage unavailable: session remains in memory */}}
+let role;try{role=sessionStorage.getItem(sessionKey(org,"role"))||"AN-03";}catch{role="AN-03";}
+if(!Object.hasOwn(ANALYSTS,role))role="AN-03";
+const audit=readSession("audit",[]),overrides=readSession("overrides",{});
 export const ctx = {
-  load,
-  role: sessionStorage.getItem("mkfi.role") || "AN-03",
-  analysts: ANALYSTS,
-  audit: JSON.parse(sessionStorage.getItem("mkfi.audit") || "[]"),
-  overrides: JSON.parse(sessionStorage.getItem("mkfi.overrides") || "{}"),
-  announce(msg) { announcer.textContent = ""; setTimeout(() => { announcer.textContent = msg; }, 30); },
-  toast(msg) {
-    const t = Object.assign(document.createElement("div"), { className: "toast", textContent: msg });
-    t.setAttribute("role", "status");
-    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
-  },
-  record(entry) {
-    const e = { at: new Date().toISOString(), by: ctx.role, ...entry };
-    ctx.audit.push(e);
-    sessionStorage.setItem("mkfi.audit", JSON.stringify(ctx.audit));
-    return e;
-  },
-  setOverride(kind, id, patch) {
-    ctx.overrides[`${kind}:${id}`] = { ...(ctx.overrides[`${kind}:${id}`] || {}), ...patch };
-    sessionStorage.setItem("mkfi.overrides", JSON.stringify(ctx.overrides));
-  },
-  override(kind, id) { return ctx.overrides[`${kind}:${id}`] || {}; },
-  isSupervisor() { return ctx.role.startsWith("SV"); },
-  go(hash) { location.hash = hash; },
+  organisation:org,
+  load(path){if(!datasetAllowed(org,path))return Promise.reject(Error("Dataset outside this demonstration organisation"));return load(path);},
+  role,analysts:ANALYSTS,audit:Array.isArray(audit)?audit:[],overrides:overrides&&typeof overrides==="object"&&!Array.isArray(overrides)?overrides:{},
+  announce(msg){announcer.textContent="";setTimeout(()=>{announcer.textContent=msg;},30);},
+  toast(msg){const t=Object.assign(document.createElement("div"),{className:"toast",textContent:msg});t.setAttribute("role","status");document.body.appendChild(t);setTimeout(()=>t.remove(),3200);},
+  record(entry){const e={at:new Date().toISOString(),by:ctx.role,...entry};ctx.audit.push(e);writeSession("audit",ctx.audit);return e;},
+  setOverride(kind,id,patch){const key=`${kind}:${id}`;ctx.overrides[key]={...(ctx.overrides[key]||{}),...patch};writeSession("overrides",ctx.overrides);},
+  override(kind,id){return ctx.overrides[`${kind}:${id}`]||{};},
+  isSupervisor(){return ctx.role.startsWith("SV");},
+  go(hash){location.hash=hash;},
 };
-
+const orgSel=document.getElementById("orgSel");
+orgSel.value=org.id;
+orgSel.addEventListener("change",()=>{location.assign(workspaceHref(orgSel.value));});
+document.getElementById("orgMode").textContent=org.mode;
+document.getElementById("orgSector").textContent=org.sector;
+document.getElementById("roleControls").hidden=org.id!=="northvale";
+if(!explicit||explicit!==org.id){const url=new URL(location.href);url.searchParams.set("org",org.id);history.replaceState(null,"",url);}
+document.querySelectorAll("#railNav a").forEach(a=>{const route=a.dataset.route;if(route==="industry"&&org.id==="northvale"){a.href=workspaceHref("meridian","industry","refunds");a.textContent="Industry investigations";}else a.hidden=!availableRoute(org,route);});
 const roleSel = document.getElementById("roleSel");
 roleSel.value = ctx.role;
 roleSel.addEventListener("change", () => {
-  ctx.role = roleSel.value; sessionStorage.setItem("mkfi.role", ctx.role);
+  ctx.role = roleSel.value; try{sessionStorage.setItem(sessionKey(org,"role"),ctx.role);}catch{}
   ctx.announce(`Now acting as ${ANALYSTS[ctx.role]}`); route();
 });
 const toggle = document.getElementById("railToggle");
@@ -47,10 +51,10 @@ toggle.addEventListener("click", () => {
   const nav = document.getElementById("railNav"), open = !nav.classList.contains("open");
   nav.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open));
 });
-load("org/alerts.json").then((g) => { document.getElementById("asOf").textContent = `Decision time ${date(g.as_of)}, 10:00 SAST`; }).catch(() => {});
+if(org.id==="northvale")ctx.load("org/alerts.json").then(g=>{document.getElementById("asOf").textContent=`Decision time ${date(g.as_of)}, 10:00 SAST`;}).catch(()=>{});else document.getElementById("asOf").textContent="Source-record demonstration";
 
 const VIEWS = {
-  overview: () => import("./views/overview.js"), alerts: () => import("./views/alerts.js"), investigate: () => import("./views/investigate.js"),
+  overview: () => org.id==="northvale"?import("./views/overview.js"):import("./views/sector-overview.js"), alerts: () => import("./views/alerts.js"), investigate: () => import("./views/investigate.js"),
   industry: () => import("./views/industry.js"), cases: () => import("./views/cases.js"), strategy: () => import("./views/strategy.js"), library: () => import("./views/library.js"),
 };
 const TITLES = { industry: "Industry investigations", overview: "Executive view", alerts: "Alert queue", investigate: "Investigate", cases: "Cases", strategy: "Strategy and policy", library: "Scenario library" };
@@ -71,11 +75,14 @@ async function route() {
 }
 async function renderRoute() {
   const r = parse();
+  if(r.name==="industry"&&org.id==="northvale"){location.replace(workspaceHref(labOrganisation(r.query.get("lab"))||"meridian","industry",r.query.get("lab")));return;}
+  if(!availableRoute(org,r.name)){location.replace("#/overview");return;}
+  if(r.name==="industry")r.query.set("lab",validLab(org,r.query.get("lab")));
   document.querySelectorAll("#railNav a").forEach((a) => {
     if (a.dataset.route === r.name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  document.querySelector(".tenant b").textContent = r.name === "industry" ? "Industry investigation lab" : "Northvale Industrial Group";
-  document.title = `${TITLES[r.name]} | MK Risk Intelligence`;
+  document.title = `${TITLES[r.name]} · ${org.name} | MK Risk Intelligence`;
+
   document.getElementById("railNav").classList.remove("open");
   toggle.setAttribute("aria-expanded","false");
   view.setAttribute("aria-busy", "true");

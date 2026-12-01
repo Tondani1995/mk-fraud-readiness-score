@@ -9,10 +9,10 @@ const STAGE_FAMILIES = [["primary", "recurrence"], ["graph"], ["internal", "inde
 export async function render(el, r, ctx) {
   const lib = await ctx.load("library/index.json");
   const envs = [...new Set(lib.scenarios.map((s) => s.sector))];
-  const id = r.arg && lib.scenarios.find((s) => s.id === r.arg) ? r.arg : "PRC-002";
+  const id = r.arg && lib.scenarios.find((s) => s.id === r.arg) ? r.arg : ctx.organisation.defaultScenario;
   const spec = lib.scenarios.find((s) => s.id === id);
   el.innerHTML = `
-  <div class="view-head"><div><h1>Scenario library</h1><p>${lib.scenarios.length} specifications across ${envs.length} operating environments. 54 core scenarios have 29 reference evidence conditions each. Additional specifications are identified separately.</p></div></div>
+  <div class="view-head"><div><h1>Scenario library</h1><p>Shared reference catalogue, not an organisation-specific alert register. ${lib.scenarios.length} specifications across ${envs.length} operating environments. 54 core scenarios have 29 reference evidence conditions each. Additional specifications are identified separately.</p></div></div>
   <div class="libgrid">
     <div class="panel" style="padding:12px"><div class="field"><label for="env">Operating environment</label><select id="env"><option value="">All</option>${envs.map((e) => `<option ${e === spec.sector ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></div>
       <div class="field" style="margin-top:12px"><label for="scenarioSearch">Find a scenario</label><input type="search" id="scenarioSearch" placeholder="Search name or process"></div><p class="small muted" id="scenarioCount" role="status" style="margin-top:8px"></p><nav class="liblist" id="list" aria-label="Scenarios" style="margin-top:10px"></nav></div>
@@ -35,7 +35,7 @@ export async function render(el, r, ctx) {
     <dt>Detection policy</dt><dd>${esc(label(PROFILE, spec.policy.profile))} · weights ${Object.entries(spec.policy.weights).map(([k, v]) => `${FAMILY[k]} ${v}`).join(", ")} · urgent at ${spec.policy.urgent_threshold}</dd><dt>Status</dt><dd>${esc(spec.maturity)}</dd></dl></div>`;
   if (!spec.conditions) {
     const viaOrg = ["PRC-006", "HR-001", "PRC-007", "FIN-008"].includes(spec.id);
-    det.innerHTML = head + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="#/alerts">See the alert queue</a>.` : "Specification only. This scenario has not yet completed reference testing; it is not a validated detection capability."}</p></div>`;
+    det.innerHTML = head + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="/fi-demo/workspace.html?org=northvale#/alerts">See the Northvale alert queue</a>.` : "Specification only. This scenario has not yet completed reference testing; it is not a validated detection capability."}</p></div>`;
     return;
   }
   const doc = await ctx.load(`library/${id}.json`);

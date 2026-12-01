@@ -3,6 +3,7 @@
 import { esc, money, date } from "../lib/format.js";
 import { entityIcon } from "../lib/entity-icons.js";
 import { syncRange } from "../lib/controls.js";
+import { validLab,workspaceHref } from "../lib/organisations.js";
 import { LABS, LAB_TABLES, LAB_TEXT, TABLE_NAME, calculate, explain, connections, summarise } from "../lib/industry.js";
 
 const STEPS = [
@@ -22,7 +23,7 @@ const CONTEXT = {
 const fmt = (v, unit) => (v === null || v === undefined ? "Not recorded" : unit === "ZAR" ? money(v) : unit === "points" ? `${v.toLocaleString("en-ZA")} points` : String(v));
 
 export async function render(el, r, ctx) {
-  const key = Object.hasOwn(LABS,r.query.get("lab")) ? r.query.get("lab") : "refunds";
+  const key=validLab(ctx.organisation,r.query.get("lab"));
   const spec = LABS[key], text = LAB_TEXT[key];
   const dataset = await ctx.load(`industry/${spec.sector}.json`);
   const T = dataset.tables, labels = dataset.labels || {};
@@ -104,7 +105,7 @@ export async function render(el, r, ctx) {
     const stage = st.stage;
     el.innerHTML = `
     <div class="view-head"><div><h1>Industry investigations</h1><p>Two operating environments, four guided investigations, each worked from the source records. Northvale remains the full enterprise workspace.</p></div><a class="btn secondary small" href="#/overview">Northvale workspace</a></div>
-    <nav class="lab-tabs" aria-label="Investigations">${TABS.map(([env, labs]) => `<div><span class="eyebrow">${esc(env)}</span><div>${labs.map(([k, t]) => `<a href="#/industry?lab=${k}" ${k === key ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</div></div>`).join("")}</nav>
+    <nav class="lab-tabs" aria-label="Investigations">${TABS.filter(([env])=>env===ctx.organisation.name).map(([env, labs]) => `<div><span class="eyebrow">${esc(env)}</span><div>${labs.map(([k, t]) => `<a href="#/industry?lab=${k}" ${k === key ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</div></div>`).join("")}</nav>
     <section class="lab-brief" aria-labelledby="labTitle">
       <div><p class="eyebrow">${esc(text.env)}</p><h2 id="labTitle">${esc(spec.title)}</h2><p class="lead">${esc(sum[0])}</p></div>
       <dl class="lab-kpis"><div><dt>Flagged for review</dt><dd>${res.candidates.length}<span> of ${res.rows.length}</span></dd></div>
@@ -129,7 +130,7 @@ export async function render(el, r, ctx) {
           </tbody></table></div>` : ""}
         ${stage === 3 ? `<div class="lab-summary"><h3>The reading for ${esc(text.env)}</h3>${sum.map((s, i) => `<p${i === sum.length - 1 ? ' class="next"' : ""}>${esc(s)}</p>`).join("")}</div>
           <p class="small muted">The flags show where the records disagree. They do not establish fraud or intent, and nothing is held, declined or recovered automatically.</p>` : ""}
-        <div class="lab-nav">${stage ? `<button class="btn secondary small" data-step="${stage - 1}" type="button">Back</button>` : "<span></span>"}${stage < 3 ? `<button class="btn small" data-step="${stage + 1}" type="button">Next: ${esc(STEPS[stage + 1][0].toLowerCase())}</button>` : `<a class="btn small" href="#/industry?lab=${({ refunds: "loyalty", loyalty: "claims", claims: "indemnity", indemnity: "refunds" })[key]}">Next investigation</a>`}</div>
+        <div class="lab-nav">${stage ? `<button class="btn secondary small" data-step="${stage - 1}" type="button">Back</button>` : "<span></span>"}${stage < 3 ? `<button class="btn small" data-step="${stage + 1}" type="button">Next: ${esc(STEPS[stage + 1][0].toLowerCase())}</button>` : `<a class="btn small" href="${workspaceHref(ctx.organisation.id,"industry",ctx.organisation.labs.find(k=>k!==key))}">Next investigation</a>`}</div>
       </section>
       ${stage ? evidenceCard(res, row) : ""}
     </div>`;
