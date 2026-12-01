@@ -2,6 +2,7 @@ import { esc, label, PROFILE } from "./lib/format.js";
 import { load } from "./lib/data.js";
 import { mountHero, heroList } from "./hero-native.js";
 import { cataloguePage } from "./lib/catalogue.js";
+import {DISCIPLINES,VALIDATION_TIERS,disciplineFor,validationTier,filterScenarios} from "./lib/risk-catalogue.js";
 
 
 export function mountProduct(root) {
@@ -43,8 +44,7 @@ drawPatterns();
 // Scenario library: loaded when it approaches the viewport.
 let lib = null, page = 0;
 function renderLibrary() {
-  const env = $("envFilter").value, q = $("libSearch").value.trim().toLowerCase();
-  const rows = lib.scenarios.filter((s) => (!env || s.sector === env) && (!q || `${s.id} ${s.name} ${s.process} ${s.hypothesis} ${s.sector}`.toLowerCase().includes(q)));
+  const rows=filterScenarios(lib.scenarios,{sector:$("envFilter").value,discipline:$("disciplineFilter").value,maturity:$("maturityFilter").value,query:$("libSearch").value});
   $("libCount").textContent = `${rows.length} of ${lib.scenarios.length} scenarios`;
   const paged = cataloguePage(rows, page);
   page = paged.page;
@@ -53,9 +53,9 @@ function renderLibrary() {
   $("libNext").disabled = page === paged.pages - 1;
   $("libPageStatus").textContent = `Page ${page + 1} of ${paged.pages}`;
   $("libraryGrid").innerHTML = paged.rows.map((s) => `<a class="scn" href="/fi-demo/workspace.html#/library/${esc(s.id)}">
-      <span class="id">${esc(s.sector)}</span><span class="name">${esc(s.name)}</span>
+      <span class="id">${esc(disciplineFor(s.id)?.name||"")} · ${esc(s.sector)}</span><span class="name">${esc(s.name)}</span>
       <span class="small muted">${esc(s.hypothesis || s.metric || "")}</span>
-      <span class="meta"><span class="chip sage">${esc(label(PROFILE, s.policy.profile))}</span>${s.source_table ? '<span class="chip">Worked from source records</span>' : ""}${/^Specified/.test(s.maturity || "") ? '<span class="chip">Specification, not yet tested</span>' : s.origin && s.origin.includes("v0.3") ? '<span class="chip">Recently added</span>' : ""}</span></a>`).join("") || '<p class="muted">No scenarios match.</p>';
+      <span class="meta"><span class="chip sage">${esc(label(PROFILE, s.policy.profile))}</span>${s.source_table ? '<span class="chip">Worked from source records</span>' : ""}<span class="chip">${esc(VALIDATION_TIERS.find(t=>t.id===validationTier(s)).name)}</span></span></a>`).join("") || '<p class="muted">No scenarios match.</p>';
 }
 const libObs = new IntersectionObserver(async (entries) => {
   if (disposed || !entries.some((e) => e.isIntersecting) || lib) return;
@@ -66,7 +66,12 @@ const libObs = new IntersectionObserver(async (entries) => {
     drawPatterns(Object.fromEntries(lib.scenarios.map((s) => [s.id, s.name])));
     const envs = [...new Set(lib.scenarios.map((s) => s.sector))];
     $("envFilter").innerHTML = `<option value="">All environments</option>` + envs.map((e) => `<option>${esc(e)}</option>`).join("");
-    const resetPage = () => { page = 0; renderLibrary(); };
+    $("disciplineFilter").innerHTML='<option value="">All disciplines</option>'+DISCIPLINES.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
+    $("maturityFilter").innerHTML='<option value="">All maturity levels</option>'+VALIDATION_TIERS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("");
+    $("disciplineCards").innerHTML=DISCIPLINES.map(d=>`<button type="button" class="risk-discipline-card" data-id="${d.id}" aria-pressed="false"><span>${esc(d.name)}</span><strong>${filterScenarios(lib.scenarios,{discipline:d.id}).length}</strong></button>`).join("");
+    const resetPage = () => { page = 0; renderLibrary(); $("disciplineCards").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.id===$("disciplineFilter").value))); };
+    for(const id of ["disciplineFilter","maturityFilter"])$(id).addEventListener("change",resetPage,{signal:controller.signal});
+    $("disciplineCards").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{$("libraryDisclosure").open=true;$("disciplineFilter").value=$("disciplineFilter").value===b.dataset.id?"":b.dataset.id;resetPage();},{signal:controller.signal}));
     $("envFilter").addEventListener("change", resetPage, {signal: controller.signal});
     $("libSearch").addEventListener("input", resetPage, {signal: controller.signal});
     $("libPrev").addEventListener("click", () => { page--; renderLibrary(); }, {signal: controller.signal});

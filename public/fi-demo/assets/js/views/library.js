@@ -3,6 +3,9 @@ import { indexGraph, layout, renderSVG, fit } from "../lib/graph.js";
 import { contributions } from "./alerts.js";
 import { recordVisibleAtStage, sourceReplayCondition, scenarioNodeType } from "../lib/presentation.js";
 
+import {DISCIPLINES,VALIDATION_TIERS,ENTERPRISE_CONTROLS,disciplineFor,validationTier,filterScenarios,filterControls} from "../lib/risk-catalogue.js";
+import {cataloguePage} from "../lib/catalogue.js";
+
 const STAGES = ["Source context", "Connect entities", "Corroborate", "Decision"];
 const STAGE_FAMILIES = [["primary", "recurrence"], ["graph"], ["internal", "independent"], []];
 
@@ -11,26 +14,40 @@ export async function render(el, r, ctx) {
   const envs = [...new Set(lib.scenarios.map((s) => s.sector))];
   const id = r.arg && lib.scenarios.find((s) => s.id === r.arg) ? r.arg : ctx.organisation.defaultScenario;
   const spec = lib.scenarios.find((s) => s.id === id);
+  const tiers=Object.fromEntries(VALIDATION_TIERS.map(t=>[t.id,t.name]));
+  const orgNames={meridian:"Meridian Consumer Group",asterline:"Asterline Assurance"};
+  let page=0;
   el.innerHTML = `
-  <div class="view-head"><div><h1>Scenario library</h1><p>Shared reference catalogue, not an organisation-specific alert register. ${lib.scenarios.length} specifications across ${envs.length} operating environments. 54 core scenarios have 29 reference evidence conditions each. Additional specifications are identified separately.</p></div></div>
+  <div class="view-head"><div><h1>Scenario library</h1><p>Explore risk disciplines across operating environments. Reference specifications and configured enterprise controls are separate; neither represents independently validated production capability.</p></div></div>
+  <section class="panel catalogue-overview"><div class="section-line"><div><span class="eyebrow">Risk intelligence catalogue</span><h2>Eight risk disciplines</h2></div><span class="small muted">${lib.scenarios.length} specifications · ${envs.length} environments</span></div><div class="catalogue-disciplines">${DISCIPLINES.map(d=>`<button type="button" class="discipline-tile" data-discipline="${d.id}" aria-pressed="false"><span>${esc(d.name)}</span><strong>${filterScenarios(lib.scenarios,{discipline:d.id}).length}</strong></button>`).join("")}</div><p class="small muted">54 reference-evidence tested · 4 workspace-exercised · 8 specification only. All remain subject to client validation.</p></section>
   <div class="libgrid">
-    <div class="panel" style="padding:12px"><div class="field"><label for="env">Operating environment</label><select id="env"><option value="">All</option>${envs.map((e) => `<option ${e === spec.sector ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></div>
-      <div class="field" style="margin-top:12px"><label for="scenarioSearch">Find a scenario</label><input type="search" id="scenarioSearch" placeholder="Search name or process"></div><p class="small muted" id="scenarioCount" role="status" style="margin-top:8px"></p><nav class="liblist" id="list" aria-label="Scenarios" style="margin-top:10px"></nav></div>
+    <div class="panel catalogue-filter"><div class="field"><label for="discipline">Risk discipline</label><select id="discipline"><option value="">All disciplines</option>${DISCIPLINES.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select></div><div class="field"><label for="env">Operating environment</label><select id="env"><option value="">All</option>${envs.map((e) => `<option ${e === (r.arg ? spec.sector : "") ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></div>
+      <div class="field"><label for="maturity">Validation maturity</label><select id="maturity"><option value="">All maturity levels</option>${VALIDATION_TIERS.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></div><div class="field"><label for="scenarioSearch">Find a scenario</label><input type="search" id="scenarioSearch" placeholder="Search name or process"></div><p class="small muted" id="scenarioCount" role="status" style="margin-top:8px"></p><nav class="liblist" id="list" aria-label="Scenarios"></nav><div class="catalogue-pagination" id="scenarioPages"><button class="btn secondary small" id="scenarioPrev">Previous</button><span class="small muted" id="scenarioPage"></span><button class="btn secondary small" id="scenarioNext">Next</button></div><button class="btn secondary small" id="clearCatalogue">Clear filters</button></div>
     <div class="grid" id="detail" style="gap:16px"></div>
-  </div>`;
-  const list = el.querySelector("#list");
-  const drawList = () => {
-    const env = el.querySelector("#env").value;
-    const q = el.querySelector("#scenarioSearch").value.trim().toLowerCase();
-    const matches = lib.scenarios.filter(s=>(!env||s.sector===env)&&(!q||`${s.name} ${s.process} ${s.id} ${s.sector}`.toLowerCase().includes(q)));
-    el.querySelector("#scenarioCount").textContent = `${matches.length} of ${lib.scenarios.length} scenarios`;
-    list.innerHTML = matches.map((s) => `<a href="#/library/${s.id}" ${s.id === id ? 'aria-current="true"' : ""}><span class="id">${esc(s.sector)}${/^Specified/.test(s.maturity || "") ? " · specification" : ""}</span><span>${esc(s.name)}</span></a>`).join("") || '<p class="empty">No matching scenarios.</p>';
+  </div><details class="panel configured-catalogue"><summary><strong>Configured enterprise controls</strong><span class="small muted">14 retail and insurance configurations, including five linked reference specifications. Not 14 additional validated scenarios.</span></summary><div id="configuredControls"></div></details>`;
+  const q=id=>el.querySelector(id),list=q("#list");
+  if(r.query.get("discipline")&&DISCIPLINES.some(d=>d.id===r.query.get("discipline")))q("#discipline").value=r.query.get("discipline");
+  if(r.query.get("sector")&&envs.includes(r.query.get("sector")))q("#env").value=r.query.get("sector");
+  if(r.query.get("maturity")&&VALIDATION_TIERS.some(t=>t.id===r.query.get("maturity")))q("#maturity").value=r.query.get("maturity");
+  if(r.query.get("q"))q("#scenarioSearch").value=r.query.get("q");
+  const filters=()=>({discipline:q("#discipline").value,sector:q("#env").value,maturity:q("#maturity").value,query:q("#scenarioSearch").value});
+  const drawList=()=>{
+    const selection=filters(),matches=filterScenarios(lib.scenarios,selection),paged=cataloguePage(matches,page);page=paged.page;
+    q("#scenarioCount").textContent=matches.length+" of "+lib.scenarios.length+" specifications";
+    q("#scenarioPages").hidden=paged.pages<=1;q("#scenarioPrev").disabled=page===0;q("#scenarioNext").disabled=page===paged.pages-1;q("#scenarioPage").textContent=(page+1)+" / "+paged.pages;
+    list.innerHTML=paged.rows.map(s=>{const p=new URLSearchParams({discipline:selection.discipline,sector:selection.sector,maturity:selection.maturity,q:selection.query});return `<a href="#/library/${s.id}?${p}" ${s.id===id?'aria-current="true"':""}><span class="id">${esc(disciplineFor(s.id)?.name||"")} · ${esc(s.sector)}</span><span>${esc(s.name)}</span><span class="small muted">${esc(tiers[validationTier(s)])}</span></a>`;}).join("")||'<p class="empty">No matching specifications.</p>';
+    el.querySelectorAll("[data-discipline]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.discipline===selection.discipline)));
+    const controls=filterControls(ENTERPRISE_CONTROLS,selection);
+    q("#configuredControls").innerHTML='<p class="small muted">The discipline, environment and search filters also apply here. Reference maturity filters apply only to specifications.</p><div class="catalogue-control-grid">'+controls.map(c=>`<a class="insurance-control" href="/fi-demo/workspace.html?org=${c.org}#/alerts?rule=${c.key}"><span class="eyebrow">${esc(orgNames[c.org])}</span><strong>${esc(c.name)}</strong><span class="small muted">${esc(c.maturity)}</span><span class="small">${c.reference?"Related reference: "+esc(c.reference):"Separate operating control"} · Open review queue →</span></a>`).join("")+'</div>'+(controls.length?'':'<p class="empty">No configured controls match.</p>');
   };
-  el.querySelector("#env").onchange = drawList;
-  el.querySelector("#scenarioSearch").oninput = drawList;
-  drawList();
+  const reset=()=>{page=0;drawList();};
+  for(const id of ["#discipline","#env","#maturity"])q(id).onchange=reset;
+  q("#scenarioSearch").oninput=reset;q("#scenarioPrev").onclick=()=>{page--;drawList();};q("#scenarioNext").onclick=()=>{page++;drawList();};
+  q("#clearCatalogue").onclick=()=>{for(const id of ["#discipline","#env","#maturity","#scenarioSearch"])q(id).value="";reset();};
+  el.querySelectorAll("[data-discipline]").forEach(b=>b.onclick=()=>{q("#discipline").value=q("#discipline").value===b.dataset.discipline?"":b.dataset.discipline;reset();});
+  const matching=filterScenarios(lib.scenarios,filters()),selectedIndex=matching.findIndex(s=>s.id===id);if(selectedIndex>=0)page=Math.floor(selectedIndex/6);drawList();
   const det = el.querySelector("#detail");
-  const head = `<div class="panel"><p class="eyebrow">${esc(spec.sector)} · ${esc(spec.process)}</p><h2 style="font-size:1.375rem;margin:6px 0 8px">${esc(spec.name)}</h2><p>${esc(spec.hypothesis || "")}</p>
+  const head = `<div class="panel"><p class="eyebrow">${esc(disciplineFor(spec.id)?.name||"")} · ${esc(spec.sector)} · ${esc(spec.process)}</p><h2 style="font-size:1.375rem;margin:6px 0 8px">${esc(spec.name)}</h2><p>${esc(spec.hypothesis || "")}</p>
     <dl class="kv" style="margin-top:12px"><dt>Measure</dt><dd>${esc(spec.metric)} (${esc(spec.unit)})</dd><dt>Relationship that matters</dt><dd>${esc(sentence(plain(spec.link_key)))} shared between ${esc(plain(spec.entity_type))} records</dd><dt>Independent evidence</dt><dd>${esc(spec.independent_source)}</dd><dt>Legitimate explanations</dt><dd>${esc(spec.lookalikes)}</dd><dt>Accountable owner</dt><dd>${esc(spec.owner)}: ${esc(spec.reviewer_action)}</dd>
     <dt>Detection policy</dt><dd>${esc(label(PROFILE, spec.policy.profile))} · weights ${Object.entries(spec.policy.weights).map(([k, v]) => `${FAMILY[k]} ${v}`).join(", ")} · urgent at ${spec.policy.urgent_threshold}</dd><dt>Status</dt><dd>${esc(spec.maturity)}</dd></dl></div>`;
   if (!spec.conditions) {
