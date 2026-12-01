@@ -1,0 +1,48 @@
+// Offline rendered acceptance; no production traffic or client data.
+import { chromium } from "@playwright/test";
+import { createServer } from "node:http";
+import { readFile, mkdir } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import assert from "node:assert/strict";
+import { productMarkup } from "../src/components/website/FraudIntelligence/markup.ts";
+const root=resolve("public"),out=resolve("tmp/risk-intelligence-certification");
+await mkdir(out,{recursive:true});
+const css=await readFile("src/components/website/FraudIntelligence/product.css","utf8");
+const product='<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>@font-face{font-family:Poppins;src:url(/fonts/poppins-regular.ttf)}@font-face{font-family:Poppins;src:url(/fonts/poppins-medium.ttf);font-weight:500}@font-face{font-family:Poppins;src:url(/fonts/poppins-semibold.ttf);font-weight:600}body{margin:0;--font-poppins:Poppins}'+css+'</style></head><body><main class="mk-fi-product">'+productMarkup+'</main><script type="module">import {mountProduct} from "/fi-demo/assets/js/site-native.js";mountProduct(document.querySelector("main"));</script></body></html>';
+const mime={".html":"text/html",".css":"text/css",".js":"text/javascript",".json":"application/json",".svg":"image/svg+xml",".ttf":"font/ttf",".woff2":"font/woff2"};
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/risk-intelligence"){res.writeHead(200,{"Content-Type":"text/html; charset=utf-8"}).end(product);return;}if(path==="/favicon.ico"){res.writeHead(204).end();return;}const file=resolve(root,"."+decodeURIComponent(path));if(!file.startsWith(root+sep)){res.writeHead(403).end();return;}res.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream"}).end(await readFile(file));}catch{if(!res.headersSent)res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const origin="http://127.0.0.1:"+server.address().port;
+let browser,checks=0;const errors=[],failures=[],runs=[];
+const check=(v,m)=>{assert.ok(v,m);checks++;};
+try{
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:"reduce"});
+ await context.route("**/*",r=>r.request().url().startsWith(origin+"/")?r.continue():r.abort());
+ const page=await context.newPage();
+ page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(origin))errors.push(r.status()+" "+r.url());});
+ const ready=async()=>{await page.locator("#view[aria-busy=false]").waitFor({timeout:15000});check(!(await page.locator("#view").innerText()).includes("Unable to open this view"),page.url());};
+ const open=async(org,route)=>{await page.goto(origin+"/fi-demo/workspace.html?org="+org+"#/"+route);await ready();check(await page.locator("#orgSel").inputValue()===org,"organisation");runs.push(org+"/"+route);};
+ const capture=async(name)=>page.screenshot({path:out+"/"+name+".png",fullPage:true,animations:"disabled"});
+ const width=async()=>check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"horizontal overflow "+page.url());
+ const run=async(name,fn)=>{try{await fn();}catch(e){failures.push({name,error:e.message});console.error(name,e.message);}};
+ for(const org of ["northvale","meridian","asterline"]){
+  for(const route of ["overview","alerts","investigate","cases","strategy","library"])await run(org+"/"+route,async()=>{await open(org,route);await width();if(["overview","investigate","strategy"].includes(route))await capture(org+"-"+route);});
+  await run(org+"/alert details",async()=>{await open(org,"alerts");const links=await page.locator('#view a[href^="#/alerts/"]').evaluateAll(els=>[...new Set(els.map(x=>x.getAttribute("href")))]);check(links.length==={northvale:11,meridian:18,asterline:42}[org],org+" alert population "+links.length);for(const link of links)await run(org+link,async()=>{await open(org,link.slice(2));check(await page.locator("#view h1").count()===1,"alert heading");});});
+  await run(org+"/case details",async()=>{await open(org,"cases");const links=await page.locator('#view a[href^="#/cases/"]').evaluateAll(els=>[...new Set(els.map(x=>x.getAttribute("href")))]);check(links.length==={northvale:2,meridian:3,asterline:4}[org],org+" cases");for(const link of links)await run(org+link,()=>open(org,link.slice(2)));});
+  if(org!=="northvale"){
+   await run(org+"/quality",async()=>{await open(org,"alerts?route=DATA_QUALITY_REVIEW");check(await page.locator("#retStatus").isDisabled(),"quality status filter");check(await page.locator("#retCount").innerText()===(org==="meridian"?"4 event groups":"12 event groups"),"quality count");await page.locator("#retRule").selectOption(org==="meridian"?"payments":"coverage");check(await page.locator("#retCount").innerText()===(org==="meridian"?"1 event groups":"2 event groups"),"quality control count");});
+   await run(org+"/invalid reference",async()=>{await open(org,"investigate?alert=invalid");check((await page.locator("#view").innerText()).includes("Investigation not found"),"invalid reference");});
+   for(const lab of org==="meridian"?["refunds","loyalty"]:["claims","indemnity"])await run(org+"/"+lab,()=>open(org,"industry?lab="+lab));
+  }
+ }
+ const ids=JSON.parse(await readFile("public/fi-demo/data/library/index.json","utf8")).scenarios.map(x=>x.id);
+ for(const id of ids)await run("scenario/"+id,async()=>{await open("northvale","library/"+id);check(await page.locator("#detail h2").count()>0,"scenario "+id);});
+ await run("role and organisation isolation",async()=>{await open("northvale","overview");await page.locator("#roleSel").selectOption("AN-02");await ready();await Promise.all([page.waitForURL("**org=meridian**"),page.locator("#orgSel").selectOption("meridian")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-03","isolated role");await Promise.all([page.waitForURL("**org=northvale**"),page.locator("#orgSel").selectOption("northvale")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-02","preserved role");});
+ for(const w of [390,768,1024,1440]){
+  await page.setViewportSize({width:w,height:900});
+  for(const org of ["northvale","meridian","asterline"])await run(org+"/responsive/"+w,async()=>{await open(org,"overview");await width();await capture(org+"-overview-"+w);await open(org,"investigate");await width();});
+  await run("product/"+w,async()=>{await page.goto(origin+"/risk-intelligence");await page.locator("#disciplineCards button").first().waitFor({timeout:15000});await width();await capture("product-"+w);});
+ }
+ console.log(JSON.stringify({checks,routes:runs.length,errors,failures}));assert.equal(errors.length+failures.length,0,"See rendered certification failures above.");
+}finally{await browser?.close();await new Promise(r=>server.close(r));}

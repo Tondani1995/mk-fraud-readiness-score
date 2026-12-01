@@ -1,0 +1,61 @@
+name: Risk Intelligence staging certification
+on:
+  push:
+    branches: [mk-fraud-intelligence-integration]
+    paths:
+      - 'public/fi-demo/**'
+      - 'src/components/website/FraudIntelligence/**'
+      - 'scripts/*intelligence*'
+      - 'scripts/*enterprise-methodology*'
+      - '.github/workflows/risk-intelligence-staging-certification.yml'
+permissions:
+  contents: read
+concurrency:
+  group: risk-intelligence-staging-certification
+  cancel-in-progress: true
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/fraud-intelligence-integration-tests.mjs scripts/risk-intelligence-northvale-regression.mjs scripts/meridian-retail-regression.mjs scripts/asterline-insurance-regression.mjs scripts/risk-catalogue-regression.mjs scripts/enterprise-methodology-regression.mjs scripts/risk-intelligence-release-regression.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node scripts/risk-intelligence-browser-certification.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: risk-intelligence-rendered-evidence
+          path: tmp/risk-intelligence-certification/
+          if-no-files-found: warn
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Production dependency audit
+        run: |
+          mkdir -p tmp/risk-intelligence-security
+          npm audit --omit=dev --json > tmp/risk-intelligence-security/audit.json || true
+          node -e "const a=require('./tmp/risk-intelligence-security/audit.json');if(!a.metadata?.vulnerabilities)process.exit(2);console.log(a.metadata.vulnerabilities)"
+          node scripts/phase14-dependency-audit-gate.mjs tmp/risk-intelligence-security/audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: risk-intelligence-dependency-audit
+          path: tmp/risk-intelligence-security/
