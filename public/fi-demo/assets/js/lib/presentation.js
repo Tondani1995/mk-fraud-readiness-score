@@ -1,0 +1,7 @@
+// Pure presentation rules; no engine or dataset changes.
+export function weightBarPercent(w){return Number.isFinite(w)?Math.max(0,Math.min(100,w)):0;}
+export function validStrategy(total,standard,urgent){return total===100&&Number.isFinite(standard)&&Number.isFinite(urgent)&&standard<=urgent;}
+export function recordVisibleAtStage(kind,stage){return stage>=3||(stage>=2&&["internal","independent","exception"].includes(kind))||(stage>=1&&kind==="link")||["observed","baseline","context"].includes(kind);}
+export function sourceReplayCondition(condition){const m={corroborated:"corroborated",benign_exception:"approved_exception",contradictory:"contradiction",normal:"benign_baseline"};return Object.hasOwn(m,condition)?m[condition]:null;}
+export function safeDecode(value){try{return decodeURIComponent(value);}catch{return value;}}
+export function scenarioNodeType(n){if(n.id.endsWith("-ACTOR"))return "person";const t=String(n.type||"").toLowerCase();if(n.id.endsWith("-TOKEN")){if(/\b(bank|account|iban)\b/.test(t))return "bank_account";if(/\bcard\b/.test(t))return "card";if(/\b(address|residence|location)\b/.test(t))return "address";if(/\b(phone|contact|device|handset|mobile)\b/.test(t))return "phone";if(/\b(vehicle|vin)\b/.test(t))return "vehicle";return "entity";}if(/\b(employee|cashier|member|customer|person|officer|policyholder|claimant|individual)\b/.test(t))return "person";if(/\b(company|organisation|supplier|bidder|contractor|provider|business|merchant)\b/.test(t))return "organisation";return "entity";}

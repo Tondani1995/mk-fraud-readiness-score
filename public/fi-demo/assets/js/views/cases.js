@@ -36,7 +36,7 @@ function detail(el, c, alerts, ctx) {
     <div class="panel kpi"><span class="l">Linked alerts</span><span class="v">${linked.length}</span><span class="n">${[...new Set(linked.map((a) => a.scenario_id))].length} scenarios</span></div>
     <div class="panel kpi"><span class="l">Exposure, deduplicated</span><span class="v">${money(ex.total)}</span><span class="n">${ex.rows} transactions; summing alerts gives ${money(ex.naive)}</span></div>
     <div class="panel kpi"><span class="l">Highest priority</span><span class="v">${prioWord(linked.map((a) => a.result.intervention_priority).filter(Boolean).sort()[0])}</span><span class="n">Across linked alerts</span></div>
-    <div class="panel kpi"><span class="l">Entities involved</span><span class="v">${new Set(linked.flatMap((a) => a.entities)).size}</span><span class="n"><a href="#/investigate?seed=ACC-MULE1">Open the network</a></span></div>
+    <div class="panel kpi"><span class="l">Entities involved</span><span class="v">${new Set(linked.flatMap((a) => a.entities)).size}</span><span class="n">${linked.length ? `<a href="#/investigate?seed=${encodeURIComponent(linked[0].focal.split("@")[0])}&alert=${encodeURIComponent(linked[0].id)}">Open linked investigation</a>` : "No linked alerts"}</span></div>
   </div>
   <div class="grid g-main">
     <div class="panel"><h2>Working hypothesis</h2><p>${esc(c.hypothesis)}</p>
@@ -50,10 +50,10 @@ function detail(el, c, alerts, ctx) {
         <div class="field" id="dispField" hidden><label for="cdisp">Disposition</label><select id="cdisp">${DISPOSITIONS.map((d) => `<option>${esc(d)}</option>`).join("")}</select></div>
         <div class="field" id="propField" hidden><label for="cprop">Proposed action</label><textarea id="cprop"></textarea></div>
         <div class="field"><label for="crat">Rationale</label><textarea id="crat" required aria-describedby="crat-h"></textarea><span class="hint" id="crat-h">At least 20 characters, referring to the evidence relied on.</span></div>
-        <button class="btn small" type="submit">Record</button><p class="small" id="cmsg" role="status"></p>
+        <p class="small muted">Use example details only. Decisions stay in this demonstration session.</p><button class="btn small" type="submit">Record decision</button><p class="small" id="cmsg" role="status"></p>
       </form>
       <h3 style="margin-top:16px">Audit trail (this session)</h3>
-      <div class="audit" id="audit">${mine.length ? mine.map((m) => `${new Date(m.at).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" })}  ${ctx.analysts[m.by] || m.by}  ${m.action}\n  ${m.rationale}`).join("\n") : "No decisions recorded in this session."}</div>
+      <div class="audit" id="audit">${mine.length ? `<ol class="audit-entries">${mine.map(m=>`<li><div class="audit-meta"><time>${esc(new Date(m.at).toLocaleString("en-ZA",{dateStyle:"medium",timeStyle:"short"}))}</time><span>${esc(ctx.analysts[m.by]||m.by)}</span></div><strong>${esc(m.action)}</strong><p>${esc(m.rationale)}</p></li>`).join("")}</ol>` : '<p class="empty">No decisions recorded in this session.</p>'}</div>
       <button class="btn secondary small" id="export" style="margin-top:8px">Export audit trail (JSON)</button>
     </div>
   </div>

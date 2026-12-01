@@ -42,3 +42,5 @@ test("slider fill reflects native values and bounds", async () => {
   assert.equal(rangePercent(75,50,100),50); assert.equal(rangePercent(120,0,100),100);
   assert.equal(rangePercent(-1,0,100),0); assert.equal(rangePercent(3,3,3),0);
 });
+
+test("presentation integrity: valid policy, proportional bars and stage-bound evidence",async()=>{const p=await import("../public/fi-demo/assets/js/lib/presentation.js");assert.equal(p.weightBarPercent(60),60);assert.equal(p.weightBarPercent(150),100);assert.equal(p.validStrategy(95,55,80),false);assert.equal(p.validStrategy(100,90,80),false);assert.equal(p.validStrategy(100,55,80),true);assert.equal(p.recordVisibleAtStage("independent",1),false);assert.equal(p.recordVisibleAtStage("independent",2),true);assert.equal(p.recordVisibleAtStage("exposure",2),false);assert.equal(p.sourceReplayCondition("stale_independent"),null);assert.equal(p.sourceReplayCondition("normal"),"benign_baseline");assert.equal(p.safeDecode("%"),"%");assert.equal(p.scenarioNodeType({id:"X-TOKEN",type:"verified contact identifier"}),"phone");assert.equal(p.scenarioNodeType({id:"X-TOKEN",type:"unknown identifier"}),"entity");});

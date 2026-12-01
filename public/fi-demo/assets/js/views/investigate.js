@@ -25,7 +25,7 @@ export async function render(el, r, ctx) {
   ${fromAlert ? `<div class="callout">Opened from alert <a href="#/alerts/${encodeURIComponent(fromAlert.id)}">${esc(fromAlert.title)}</a>. Its ${fromAlert.entities.length} entities are on the canvas.</div>` : ""}
   <div class="investigate">
     <div class="canvas">
-      <svg id="g" role="application" aria-label="Entity network. Select a node to see its profile; use Expand to add its relationships."></svg>
+      <svg id="g" role="group" aria-label="Entity network. Select a node with Enter or Space to see its profile. Use the Expand relationships button or the E key to add its relationships."></svg>
       <div class="hud">
         <div style="display:flex;gap:6px"><button class="btn secondary small" id="zin" aria-label="Zoom in">+</button><button class="btn secondary small" id="zout" aria-label="Zoom out">−</button><button class="btn secondary small" id="zfit">Fit</button></div>
         <span class="chip" id="count" aria-live="polite"></span>
@@ -75,7 +75,7 @@ export async function render(el, r, ctx) {
     svg.querySelectorAll(".node").forEach((n) => {
       n.addEventListener("click", () => select(n.dataset.id));
       n.addEventListener("dblclick", () => expand(n.dataset.id));
-      n.addEventListener("keydown", (e) => { if (e.key === "Enter") select(n.dataset.id); if (e.key === " " || e.key === "e") { e.preventDefault(); expand(n.dataset.id); } });
+      n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const id=n.dataset.id; select(id); svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); } else if (e.key.toLowerCase() === "e") { e.preventDefault(); const id=n.dataset.id; expand(id); svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); } });
     });
   }
   function expand(id) {
@@ -98,7 +98,7 @@ export async function render(el, r, ctx) {
     const rels = neighbours(IX, id, { ...st.f, categories: new Set(Object.keys(CATEGORY_LABEL)) });
     const groups = {};
     rels.forEach((e) => { (groups[e.category] = groups[e.category] || []).push(e); });
-    const linked = (n.alerts || []).map((aid) => alertById[aid]).filter(Boolean);
+    const linked = (n.alerts || []).map((aid) => alertById[aid]).filter(a=>a && (ctx.override("alert",a.id).status || a.status)!=="Closed");
     el.querySelector("#profile").innerHTML = `
       <div><span class="badge">${esc(TYPE_LABEL[n.type] || n.type)}</span>${n.role ? ` <span class="badge">${esc(n.role.replace("_", " "))}</span>` : ""}${n.shared_infrastructure ? ' <span class="badge">Shared infrastructure</span>' : ""}<h2 style="margin-top:6px">${esc(n.label)}</h2>${n.reg || n.site ? `<p class="small muted">${n.reg ? `Registration ${esc(n.reg.replace(/^REG-/, ""))}` : ""}${n.reg && n.site ? " · " : ""}${n.site ? esc(IX.nodes.get(n.site)?.label || "") : ""}</p>` : ""}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="exp">Expand relationships</button><button class="btn secondary small" id="focus">Centre here</button></div>
@@ -163,6 +163,7 @@ export async function render(el, r, ctx) {
   svg.addEventListener("pointerdown", (e) => { if (e.target.closest(".node")) return; drag = { x: e.clientX, y: e.clientY, vx: st.view.x, vy: st.view.y }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener("pointermove", (e) => { if (!drag) return; st.view.x = drag.vx + e.clientX - drag.x; st.view.y = drag.vy + e.clientY - drag.y; svg.querySelector("#vp")?.setAttribute("transform", `translate(${st.view.x} ${st.view.y}) scale(${st.view.k})`); });
   svg.addEventListener("pointerup", () => { drag = null; });
+  svg.addEventListener("pointercancel", () => { drag = null; });
 
   const list = el.querySelector("#entityList");
   list.innerHTML = [...IX.nodes.values()].filter((n) => ["organisation", "person", "bank_account"].includes(n.type)).slice(0, 900).map((n) => `<option value="${esc(n.label)}">${esc(TYPE_LABEL[n.type] || n.type)}</option>`).join("");

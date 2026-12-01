@@ -1,6 +1,7 @@
 import { esc, FAMILY, PROFILE, label, money } from "../lib/format.js";
 import { FAMILIES, simulate } from "../lib/decision.js";
 import { syncRange } from "../lib/controls.js";
+import { validStrategy } from "../lib/presentation.js";
 
 export async function render(el, r, ctx) {
   const [{ history, policies }, { alerts }, lib] = await Promise.all([ctx.load("org/history.json"), ctx.load("org/alerts.json"), ctx.load("library/index.json")]);
@@ -32,10 +33,10 @@ export async function render(el, r, ctx) {
         <dl class="kv" style="margin-top:14px"><dt>Freshness window</dt><dd>${champ.fresh_days} days for corroboration; ${champ.measure_days} days for the primary measure</dd><dt>Entity match floor</dt><dd>${Math.round(100 * champ.er_min_confidence)}% match confidence</dd><dt>Materiality bands</dt><dd>Moderate from ${money(champ.materiality_low_zar)}, high from ${money(champ.materiality_high_zar)}</dd><dt>Operational impact</dt><dd>${esc(champ.operational_impact)}: ${esc(champ.impact_reason)}</dd><dt>Validation criteria</dt><dd>Must alert on ${champ.validation.must_alert.length} conditions, stay silent on ${champ.validation.must_not_alert.length}, route ${champ.validation.must_route_to_reconciliation.length} to reconciliation and exclude evidence in ${champ.validation.must_exclude_evidence.length}.</dd></dl>
       </div>
       <div class="panel"><h2>Champion versus challenger</h2><p class="sub">${pop.hist.length} closed alerts with reviewer outcomes and ${pop.cur.length} open alert${pop.cur.length === 1 ? "" : "s"} for this scenario.</p>
-        <div class="compare" id="cmp"></div>
+        <div class="compare" id="cmp" aria-label="Policy comparison"></div><p class="small muted">Hours represent review time from the historical sample, not a forecast of future staffing.</p>
         <form id="pform" class="grid" style="gap:10px;margin-top:16px" novalidate>
           <div id="pstate"></div>
-          <div class="field"><label for="prat">Change rationale</label><textarea id="prat" aria-describedby="prat-h"></textarea><span class="hint" id="prat-h">Proposals need at least 20 characters and approval by a different person before release.</span></div>
+          <div class="field"><label for="prat">Change rationale</label><textarea id="prat" aria-describedby="prat-h"></textarea><span class="hint" id="prat-h">Use example details only. Proposals need at least 20 characters and approval by a different person. Changes are limited to this demonstration session.</span></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="propose" type="submit">Propose challenger</button><button class="btn secondary small" id="approve" type="button">Approve pending change</button><button class="btn ghost small" id="reset" type="button">Reset to champion</button></div>
           <p class="small" id="pmsg" role="status"></p>
         </form>
@@ -49,13 +50,17 @@ export async function render(el, r, ctx) {
       el.querySelector("#o-urg").textContent = chal.urgent_threshold; el.querySelector("#o-rev").textContent = chal.review_threshold;
       const total = FAMILIES.reduce((s, f) => s + chal.weights[f], 0);
       el.querySelector("#sum").textContent = total === 100 ? "Weights total 100." : `Weights total ${total}; adjust to 100 before proposing.`;
-      const a = simulate(pop.all, champ), b = simulate(pop.all, chal);
+      const valid = validStrategy(total, chal.review_threshold, chal.urgent_threshold);
+      el.querySelector("#sum").dataset.valid = String(valid);
+      if (total === 100 && !valid) el.querySelector("#sum").textContent = "Standard review must not exceed urgent review.";
+      el.querySelector("#propose").disabled = !valid;
+      const a = simulate(pop.all, champ), b = valid ? simulate(pop.all, chal) : null;
       const pct = (x) => (x === null ? "—" : Math.round(x * 100) + "%");
       const col = (t, m, cls) => `<div class="col ${cls}"><b>${t}</b>
         <div class="metric"><span>Routed for review</span><b>${m.routed}</b></div><div class="metric"><span>of which urgent</span><b>${m.urgent}</b></div>
         <div class="metric"><span>Confirmed share of reviewed outcomes</span><b>${pct(m.confirmedShare)}</b></div><div class="metric"><span>Legitimate exceptions reviewed</span><b>${m.legitRouted}</b></div>
         <div class="metric"><span>Confirmed concerns not routed</span><b>${m.missedConfirmed}</b></div><div class="metric"><span>Analyst hours</span><b>${m.hours}</b></div></div>`;
-      el.querySelector("#cmp").innerHTML = col("Champion (current)", a, "") + col("Challenger", b, "chal");
+      el.querySelector("#cmp").innerHTML = col("Champion (current)", a, "") + (b ? col("Challenger", b, "chal") : '<div class="col chal invalid"><b>Challenger</b><p>Complete a valid policy to compare outcomes. Weights must total 100, and standard review cannot exceed urgent review.</p></div>');
       return total;
     };
     el.querySelectorAll("input[type=range]").forEach((i) => i.addEventListener("input", read));

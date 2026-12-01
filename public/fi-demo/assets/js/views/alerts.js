@@ -1,10 +1,11 @@
 import { esc, money, date, REC, FAMILY, PROFILE, PRIORITY, KIND, label, prioChip, prioWord, riskText, sentence, sourceRecords } from "../lib/format.js";
 import { slaStatus } from "../lib/reconcile.js";
+import { weightBarPercent } from "../lib/presentation.js";
 
 const STATUS = ["New", "Assigned", "In investigation", "Awaiting recovery", "Closed"];
 export const REASON_CODES = {
   "ASSIGN-QUEUE": "Assign to me", "EVID-INTERNAL": "Request internal records", "EVID-EXTERNAL": "Request external verification",
-  "ESCALATE-CASE": "Escalate to a case", "CLOSE-LEGIT": "Close: legitimate exception verified", "CLOSE-INSUFF": "Close: insufficient evidence",
+  "ESCALATE-CASE": "Refer for case review", "CLOSE-LEGIT": "Close: legitimate exception verified", "CLOSE-INSUFF": "Close: insufficient evidence",
   "CLOSE-ERROR": "Close: data or process error", "CLOSE-DUP": "Close: duplicate of another alert",
 };
 
@@ -47,7 +48,7 @@ export async function render(el, r, ctx) {
 
 function outputs(res) {
   const tiles = [
-    ["Fraud risk", riskText(res.fraud_risk), "Weighted independent evidence for this scenario"],
+    ["Fraud risk", riskText(res.fraud_risk), "Weighted admissible indicators for this scenario"],
     ["Evidence confidence", `${res.evidence_confidence_band} (${res.evidence_confidence})`, "How far the admitted evidence can be relied on"],
     ["Entity resolution", res.entity_resolution_confidence === null ? "Not relied on" : res.entity_resolution_confidence.toFixed(2), "Lowest match confidence among the relationships used"],
     ["Financial materiality", `${res.materiality} · ${money(res.exposure_zar)}`, "Against this scenario's materiality bands"],
@@ -62,7 +63,7 @@ export function contributions(res, reasons) {
   for (const s of res.suppressed) supp[s.id] = s.code;
   return `<div class="contrib">${res.contributions.map((c) => {
     const why = !c.counted && c.records.length ? [...new Set(c.records.map((id) => supp[id]).filter(Boolean))].map((code) => reasons[code] || code).join("; ") : "";
-    return `<div class="row"><span>${FAMILY[c.family]}</span><span><span class="seg ${c.counted ? "" : "off"}" style="display:block;width:${Math.max(6, c.weight * 2.5)}%" title="${c.counted ? "Counted" : "Not counted"}"></span></span><span class="num">${c.counted ? "+" + c.weight : "0"}</span>${why ? `<span class="why">Not counted: ${esc(why)}</span>` : !c.counted ? `<span class="why" style="color:var(--muted)">No supporting evidence</span>` : ""}</div>`;
+    return `<div class="row"><span>${FAMILY[c.family]}</span><span class="contrib-track" aria-hidden="true"><span class="seg ${c.counted ? "" : "off"}" style="display:block;width:${weightBarPercent(c.weight)}%" title="${c.counted ? "Counted" : "Not counted"}"></span></span><span class="num">${c.counted ? "+" + c.weight : "0"}</span>${why ? `<span class="why">Not counted: ${esc(why)}</span>` : !c.counted ? `<span class="why" style="color:var(--muted)">No supporting evidence</span>` : ""}</div>`;
   }).join("")}</div>`;
 }
 
@@ -78,7 +79,7 @@ function detail(el, a, reasons, ctx, labels = {}) {
   <div class="route"><b>${esc(label(REC, res.recommendation))}</b>${prioChip(res.intervention_priority)}<span class="small">Accountable owner: ${esc(a.owner)}. ${esc(a.reviewer_instruction)}.</span></div>
   ${outputs(res)}
   <div class="grid g-main">
-    <div class="panel"><h2>How the evidence was weighed</h2><p class="sub">${esc(label(PROFILE, a.policy.profile))} decision policy · urgent at ${a.policy.urgent_threshold}, review at ${a.policy.review_threshold}</p>${contributions(res, reasons)}
+    <div class="panel"><h2>How the evidence was weighed</h2><p class="sub">Each bar represents its share of the 100-point policy. Striped bars were not counted. ${esc(label(PROFILE, a.policy.profile))} decision policy · urgent at ${a.policy.urgent_threshold}, review at ${a.policy.review_threshold}</p>${contributions(res, reasons)}
       ${res.suppressed.length ? `<h3 style="margin-top:16px">Evidence excluded</h3><ul class="small">${res.suppressed.map((s) => `<li><b>${esc(sentence(recs[s.id] ? recs[s.id].source : "A record"))}</b>: ${esc(reasons[s.code] || "excluded by the admissibility rules")}</li>`).join("")}</ul>` : ""}
     </div>
     <div class="panel"><h2>Review</h2>
@@ -86,7 +87,7 @@ function detail(el, a, reasons, ctx, labels = {}) {
       <form id="act" class="grid" style="margin-top:14px;gap:10px" novalidate>
         <div class="field"><label for="rc">Decision</label><select id="rc" required><option value="">Choose a decision</option>${Object.entries(REASON_CODES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select></div>
         <div class="field"><label for="rt">Rationale</label><textarea id="rt" required minlength="20" aria-describedby="rt-hint"></textarea><span class="hint" id="rt-hint">At least 20 characters. Recorded against your name and time.</span></div>
-        <button class="btn small" type="submit">Record decision</button><p class="small" id="actMsg" role="status"></p>
+        <p class="small muted">Use example details only. This records a demonstration-session decision; no operational request is sent.</p><button class="btn small" type="submit">Record decision</button><p class="small" id="actMsg" role="status"></p>
       </form>
     </div>
   </div>

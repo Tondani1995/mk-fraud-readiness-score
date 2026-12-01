@@ -1,6 +1,7 @@
 // Workspace shell: hash router, role, session audit trail and shared helpers.
 import { load } from "./lib/data.js";
 import { date } from "./lib/format.js";
+import { safeDecode } from "./lib/presentation.js";
 
 const view = document.getElementById("view");
 const announcer = Object.assign(document.createElement("div"), { className: "sr-only" });
@@ -58,7 +59,7 @@ function parse() {
   const raw = location.hash.replace(/^#\/?/, "") || "overview";
   const [path, query] = raw.split("?");
   const [name, ...rest] = path.split("/");
-  return { name: VIEWS[name] ? name : "overview", arg: rest.map(decodeURIComponent).join("/") || null, query: new URLSearchParams(query || "") };
+  return { name: Object.hasOwn(VIEWS,name) ? name : "overview", arg: rest.map(safeDecode).join("/") || null, query: new URLSearchParams(query || "") };
 }
 
 let current = null;
@@ -70,6 +71,7 @@ async function route() {
   document.querySelector(".tenant b").textContent = r.name === "industry" ? "Industry investigation lab" : "Northvale Industrial Group";
   document.title = `${TITLES[r.name]} | MK Fraud Intelligence`;
   document.getElementById("railNav").classList.remove("open");
+  toggle.setAttribute("aria-expanded","false");
   view.setAttribute("aria-busy", "true");
   const key = `${r.name}/${r.arg || ""}`;
   try {
@@ -78,7 +80,7 @@ async function route() {
     current = (await mod.render(view, r, ctx)) || null;
   } catch (err) {
     console.error(err);
-    view.innerHTML = `<div class="panel"><h1>Something did not load</h1><p class="muted">${String(err.message || err)}</p></div>`;
+    view.innerHTML = '<div class="panel"><h1>Unable to open this view</h1><p class="muted">The demonstration could not load this section. Return to the executive view or reload the page.</p><p><a class="btn secondary small" href="#/overview">Return to executive view</a></p></div>';
   }
   view.setAttribute("aria-busy", "false");
   if (route.last !== key) { view.focus({ preventScroll: true }); window.scrollTo(0, 0); ctx.announce(`${TITLES[r.name]} loaded`); }
