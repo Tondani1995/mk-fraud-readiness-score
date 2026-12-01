@@ -22,6 +22,7 @@ const out='tmp/mk-address-clock-discovery';fs.mkdirSync(out,{recursive:true});
    await page.goto(base+'/score/visual-review/order/'+tier+'/billing-invoice',{waitUntil:'networkidle'});
    const input=page.locator('#billingAddress');await input.waitFor();
    await input.fill('Example Street');await page.getByRole('option').first().waitFor();
+   if(width===390) assert.equal(await page.locator('[data-order-mobile-action]').isVisible(),false,'mobile action overlaps focused address search');
    await page.screenshot({path:out+'/address-suggestions-'+width+'.png',fullPage:true});
    await input.press('ArrowDown');await input.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#billingAddress').value==='1 Example Street, Cape Town, 8001, South Africa');
@@ -31,6 +32,7 @@ const out='tmp/mk-address-clock-discovery';fs.mkdirSync(out,{recursive:true});
    await page.getByRole('button',{name:'Use address search',exact:true}).click();
    fail=true;await input.fill('Other Example Street');await page.getByText('Address search unavailable. Enter your address manually.').waitFor();
    assert.equal(await input.inputValue(),'Other Example Street');
+   await input.blur();if(width===390)assert.equal(await page.locator('[data-order-mobile-action]').isVisible(),true,'mobile action did not return after editing');
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.equal(errors.length,0);
    results.push({billing:tier,width,keyboard:true,manual:true,failureFallback:true});await page.close();
   }
