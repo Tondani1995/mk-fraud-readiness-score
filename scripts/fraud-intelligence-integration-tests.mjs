@@ -5,18 +5,18 @@ import { getFraudIntelligencePrefill, FRAUD_INTELLIGENCE_ENVIRONMENTS, FRAUD_INT
 const q = (params) => new URLSearchParams(params);
 test("all bounded selections survive handoff", () => {
   for (const environment of FRAUD_INTELLIGENCE_ENVIRONMENTS) for (const interest of FRAUD_INTELLIGENCE_INTERESTS) {
-    const actual = getFraudIntelligencePrefill(q({topic:"fraud-intelligence",environment,interest}));
+    const actual = getFraudIntelligencePrefill(q({topic:"risk-intelligence",environment,interest}));
     assert.equal(actual.service,"threat-intelligence"); assert.ok(actual.message.includes(environment)); assert.ok(actual.message.includes(interest));
   }
 });
 test("missing and malicious selections do not enter contact text", () => {
   assert.equal(getFraudIntelligencePrefill(q({topic:"other"})),null);
-  assert.equal(getFraudIntelligencePrefill(q({topic:"fraud-intelligence",environment:"<script>evil</script>",interest:"secret@example.com"})).message,"I would like to discuss MK Fraud Intelligence.");
+  assert.equal(getFraudIntelligencePrefill(q({topic:"risk-intelligence",environment:"<script>evil</script>",interest:"secret@example.com"})).message,"I would like to discuss MK Risk Intelligence.");
 });
 test("workspace stays unindexed and uses relative site handoff", () => {
   const workspace=readFileSync("public/fi-demo/workspace.html","utf8");
-  assert.match(workspace, /name="robots" content="noindex"/); assert.match(workspace,/href="\/fraud-intelligence"/); assert.doesNotMatch(workspace,/href="index.html/);
-  const route=readFileSync("src/app/(website)/fraud-intelligence/page.tsx","utf8"); assert.match(route,/index: false/);
+  assert.match(workspace, /name="robots" content="noindex"/); assert.match(workspace,/href="\/risk-intelligence"/); assert.doesNotMatch(workspace,/href="index.html/);
+  const route=readFileSync("src/app/(website)/risk-intelligence/page.tsx","utf8"); assert.match(route,/index: false/);
 });
 test("existing contact endpoint and success-gated event remain unchanged", () => {
   const contact=readFileSync("src/app/(website)/contact/page.tsx","utf8"); assert.ok(contact.includes('fetch("/score/api/enquiries/contact"')); assert.ok(contact.includes('getFraudIntelligencePrefill(searchParams)')); assert.ok(contact.indexOf('if (body.persisted === true)')<contact.indexOf('trackEvent("service_enquiry_submitted"'));
@@ -52,3 +52,5 @@ test("approved challenger survives route changes without mutating published base
 test("graph fit includes labels; zoom preserves the point under the cursor",async()=>{const {viewportFit,zoomViewport,parallelOffsets,nodeLabelLines,spaceNodes}=await import("../public/fi-demo/assets/js/lib/graph-presentation.js");const points=[{x:0,y:0},{x:2000,y:1500}];const v=viewportFit(points,400,300);assert.ok(v.k>0&&v.k<.25);const z=zoomViewport(v,1.2,100,80);assert.ok(Math.abs((100-v.x)/v.k-(100-z.x)/z.k)<1e-8);assert.ok(Math.abs((80-v.y)/v.k-(80-z.y)/z.k)<1e-8);const edges=[{id:"1",from:"A",to:"B"},{id:"2",from:"B",to:"A"}];const o=parallelOffsets(edges);assert.notEqual(o.get("1"),-o.get("2"));assert.equal(nodeLabelLines("A very long organisation name for the example").length,2);const st={focal:"A",pos:new Map([["A",{x:0,y:0}],["B",{x:0,y:0}]])};spaceNodes(st,["A","B"]);assert.ok(Math.abs(st.pos.get("B").x)>=170||Math.abs(st.pos.get("B").y)>=100);});
 
 test("executive drill-down routes are implemented by the queue",()=>{const dashboard=readFileSync("public/fi-demo/assets/js/views/overview.js","utf8"),queue=readFileSync("public/fi-demo/assets/js/views/alerts.js","utf8");assert.ok(dashboard.includes("#/alerts?deadline=due"));assert.ok(queue.includes('r.query.get("deadline")==="due"'));assert.ok(dashboard.includes("#/alerts?scenario="));assert.ok(queue.includes('r.query.get("scenario")'));assert.ok(dashboard.includes("pendingCases.map"));});
+
+test("risk intelligence identity retains legacy routes and enquiry compatibility",()=>{const old=readFileSync("src/app/(website)/fraud-intelligence/page.tsx","utf8"),oldWorkspace=readFileSync("src/app/(website)/fraud-intelligence/workspace/page.tsx","utf8"),current=readFileSync("src/app/(website)/risk-intelligence/page.tsx","utf8");assert.ok(old.includes('redirect("/risk-intelligence")'));assert.ok(oldWorkspace.includes('redirect("/risk-intelligence/workspace")'));assert.ok(current.includes('canonical: "/risk-intelligence"'));assert.match(current,/index: false/);assert.deepEqual(getFraudIntelligencePrefill(q({topic:"fraud-intelligence",environment:"Insurance"})),getFraudIntelligencePrefill(q({topic:"risk-intelligence",environment:"Insurance"})));});

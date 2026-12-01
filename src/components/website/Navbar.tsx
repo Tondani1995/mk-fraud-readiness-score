@@ -16,7 +16,7 @@ import motion from '@/components/ui/motion.module.css';
 const links = [
   { name: "Services", href: "/services" },
   { name: "Fraud Readiness", href: "/fraud-readiness" },
-  { name: "Fraud Intelligence", href: "/fraud-intelligence" },
+  { name: "Risk Intelligence", href: "/risk-intelligence" },
   { name: "Insights", href: "/insights" },
   { name: "About", href: "/about" },
 ];

@@ -75,7 +75,7 @@ async function renderRoute() {
     if (a.dataset.route === r.name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   document.querySelector(".tenant b").textContent = r.name === "industry" ? "Industry investigation lab" : "Northvale Industrial Group";
-  document.title = `${TITLES[r.name]} | MK Fraud Intelligence`;
+  document.title = `${TITLES[r.name]} | MK Risk Intelligence`;
   document.getElementById("railNav").classList.remove("open");
   toggle.setAttribute("aria-expanded","false");
   view.setAttribute("aria-busy", "true");

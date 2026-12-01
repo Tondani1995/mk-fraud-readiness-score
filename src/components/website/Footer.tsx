@@ -7,7 +7,7 @@ import { CAPABILITIES } from "@/lib/website/capabilities";
 const linkedInUrl = "https://www.linkedin.com/company/mkstratinsights/";
 
 const companyLinks = [
-  { name: "Fraud Intelligence", href: "/fraud-intelligence" },
+  { name: "Risk Intelligence", href: "/risk-intelligence" },
   { name: "About", href: "/about" },
   { name: "Insights", href: "/insights" },
   { name: "Industries", href: "/industries" },

@@ -12,8 +12,8 @@ function loadRuntime(): Promise<void> {
     const script = document.createElement("script");
     script.type = "module";
     script.src = "/fi-demo/assets/js/site-native.js";
-    script.onload = () => window.mkFiMountProduct ? resolve() : reject(new Error("MK Fraud Intelligence runtime unavailable"));
-    script.onerror = () => reject(new Error("MK Fraud Intelligence runtime could not load"));
+    script.onload = () => window.mkFiMountProduct ? resolve() : reject(new Error("MK Risk Intelligence runtime unavailable"));
+    script.onerror = () => reject(new Error("MK Risk Intelligence runtime could not load"));
     document.head.appendChild(script);
   }).catch((error: unknown) => { modulePromise = undefined; throw error; });
   return modulePromise;
