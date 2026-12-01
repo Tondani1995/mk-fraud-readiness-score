@@ -568,3 +568,16 @@ body.app { background: #F3F6F4; }
 .network-path-output li small{display:block;color:#465862;font-size:.75rem;}
 .investigation-canvas .node-alert-count text{font-family:inherit;}
 @media(max-width:640px){.network-evidence{padding:10px 12px;}.network-evidence-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}.network-evidence-metrics>div{padding:8px;}.network-evidence-metrics strong{font-size:1.2rem;}.network-lead{min-height:44px;}}
+
+/* Prevent intrinsic select widths from enlarging the compact workspace header. */
+@media(max-width:860px){
+  .app-shell{grid-template-columns:minmax(0,1fr);}
+  .topbar{min-width:0;max-width:100%;}
+  .topbar .organisation-context,.topbar .controls{min-width:0;max-width:100%;}
+  .organisation-context .field,.org-select-wrap,.org-select-wrap #orgSel{min-width:0;max-width:100%;}
+  .organisation-meta,.organisation-meta span{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+}
+@media(max-width:640px){
+  .topbar .organisation-context,.topbar #roleControls{width:100%;}
+  .topbar #roleControls select{width:0;flex:1 1 0;min-width:0;max-width:100%;}
+}
