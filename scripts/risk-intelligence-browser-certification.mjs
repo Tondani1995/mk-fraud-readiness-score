@@ -58,7 +58,7 @@ try{
  for(const w of [390,768,1024,1440]){
   await page.setViewportSize({width:w,height:900});
   for(const org of ["northvale","meridian","asterline"])await run(org+"/responsive/"+w,async()=>{await open(org,"overview");await width();await capture(org+"-overview-"+w);await open(org,"investigate");await width();});
-  await run("product/"+w,async()=>{await page.goto(origin+"/risk-intelligence");await page.locator("#disciplineCards").scrollIntoViewIfNeeded();await page.locator("#disciplineCards button").first().waitFor({timeout:15000});await width();await page.locator("#disciplineCards button").first().click();check(await page.locator("#libraryDisclosure").evaluate(el=>el.open),"discipline opens library");check(await page.locator("#disciplineCards button").first().getAttribute("aria-pressed")==="true","discipline selection active");await width();await capture("product-"+w);});
+  await run("product/"+w,async()=>{await page.goto(origin+"/risk-intelligence");await page.locator("#libraryDisclosure").scrollIntoViewIfNeeded();await page.locator("#disciplineCards button").first().waitFor({timeout:15000});await width();await page.locator("#disciplineCards button").first().click();check(await page.locator("#libraryDisclosure").evaluate(el=>el.open),"discipline opens library");check(await page.locator("#disciplineCards button").first().getAttribute("aria-pressed")==="true","discipline selection active");await width();await capture("product-"+w);});
  }
  console.log(JSON.stringify({checks,routes:runs.length,errors,failures}));assert.equal(errors.length+failures.length,0,"See rendered certification failures above.");
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
