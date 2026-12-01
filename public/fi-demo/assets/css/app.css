@@ -479,3 +479,20 @@ body.app { background: #F3F6F4; }
 
 /* Meridian: preserve the shared MK instrument styling. */
 .retail-card-link {color:var(--ink);text-decoration:none;border-color:#D7E2DE;box-shadow:none;}.retail-card-link:hover{background:#F3F7F4;border-color:#A4BFB3;}.retail-card-link .sector-metric strong{font-size:clamp(1.35rem,2.5vw,2rem);overflow-wrap:anywhere;}.ret-source{padding:12px 0;border-bottom:1px solid var(--line);}.ret-source summary{font-weight:500;color:#294B5C;cursor:pointer;}.ret-source dl{margin-top:12px;overflow-wrap:anywhere;}.ret-source:last-child{border-bottom:0;}#retSearch .field{min-width:min(100%,300px);max-width:100%;}#retSearch select{max-width:100%;}#retGraph{width:100%;}.sector-card .sector-metric{flex-wrap:wrap;}
+
+/* Asterline: management intelligence, restrained contrast and explicit evidence hierarchy. */
+.insurance-summary {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);}
+.insurance-evidence-strip {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;}
+.insurance-evidence-strip>div{display:grid;gap:4px;border:1px solid #C9DCD2;border-radius:12px;padding:10px;background:#F8FAF8;}
+.insurance-evidence-strip b{font-weight:500;font-size:1.45rem;color:#294B5C;}
+.insurance-evidence-strip span{font-size:.75rem;color:#465862;}
+.insurance-discipline{margin-top:18px;}.insurance-discipline h3{font-size:.9rem;font-weight:500;color:#465862;margin-bottom:12px;}
+.insurance-control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;}
+.insurance-control{display:grid;align-content:start;gap:9px;min-width:0;border:1px solid #D7E2DE;border-radius:16px;padding:18px;text-decoration:none;color:#183044;background:#FCFDFC;}
+.insurance-control:hover{border-color:#88AA9E;background:#F0F6F2;}.insurance-control strong{font-size:clamp(1.35rem,2.1vw,1.95rem);font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.insurance-control-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.75rem;color:#465862;border-top:1px solid #DDE7E1;padding-top:10px;}
+.insurance-chart{display:grid;gap:13px;margin:18px 0;}.insurance-chart-row{display:grid;grid-template-columns:70px minmax(0,1fr) 85px;gap:12px;align-items:center;font-size:.8125rem;}
+.insurance-chart-row .track{position:relative;height:12px;background:#EFF4F1;border-radius:5px;overflow:hidden;}
+.insurance-event-bar,.insurance-alert-bar{display:block;position:absolute;left:0;top:0;height:100%;border-radius:5px;}.insurance-event-bar{background:#CEDFD7;}.insurance-alert-bar{background:#356760;}
+.insurance-alert-measure{display:grid;gap:7px;background:#EAF3EF;border:1px solid #CFDFD6;border-radius:15px;padding:20px;margin:16px 0;}.insurance-alert-measure strong{font-size:clamp(1.65rem,3vw,2.6rem);font-weight:500;color:#001030;font-variant-numeric:tabular-nums;}
+@media(max-width:860px){.insurance-summary{grid-template-columns:1fr;}.insurance-evidence-strip{grid-template-columns:1fr;}.insurance-evidence-strip>div{grid-template-columns:auto 1fr;align-items:center;}.insurance-chart-row{grid-template-columns:60px minmax(0,1fr) 64px;gap:8px;}}

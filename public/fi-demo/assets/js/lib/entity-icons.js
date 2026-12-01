@@ -12,6 +12,7 @@ export const ENTITY_ICONS = Object.freeze({
   vehicle: "M4 16v-4l2-5a2 2 0 0 1 2-1h8a2 2 0 0 1 2 1l2 5v4H4Zm0-4h16M6 16v3m12-3v3M7 14h2m6 0h2",
   repairer: "M15 4a5 5 0 0 0-6 6L3 16a3 3 0 0 0 4 4l6-6a5 5 0 0 0 6-6l-4 3-3-3 3-4Z",
   employee: "M12 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M12 14l-1 3 1 2 1-2-1-3",
+  policy: "M5 3h10l4 4v14H5V3Zm9 0v5h5M8 12h8M8 16h5",
   entity: "M12 3 21 12l-9 9-9-9 9-9Zm0 6v6m-3-3h6"
 });
 const ALIASES = Object.freeze({ Customer:"person", Member:"person", Policyholder:"person", Cashier:"employee", "Payment card":"card", "Payout account":"bank_account", "Registered handset":"phone", Repairer:"repairer", "Insured vehicle":"vehicle" });
