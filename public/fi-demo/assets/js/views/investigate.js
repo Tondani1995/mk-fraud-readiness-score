@@ -1,6 +1,7 @@
 import { esc, date, money, prioWord, sentence, sourceRecords } from "../lib/format.js";
 import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL } from "../lib/graph.js";
 import { syncRange } from "../lib/controls.js";
+import { zoomViewport } from "../lib/graph-presentation.js";
 
 let IX = null;
 const EXPAND_LIMIT = 24;
@@ -22,23 +23,21 @@ export async function render(el, r, ctx) {
   el.innerHTML = `
   <div class="view-head"><div><h1>Investigate</h1><p>Start from an entity, expand relationship by relationship, and ask how two parties are connected. Every link carries its source and date.</p></div>
     <form id="search" class="filters" role="search" style="gap:8px"><div class="field" style="min-width:260px"><label for="q">Find an entity</label><input id="q" type="search" list="entityList" placeholder="Name or account" autocomplete="off"></div><button class="btn small" type="submit">Open</button><datalist id="entityList"></datalist></form></div>
-  ${fromAlert ? `<div class="callout">Opened from alert <a href="#/alerts/${encodeURIComponent(fromAlert.id)}">${esc(fromAlert.title)}</a>. Its ${fromAlert.entities.length} entities are on the canvas.</div>` : ""}
+  ${fromAlert ? `<div class="callout">Opened from alert <a href="#/alerts/${encodeURIComponent(fromAlert.id)}">${esc(fromAlert.title)}</a>. ${st.visible.size} entities are on the canvas, subject to the selected relationship filters.</div>` : ""}
   <div class="investigate">
-    <div class="canvas">
+    <div class="canvas investigation-canvas">
+      <div class="graph-header"><div><span class="eyebrow">Entity network</span><h2 id="canvasTitle">${esc(IX.nodes.get(seed).label)}</h2></div><span class="graph-count" id="count" aria-live="polite"></span></div>
+      <div class="graph-controls" role="group" aria-label="Network display controls"><div class="zoom-tools"><button class="btn secondary small icon-control" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="zoomLevel" aria-label="Zoom level">100%</output><button class="btn secondary small icon-control" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div><button class="btn secondary small" id="zfit">Fit network</button><button class="btn secondary small" id="focusToggle" aria-pressed="false">Focus selection</button></div>
       <svg id="g" role="group" aria-label="Entity network. Select a node with Enter or Space to see its profile. Use the Expand relationships button or the E key to add its relationships."></svg>
-      <div class="hud">
-        <div style="display:flex;gap:6px"><button class="btn secondary small" id="zin" aria-label="Zoom in">+</button><button class="btn secondary small" id="zout" aria-label="Zoom out">−</button><button class="btn secondary small" id="zfit">Fit</button></div>
-        <span class="chip" id="count" aria-live="polite"></span>
-      </div>
-      <div class="legend" aria-hidden="true"><span><i></i>Verified</span><span><i class="inf"></i>Inferred or probabilistic</span><span><i class="tx"></i>Transactions</span><span><i class="infra"></i>Shared infrastructure</span><span>◎ Linked to an open alert</span></div>
+      <div class="legend"><span><i></i>Verified</span><span><i class="inf"></i>Inferred or unverified</span><span><i class="tx"></i>Transactions</span><span><i class="infra"></i>Shared infrastructure</span><span><i class="path-key"></i>Selected path</span><span><i class="alert-key"></i>Open-alert link (current)</span></div><p class="graph-hint">Drag with a mouse to pan. Use the controls or Ctrl/⌘ + scroll to zoom. Select an entity to inspect its evidence; double-click or press E to expand.</p>
     </div>
-    <div class="grid" style="gap:16px">
+    <div class="grid investigation-inspector" style="gap:16px">
+      <div class="panel profile" id="profile"></div>
       <div class="panel"><h2>Relationships shown</h2>
         <div class="checks">${Object.entries(CATEGORY_LABEL).map(([k, v]) => `<label><input type="checkbox" data-cat="${k}" ${st.f.categories.has(k) ? "checked" : ""}> ${v}</label>`).join("")}
           <label><input type="checkbox" id="vonly"> Verified relationships only</label><label><input type="checkbox" id="infra"> Show shared infrastructure</label></div>
         <div class="field" style="margin-top:12px"><label for="asof">Network as at <b id="asofLabel"></b></label><input class="range" id="asof" type="range" min="0" max="9" step="1" value="9" aria-describedby="asofHint"><span class="hint" id="asofHint">Historical view includes only relationships and transaction rows known by the selected day. Choose one of ten reference dates. Entities already opened remain on the canvas; only eligible relationships are shown.</span></div>
       </div>
-      <div class="panel profile" id="profile"></div>
       <div class="panel"><details><summary>Visible relationships as a table</summary><div id="graphTable" class="tablewrap"></div></details></div>
       <div class="panel"><h2>How are these connected?</h2>
         <div class="field"><label for="pa">From</label><select id="pa"></select></div><div class="field" style="margin-top:8px"><label for="pb">To</label><select id="pb"></select></div>
@@ -48,6 +47,10 @@ export async function render(el, r, ctx) {
   </div>`;
 
   const svg = el.querySelector("#g");
+  let focusMode=false;
+  function updateViewport(){svg.querySelector("#vp")?.setAttribute("transform",`translate(${st.view.x} ${st.view.y}) scale(${st.view.k})`);el.querySelector("#zoomLevel").textContent=`${Math.round(st.view.k*100)}%`;}
+  function updateSelection(){const related=new Set([st.selected]);for(const e of st.visibleEdges){if(e.from===st.selected||e.to===st.selected){related.add(e.from);related.add(e.to);}}svg.classList.toggle("focus-selection",focusMode);svg.querySelectorAll(".node").forEach(n=>{const selected=n.dataset.id===st.selected;n.classList.toggle("sel",selected);n.classList.toggle("related",related.has(n.dataset.id));n.setAttribute("aria-pressed",String(selected));});svg.querySelectorAll(".edge").forEach(e=>e.classList.toggle("related",e.dataset.from===st.selected||e.dataset.to===st.selected));el.querySelector("#canvasTitle").textContent=IX.nodes.get(st.selected)?.label||"Entity network";}
+  el.querySelector("#focusToggle").onclick=e=>{focusMode=!focusMode;e.currentTarget.setAttribute("aria-pressed",String(focusMode));updateSelection();};
   const dates = ["2019-01-01", "2021-01-01", "2022-04-01", "2024-01-01", "2025-06-01", "2026-06-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"];
   const asof = el.querySelector("#asof");
   const asofDate = () => dates[Math.max(0,Math.min(dates.length-1,Math.round(Number(asof.value))))];
@@ -69,16 +72,15 @@ export async function render(el, r, ctx) {
   }
   function draw() {
     st.openAlertIds = new Set(alerts.filter(a=>(ctx.override("alert",a.id).status||a.status)!=="Closed").map(a=>a.id));
-    renderSVG(svg, st, IX);
+    renderSVG(svg, st, IX); updateSelection(); updateViewport();
     const hidden = [...st.visible].reduce((s, id) => s + neighbours(IX, id, st.f).filter((e) => !st.visible.has(other(e, id))).length, 0);
-    el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} more available`;
+    el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} further links`;
     el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}</td></tr>`).join("")}</tbody></table>`;
-    svg.querySelectorAll(".node").forEach((n) => {
-      n.addEventListener("click", () => select(n.dataset.id));
-      n.addEventListener("dblclick", () => expand(n.dataset.id));
-      n.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); const id=n.dataset.id; select(id); svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); } else if (e.key.toLowerCase() === "e") { e.preventDefault(); const id=n.dataset.id; expand(id); svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); } });
-    });
   }
+  svg.addEventListener("click",e=>{const n=e.target.closest(".node");if(n)select(n.dataset.id);});
+  svg.addEventListener("dblclick",e=>{const n=e.target.closest(".node");if(n){e.preventDefault();expand(n.dataset.id);}});
+  svg.addEventListener("keydown",e=>{const n=e.target.closest(".node");if(!n)return;const id=n.dataset.id;if(e.key==="Enter"||e.key===" "){e.preventDefault();select(id);}else if(e.key.toLowerCase()==="e"){e.preventDefault();expand(id);svg.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();}});
+
   function expand(id) {
     const ns = neighbours(IX, id, st.f).map((e) => other(e, id)).filter((n) => !st.visible.has(n));
     const uniq = [...new Set(ns)].sort((a, b) => (IX.nodes.get(b).alerts?.length || 0) - (IX.nodes.get(a).alerts?.length || 0));
@@ -86,13 +88,13 @@ export async function render(el, r, ctx) {
     add.forEach((n) => { st.visible.add(n); st.parent.set(n, id); });
     recompute();
     ctx.announce(add.length ? `Added ${add.length} related entities${uniq.length > add.length ? `; ${uniq.length - add.length} more remain` : ""}.` : "No further relationships under the current filters.");
-    select(id, false);
+    select(id); if(add.length){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}
   }
-  function select(id, redraw = true) {
+  function select(id) {
     st.selected = id;
     if (!st.pinned.includes(id)) { st.pinned.unshift(id); st.pinned = st.pinned.slice(0, 12); }
     profile(id); paths();
-    if (redraw) draw();
+    updateSelection();
   }
   function profile(id) {
     const n = IX.nodes.get(id);
@@ -111,7 +113,7 @@ export async function render(el, r, ctx) {
         return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span></div>`;
       }).join("")}${es.length > 30 ? `<p class="small muted">${es.length - 30} more not listed</p>` : ""}</details>`).join("")}</div>`;
     el.querySelector("#exp").onclick = () => expand(id);
-    el.querySelector("#focus").onclick = () => { const p = st.pos.get(id); const w = svg.clientWidth, h = svg.clientHeight; if (p) st.view = { k: st.view.k, x: w / 2 - p.x * st.view.k, y: h / 2 - p.y * st.view.k }; draw(); };
+    el.querySelector("#focus").onclick = () => { const p = st.pos.get(id); const w = svg.clientWidth, h = svg.clientHeight; if (p) st.view = { k: st.view.k, x: w / 2 - p.x * st.view.k, y: h / 2 - p.y * st.view.k }; updateViewport(); };
   }
   function paths() {
     const opts = st.pinned.map((id) => `<option value="${esc(id)}">${esc(IX.nodes.get(id).label)}</option>`).join("");
@@ -127,7 +129,7 @@ export async function render(el, r, ctx) {
     const p = shortestPath(IX, a, b, st.f);
     if (!p) { st.pathEdges = null; out.textContent = "No path within eight relationships under the current filters."; draw(); return; }
     p.forEach((e) => [e.from, e.to].forEach((n) => { if (!st.visible.has(n)) { st.visible.add(n); st.parent.set(n, a); } }));
-    st.pathEdges = p; recompute();
+    st.pathEdges = p; recompute(); fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
     out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span></li>`).join("")}</ol>`;
     ctx.announce(`Path found with ${p.length} relationships.`);
   };
@@ -154,14 +156,13 @@ export async function render(el, r, ctx) {
   asof.oninput = () => recompute(false);
   el.querySelector("#zin").onclick = () => zoom(1.2);
   el.querySelector("#zout").onclick = () => zoom(1 / 1.2);
-  el.querySelector("#zfit").onclick = () => { fit(st, svg.clientWidth, svg.clientHeight); draw(); };
+  el.querySelector("#zfit").onclick = () => { fit(st, svg.clientWidth, svg.clientHeight); updateViewport(); };
   function zoom(f, cx = svg.clientWidth / 2, cy = svg.clientHeight / 2) {
-    const k = Math.max(0.2, Math.min(3, st.view.k * f));
-    st.view.x = cx - ((cx - st.view.x) * k) / st.view.k; st.view.y = cy - ((cy - st.view.y) * k) / st.view.k; st.view.k = k; draw();
+    st.view=zoomViewport(st.view,f,cx,cy);updateViewport();
   }
-  svg.addEventListener("wheel", (e) => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  svg.addEventListener("wheel", (e) => { if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   let drag = null;
-  svg.addEventListener("pointerdown", (e) => { if (e.target.closest(".node")) return; drag = { x: e.clientX, y: e.clientY, vx: st.view.x, vy: st.view.y }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointerdown", (e) => { if (e.target.closest(".node")||e.button!==0||e.pointerType==="touch") return; drag = { x: e.clientX, y: e.clientY, vx: st.view.x, vy: st.view.y }; svg.setPointerCapture(e.pointerId); });
   svg.addEventListener("pointermove", (e) => { if (!drag) return; st.view.x = drag.vx + e.clientX - drag.x; st.view.y = drag.vy + e.clientY - drag.y; svg.querySelector("#vp")?.setAttribute("transform", `translate(${st.view.x} ${st.view.y}) scale(${st.view.k})`); });
   svg.addEventListener("pointerup", () => { drag = null; });
   svg.addEventListener("pointercancel", () => { drag = null; });
@@ -171,22 +172,25 @@ export async function render(el, r, ctx) {
   el.querySelector("#search").onsubmit = (e) => {
     e.preventDefault();
     const q = el.querySelector("#q").value.trim().toLowerCase();
+    if(!q){ctx.toast("Enter an entity name or reference.");return;}
     const hit = [...IX.nodes.values()].find((n) => n.id.toLowerCase() === q || n.label.toLowerCase() === q) || [...IX.nodes.values()].find((n) => n.label.toLowerCase().includes(q));
     if (!hit) { ctx.toast("No entity matches that search."); return; }
     if (!st.visible.has(hit.id)) st.visible.add(hit.id);
-    st.pathEdges = null; recompute(); select(hit.id);
+    st.pathEdges = null; recompute(); select(hit.id);fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
     ctx.announce(`${hit.label} added to the canvas. Use Expand relationships, or find a path to it.`);
   };
 
   recompute();
-  requestAnimationFrame(() => { fit(st, svg.clientWidth, svg.clientHeight); draw(); });
   select(seed);
   if (!fromAlert) {
     // Open two hops out so the first view already shows structure, then let the analyst expand further.
     const first = [...new Set(neighbours(IX, seed, st.f).map((e) => other(e, seed)))].slice(0, EXPAND_LIMIT);
     first.forEach((n) => { st.visible.add(n); st.parent.set(n, seed); });
-    first.forEach((n) => [...new Set(neighbours(IX, n, st.f).map((e) => other(e, n)))].slice(0, 6).forEach((m) => { if (!st.visible.has(m)) { st.visible.add(m); st.parent.set(m, n); } }));
+    first.forEach((n) => [...new Set(neighbours(IX, n, st.f).map((e) => other(e, n)))].slice(0, 6).forEach((m) => { if (!st.visible.has(m) && st.visible.size < 42) { st.visible.add(m); st.parent.set(m, n); } }));
     recompute();
-    requestAnimationFrame(() => { fit(st, svg.clientWidth, svg.clientHeight); draw(); });
   }
+  requestAnimationFrame(()=>{if(svg.isConnected){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}});
+  let lastW=svg.clientWidth,lastH=svg.clientHeight;
+  const resize=new ResizeObserver(()=>{if(!svg.isConnected)return;const w=svg.clientWidth,h=svg.clientHeight;if(w!==lastW||h!==lastH){st.view.x+=(w-lastW)/2;st.view.y+=(h-lastH)/2;lastW=w;lastH=h;updateViewport();}});resize.observe(svg);
+  return {cleanup:()=>resize.disconnect()};
 }

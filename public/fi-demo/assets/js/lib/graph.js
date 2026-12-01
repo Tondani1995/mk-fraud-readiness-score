@@ -3,6 +3,7 @@
 // tenders, sites). Measurements and findings are evidence about entities, shown in panels, never as nodes.
 import { esc } from "./format.js";
 import { entityIcon } from "./entity-icons.js";
+import { nodeLabelLines, spaceNodes, parallelOffsets, edgeCurve, viewportFit } from "./graph-presentation.js";
 
 export const CATEGORY = {
   "director of": "ownership", "account holder": "ownership",
@@ -84,7 +85,7 @@ export function layout(state, ids, edges, anchor) {
     const parent = state.parent.get(id);
     const hasParent = parent && pos.get(parent);
     const p = hasParent ? pos.get(parent) : { x: 0, y: 0 };
-    const a = rnd() * Math.PI * 2, rad = hasParent ? 90 : 260;
+    const a = rnd() * Math.PI * 2, rad = hasParent ? 165 : 280;
     pos.set(id, { x: p.x + Math.cos(a) * rad, y: p.y + Math.sin(a) * rad, fresh: true });
   });
   const list = ids.map((id) => ({ id, p: pos.get(id) }));
@@ -97,7 +98,7 @@ export function layout(state, ids, edges, anchor) {
         const b = list[j].p;
         let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.01;
         if (d2 > 160000) continue;
-        const f = Math.min(6, 2600 / d2) * t;
+        const f = Math.min(6, 9600 / d2) * t;
         const d = Math.sqrt(d2); dx /= d; dy /= d;
         const wa = a.fresh ? 1 : 0.35, wb = b.fresh ? 1 : 0.35;
         a.x += dx * f * wa; a.y += dy * f * wa; b.x -= dx * f * wb; b.y -= dy * f * wb;
@@ -107,60 +108,56 @@ export function layout(state, ids, edges, anchor) {
       const i = idx.get(e.from), j = idx.get(e.to);
       if (i === undefined || j === undefined) continue;
       const a = list[i].p, b = list[j].p;
-      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 110) * 0.03 * t;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - 168) * 0.025 * t;
       const wa = a.fresh ? 1 : 0.35, wb = b.fresh ? 1 : 0.35;
       a.x += (dx / d) * f * wa; a.y += (dy / d) * f * wa; b.x -= (dx / d) * f * wb; b.y -= (dy / d) * f * wb;
     }
     if (anchor && pos.get(anchor)) { const p = pos.get(anchor); p.x *= 0.9; p.y *= 0.9; }
   }
+  spaceNodes(state,ids);
   list.forEach((n) => { n.p.fresh = false; });
 }
 
-export const TYPE_LABEL = { organisation: "Organisation", person: "Person", bank_account: "Bank account", address: "Address", phone: "Contact number", tender: "Tender", site: "Site" };
+export const TYPE_LABEL = { organisation: "Organisation", person: "Person", bank_account: "Bank account", address: "Address", phone: "Contact number", tender: "Tender", site: "Site", contact: "Contact identifier", card: "Payment card", vehicle: "Vehicle", employee: "Employee", entity: "Entity" };
 
 export function renderSVG(svg, state, ix) {
   const { visible, view, selected, pathEdges, focal } = state;
   const ids = [...visible];
   const vis = new Set(ids);
   const edges = state.visibleEdges;
+  const offsets=parallelOffsets(edges);
   const pathSet = new Set((pathEdges || []).map((e) => e.id));
   const pathNodes = new Set((pathEdges || []).flatMap((e) => [e.from, e.to]));
   let html = `<g id="vp" transform="translate(${view.x} ${view.y}) scale(${view.k})">`;
-  for (const e of edges) {
+  for (const e of [...edges].sort((a,b)=>Number(pathSet.has(a.id))-Number(pathSet.has(b.id)))) {
     if (!vis.has(e.from) || !vis.has(e.to)) continue;
     const a = state.pos.get(e.from), b = state.pos.get(e.to);
+    if (!a || !b) continue;
     const cls = ["edge"];
-    let stroke = "#1D3658", dash = "", w = 1.4, op = 0.75;
-    if (e.category === "transaction") { stroke = "#9AA8B8"; w = Math.min(4, 1 + Math.log10(1 + (e.count || 1))); op = 0.6; }
+    let stroke = "#587483", dash = "", w = 1.5, op = 0.82;
+    if (e.category === "transaction") { stroke = "#84979B"; w = Math.min(4, 1 + Math.log10(1 + (e.count || 1))); op = 0.6; }
     if (e.method === "probabilistic" || !e.verified) dash = "5 4";
-    if (e.shared_infrastructure) { stroke = "#C9D2DC"; dash = "2 4"; }
+    if (e.shared_infrastructure) { stroke = "#9BAEA7"; dash = "2 4"; }
     if (pathSet.has(e.id)) cls.push("path");
-    html += `<line class="${cls.join(" ")}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"><title>${esc(e.type)} · ${esc(e.source)} · from ${esc(e.valid_from || "")}</title></line>`;
+    html += `<path class="${cls.join(" ")}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${edgeCurve(a,b,offsets.get(e.id)||0)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"><title>${esc(e.type)} · ${esc(e.source)} · from ${esc(e.valid_from || "")}</title></path>`;
   }
   for (const id of ids) {
     const n = ix.nodes.get(id), p = state.pos.get(id);
     if (!n || !p) continue;
-    const r = 17;
+    const r = 20;
     const alertCount = (n.alerts||[]).filter(id=>!state.openAlertIds||state.openAlertIds.has(id)).length;
     const alerted = alertCount>0;
     const fill = id === focal ? "#D4E6DD" : n.shared_infrastructure ? "#F1F4F7" : n.employee ? "#EDF6F4" : "#FFFFFF";
     const stroke = n.shared_infrastructure ? "#B5C0CC" : alerted ? "#2F6B64" : "#1D3658";
     const cls = ["node"]; if (id === selected) cls.push("sel"); if (pathNodes.has(id)) cls.push("path");
-    const label = n.label.length > 26 ? n.label.slice(0, 24) + "…" : n.label;
+    const lines=nodeLabelLines(n.label);
     html += `<g class="${cls.join(" ")}" data-id="${esc(id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" ${state.interactive === false ? 'role="img"' : `tabindex="0" role="button" aria-pressed="${id===selected}"`} aria-label="${esc(TYPE_LABEL[n.type] || n.type)}: ${esc(n.label)}${alerted ? `, linked to ${alertCount} open alert(s)` : ""}"><title>${esc(n.label)} · ${esc(TYPE_LABEL[n.type] || n.type)}</title>`;
-    if (alerted) html += `<circle r="${r + 6}" fill="none" stroke="#A9D4CE" stroke-width="3"/>`;
+    if (alerted) html += `<circle r="${r + 6}" fill="none" stroke="#83B6AA" stroke-width="2.4" class="alert-ring"/>`;
     html += `<circle r="${r}" class="ring" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/><path class="entity-glyph" d="${entityIcon(n.employee && n.type === "person" ? "employee" : n.type)}" transform="translate(-12 -12)" aria-hidden="true"/>`;
-    html += `<text class="node-label" y="${r + 16}" text-anchor="middle">${esc(label)}</text></g>`;
+    html += `<text class="node-label" y="${r+15}" text-anchor="middle">${lines.map((line,i)=>`<tspan x="0" dy="${i?14:0}">${esc(line)}</tspan>`).join("")}</text></g>`;
   }
   html += "</g>";
   svg.innerHTML = html;
 }
 
-export function fit(state, width, height) {
-  const ps = [...state.visible].map((id) => state.pos.get(id)).filter(Boolean);
-  if (!ps.length) return;
-  const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
-  const minX = Math.min(...xs) - 80, maxX = Math.max(...xs) + 80, minY = Math.min(...ys) - 60, maxY = Math.max(...ys) + 60;
-  const k = Math.max(0.25, Math.min(1.6, Math.min(width / (maxX - minX), height / (maxY - minY))));
-  state.view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: height / 2 - ((minY + maxY) / 2) * k };
-}
+export function fit(state,width,height){const next=viewportFit([...state.visible].map(id=>state.pos.get(id)).filter(Boolean),width,height);if(next)state.view=next;}
