@@ -1,0 +1,95 @@
+import { esc, money, date, REC, FAMILY, CONDITION, PROFILE, KIND, FINDING, label, plain, prioChip, riskText, sentence, tokenWord } from "../lib/format.js";
+import { indexGraph, layout, renderSVG, fit } from "../lib/graph.js";
+import { contributions } from "./alerts.js";
+
+const STAGES = ["Source context", "Connect entities", "Corroborate", "Decision"];
+const STAGE_FAMILIES = [["primary", "recurrence"], ["graph"], ["internal", "independent"], []];
+
+export async function render(el, r, ctx) {
+  const lib = await ctx.load("library/index.json");
+  const envs = [...new Set(lib.scenarios.map((s) => s.sector))];
+  const id = r.arg && lib.scenarios.find((s) => s.id === r.arg) ? r.arg : "PRC-002";
+  const spec = lib.scenarios.find((s) => s.id === id);
+  el.innerHTML = `
+  <div class="view-head"><div><h1>Scenario library</h1><p>${lib.scenarios.length} specifications across ${envs.length} operating environments. 54 core scenarios have 29 reference evidence conditions each. Additional specifications are identified separately.</p></div></div>
+  <div class="libgrid">
+    <div class="panel" style="padding:12px"><div class="field"><label for="env">Operating environment</label><select id="env"><option value="">All</option>${envs.map((e) => `<option ${e === spec.sector ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></div>
+      <nav class="liblist" id="list" aria-label="Scenarios" style="margin-top:10px"></nav></div>
+    <div class="grid" id="detail" style="gap:16px"></div>
+  </div>`;
+  const list = el.querySelector("#list");
+  const drawList = () => {
+    const env = el.querySelector("#env").value;
+    list.innerHTML = lib.scenarios.filter((s) => !env || s.sector === env).map((s) => `<a href="#/library/${s.id}" ${s.id === id ? 'aria-current="true"' : ""}><span class="id">${esc(s.sector)}${/^Specified/.test(s.maturity || "") ? " · specification" : ""}</span><span>${esc(s.name)}</span></a>`).join("");
+  };
+  el.querySelector("#env").onchange = drawList;
+  drawList();
+  const det = el.querySelector("#detail");
+  const head = `<div class="panel"><p class="eyebrow">${esc(spec.sector)} · ${esc(spec.process)}</p><h2 style="font-size:1.375rem;margin:6px 0 8px">${esc(spec.name)}</h2><p>${esc(spec.hypothesis || "")}</p>
+    <dl class="kv" style="margin-top:12px"><dt>Measure</dt><dd>${esc(spec.metric)} (${esc(spec.unit)})</dd><dt>Relationship that matters</dt><dd>${esc(sentence(plain(spec.link_key)))} shared between ${esc(plain(spec.entity_type))} records</dd><dt>Independent evidence</dt><dd>${esc(spec.independent_source)}</dd><dt>Legitimate explanations</dt><dd>${esc(spec.lookalikes)}</dd><dt>Accountable owner</dt><dd>${esc(spec.owner)}: ${esc(spec.reviewer_action)}</dd>
+    <dt>Detection policy</dt><dd>${esc(label(PROFILE, spec.policy.profile))} · weights ${Object.entries(spec.policy.weights).map(([k, v]) => `${FAMILY[k]} ${v}`).join(", ")} · urgent at ${spec.policy.urgent_threshold}</dd><dt>Status</dt><dd>${esc(spec.maturity)}</dd></dl></div>`;
+  if (!spec.conditions) {
+    const viaOrg = ["PRC-006", "HR-001", "PRC-007", "FIN-008"].includes(spec.id);
+    det.innerHTML = head + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="#/alerts">See the alert queue</a>.` : "Specified for the next development increment. Evidence-condition fixtures are added before release."}</p></div>`;
+    return;
+  }
+  const doc = await ctx.load(`library/${id}.json`);
+  const conds = doc.conditions;
+  let ci = conds.findIndex((c) => c.condition === (r.query.get("condition") || "corroborated"));
+  if (ci < 0) ci = 0;
+  let stage = 3;
+  det.innerHTML = head + `
+    <div class="panel"><div class="filters" style="margin-bottom:12px"><div class="field" style="min-width:300px"><label for="cond">Evidence condition</label><select id="cond">${conds.map((c, i) => `<option value="${i}" ${i === ci ? "selected" : ""}>${esc(label(CONDITION, c.condition))}</option>`).join("")}</select></div>
+      <div class="stages" role="group" aria-label="Replay stage">${STAGES.map((s, i) => `<button type="button" data-stage="${i}">${i + 1} · ${s}</button>`).join("")}</div><button class="btn secondary small" id="play" type="button">Replay</button></div>
+      <div id="out"></div></div>
+    <div class="grid g2"><div class="canvas"><svg id="lg" style="height:360px" role="img" aria-label="Entities and relationships for this condition"></svg></div><div class="panel" id="ev"></div></div>
+    ${doc.source_table ? `<div class="panel" id="src"></div>` : ""}`;
+  const drawCond = () => {
+    const c = conds[ci], res = c.result;
+    el.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.stage === stage)));
+    const shown = new Set(STAGE_FAMILIES.slice(0, stage + 1).flat());
+    const partial = { ...res, contributions: res.contributions.map((x) => (shown.has(x.family) || stage === 3 ? x : { ...x, counted: false, records: [] })) };
+    det.querySelector("#out").innerHTML = (stage === 3
+      ? `<div class="route"><b>${esc(label(REC, res.recommendation))}</b>${prioChip(res.intervention_priority)}<span class="small">Fraud risk ${riskText(res.fraud_risk)} · evidence confidence ${esc(res.evidence_confidence_band)} · materiality ${esc(res.materiality)} (${money(res.exposure_zar)})${res.entity_resolution_confidence !== null ? ` · entity match ${Math.round(100 * res.entity_resolution_confidence)}%` : ""}</span></div>`
+      : `<p class="small muted">Stage ${stage + 1} of 4: ${STAGES[stage]}. Later evidence has not yet been considered.</p>`) + `<div style="margin-top:12px">${contributions(partial, lib.reasons)}</div>`;
+    const counted = new Set(Object.entries(res.signals).filter(([k, v]) => v && shown.has(k)).flatMap(([k]) => res.trace[k]));
+    const supp = Object.fromEntries(res.suppressed.map((s) => [s.id, s.code]));
+    det.querySelector("#ev").innerHTML = `<h2>Evidence trail</h2><div class="tablewrap"><table><thead><tr><th scope="col">#</th><th scope="col">Evidence</th><th scope="col">Source</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead><tbody>${c.records.filter((x) => x.kind !== "context").map((x, i) => `<tr><td>${i + 1}</td><td>${esc(label(KIND, x.kind))}</td><td>${esc(sentence(x.source))}</td><td>${esc(x.value ?? (x.finding ? label(FINDING, x.finding) : plain(x.relation ?? "")))}</td><td>${counted.has(x.id) ? '<span class="chip ok">Counted</span>' : supp[x.id] ? `<span class="chip p1" title="${esc(lib.reasons[supp[x.id]])}">Excluded</span>` : '<span class="chip">Not used</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+    // Entity-only graph for this condition.
+    const nodes = c.graph.nodes.map((n) => ({ id: n.id, label: n.id.endsWith("-TOKEN") ? `Shared ${plain(n.type)}` : n.label, type: n.id.endsWith("-TOKEN") ? "bank_account" : n.id.endsWith("-ACTOR") ? "person" : "organisation" }));
+    const edges = c.graph.edges.map((e, i) => ({ ...e, id: `e${i}`, type: plain(e.relation), source: e.source || "", valid_from: (e.observed_at || "").slice(0, 10), method: e.match_confidence < 0.9 ? "probabilistic" : "deterministic", shared_infrastructure: e.token_class === "known_shared_infrastructure" }));
+    const ix = indexGraph({ nodes, edges });
+    const showEdges = edges.filter((e) => stage >= 1 || e.kind === "context");
+    const st = { visible: new Set(nodes.map((n) => n.id)), pos: new Map(), parent: new Map(), view: { x: 0, y: 0, k: 1 }, focal: c.focal, selected: null, pathEdges: null, visibleEdges: showEdges };
+    layout(st, [...st.visible], showEdges, c.focal);
+    const svg = det.querySelector("#lg");
+    fit(st, svg.clientWidth || 520, 360); renderSVG(svg, st, ix);
+    if (doc.source_table) drawSource();
+  };
+  const drawSource = () => {
+    const name = conds[ci].condition;
+    const map = { corroborated: "corroborated", benign_exception: "approved_exception", contradictory: "contradiction", normal: "benign_baseline", stale_independent: "late_external", missing_baseline: "missing_source" };
+    const st = doc.source_table.find((s) => s.condition === (map[name] || "corroborated"));
+    const tables = Object.entries(st.tables);
+    det.querySelector("#src").innerHTML = `<h2>Source-table replay: ${esc(label(CONDITION, st.condition))}</h2><p class="sub">Calculated from source rows by the same engine. Each step below can be checked by hand.</p>
+      <div class="grid g2"><div><ol class="small" style="padding-left:18px">${st.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+        <div class="route" style="margin-top:12px"><b>${esc(label(REC, st.result.recommendation))}</b>${prioChip(st.result.intervention_priority)}<span class="small">Fraud risk ${riskText(st.result.fraud_risk)} · ${esc(st.result.materiality)} (${money(st.result.exposure_zar)})</span></div>
+        <div style="margin-top:12px">${contributions(st.result, lib.reasons)}</div></div>
+      <div><div class="field"><label for="tsel">Source table</label><select id="tsel">${tables.map(([k, v]) => `<option value="${esc(k)}">${esc(sentence(k.replace(/_/g, " ")))} (${v.length})</option>`).join("")}</select></div><div class="tablewrap" id="tbody" style="margin-top:8px"></div></div></div>`;
+    const showT = () => {
+      const rows = st.tables[det.querySelector("#tsel").value] || [];
+      const cols = [...new Set(rows.flatMap((x) => Object.keys(x)))].filter((k) => !["ingested_at"].includes(k));
+      det.querySelector("#tbody").innerHTML = rows.length ? `<table><thead><tr>${cols.map((k) => `<th>${esc(k.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((x) => `<tr>${cols.map((k) => `<td>${esc(k.endsWith("_at") ? date(x[k]) : tokenWord(x[k]))}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<p class="empty">This table was not supplied for this condition.</p>';
+    };
+    det.querySelector("#tsel").onchange = showT; showT();
+  };
+  det.querySelector("#cond").onchange = (e) => { ci = +e.target.value; stage = 3; drawCond(); };
+  det.querySelectorAll("[data-stage]").forEach((b) => b.onclick = () => { stage = +b.dataset.stage; drawCond(); });
+  let timer = null;
+  det.querySelector("#play").onclick = () => {
+    clearInterval(timer); stage = 0; drawCond();
+    timer = setInterval(() => { stage++; drawCond(); if (stage >= 3) clearInterval(timer); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 10 : 1100);
+  };
+  drawCond();
+  return { cleanup: () => clearInterval(timer) };
+}

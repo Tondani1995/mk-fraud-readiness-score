@@ -16,6 +16,7 @@ import motion from '@/components/ui/motion.module.css';
 const links = [
   { name: "Services", href: "/services" },
   { name: "Fraud Readiness", href: "/fraud-readiness" },
+  { name: "Fraud Intelligence", href: "/fraud-intelligence" },
   { name: "Insights", href: "/insights" },
   { name: "About", href: "/about" },
 ];
@@ -106,7 +107,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <div className="hidden items-center gap-1 lg:flex">
+        <div className="hidden items-center gap-1 xl:flex">
           {links.map((link) => {
             const active = isActive(pathname, link.href);
             return (
@@ -141,7 +142,7 @@ export default function Navbar() {
         <button
           ref={menuTriggerRef}
           type="button"
-          className="-mr-2 flex h-12 w-12 items-center justify-center rounded-brand text-mk-navy hover:bg-slate-100 lg:hidden"
+          className="-mr-2 flex h-12 w-12 items-center justify-center rounded-brand text-mk-navy hover:bg-slate-100 xl:hidden"
           onClick={() => setMobileOpen((open) => !open)}
           aria-expanded={mobileOpen}
           aria-controls={menuId}
@@ -159,7 +160,7 @@ export default function Navbar() {
         <div
           ref={menuRef}
           id={menuId}
-          className={`${motion.arrive} fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto border-t border-slate-200 bg-white md:top-20 lg:hidden`}
+          className={`${motion.arrive} fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto border-t border-slate-200 bg-white md:top-20 xl:hidden`}
         >
           <ul className="px-5 pt-2 sm:px-6">
             {links.map((link) => {

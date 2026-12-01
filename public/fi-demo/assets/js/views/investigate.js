@@ -1,0 +1,187 @@
+import { esc, date, money, prioWord, sentence, sourceRecords } from "../lib/format.js";
+import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL } from "../lib/graph.js";
+
+let IX = null;
+const EXPAND_LIMIT = 24;
+
+export async function render(el, r, ctx) {
+  const g = await ctx.load("org/graph.json");
+  if (!IX) IX = indexGraph(g);
+  const { alerts } = await ctx.load("org/alerts.json");
+  const alertById = Object.fromEntries(alerts.map((a) => [a.id, a]));
+  const seed = r.query.get("seed") && IX.nodes.has(r.query.get("seed")) ? r.query.get("seed") : "ACC-MULE1";
+  const fromAlert = r.query.get("alert") && alertById[r.query.get("alert")];
+  const st = {
+    visible: new Set([seed]), pos: new Map([[seed, { x: 0, y: 0 }]]), parent: new Map(), view: { x: 0, y: 0, k: 1 },
+    selected: seed, focal: seed, pathEdges: null, visibleEdges: [], pinned: [],
+    f: { categories: new Set(["ownership", "identity", "process"]), verifiedOnly: false, showInfra: false, asOf: "2026-12-01" },
+  };
+  if (fromAlert) for (const e of fromAlert.entities) if (IX.nodes.has(e)) { st.visible.add(e); st.parent.set(e, seed); }
+
+  el.innerHTML = `
+  <div class="view-head"><div><h1>Investigate</h1><p>Start from an entity, expand relationship by relationship, and ask how two parties are connected. Every link carries its source and date.</p></div>
+    <form id="search" class="filters" role="search" style="gap:8px"><div class="field" style="min-width:260px"><label for="q">Find an entity</label><input id="q" type="search" list="entityList" placeholder="Name or account" autocomplete="off"></div><button class="btn small" type="submit">Open</button><datalist id="entityList"></datalist></form></div>
+  ${fromAlert ? `<div class="callout">Opened from alert <a href="#/alerts/${encodeURIComponent(fromAlert.id)}">${esc(fromAlert.title)}</a>. Its ${fromAlert.entities.length} entities are on the canvas.</div>` : ""}
+  <div class="investigate">
+    <div class="canvas">
+      <svg id="g" role="application" aria-label="Entity network. Select a node to see its profile; use Expand to add its relationships."></svg>
+      <div class="hud">
+        <div style="display:flex;gap:6px"><button class="btn secondary small" id="zin" aria-label="Zoom in">+</button><button class="btn secondary small" id="zout" aria-label="Zoom out">−</button><button class="btn secondary small" id="zfit">Fit</button></div>
+        <span class="chip" id="count" aria-live="polite"></span>
+      </div>
+      <div class="legend" aria-hidden="true"><span><i></i>Verified</span><span><i class="inf"></i>Inferred or probabilistic</span><span><i class="tx"></i>Transactions</span><span><i class="infra"></i>Shared infrastructure</span><span>◎ Linked to an open alert</span></div>
+    </div>
+    <div class="grid" style="gap:16px">
+      <div class="panel"><h2>Relationships shown</h2>
+        <div class="checks">${Object.entries(CATEGORY_LABEL).map(([k, v]) => `<label><input type="checkbox" data-cat="${k}" ${st.f.categories.has(k) ? "checked" : ""}> ${v}</label>`).join("")}
+          <label><input type="checkbox" id="vonly"> Verified relationships only</label><label><input type="checkbox" id="infra"> Show shared infrastructure</label></div>
+        <div class="field" style="margin-top:12px"><label for="asof">Network as at <b id="asofLabel"></b></label><input class="range" id="asof" type="range" min="0" max="100" value="100" aria-describedby="asofHint"><span class="hint" id="asofHint">Historical view includes only relationships and transaction rows known by the selected day. Dates are day-level in this demonstration.</span></div>
+      </div>
+      <div class="panel profile" id="profile"></div>
+      <div class="panel"><details><summary>Visible relationships as a table</summary><div id="graphTable" class="tablewrap"></div></details></div>
+      <div class="panel"><h2>How are these connected?</h2>
+        <div class="field"><label for="pa">From</label><select id="pa"></select></div><div class="field" style="margin-top:8px"><label for="pb">To</label><select id="pb"></select></div>
+        <button class="btn small" id="findPath" style="margin-top:10px">Find shortest path</button><div id="pathOut" class="small" style="margin-top:10px" role="status"></div></div>
+      <div class="panel"><h2>Entity resolution review</h2><div id="erq"></div></div>
+    </div>
+  </div>`;
+
+  const svg = el.querySelector("#g");
+  const dates = ["2019-01-01", "2021-01-01", "2022-04-01", "2024-01-01", "2025-06-01", "2026-06-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"];
+  const asof = el.querySelector("#asof");
+  const asofDate = () => dates[Math.round((asof.value / 100) * (dates.length - 1))];
+
+  function recompute(relayout = true) {
+    st.f.asOf = asofDate();
+    el.querySelector("#asofLabel").textContent = date(st.f.asOf);
+    const ids = [...st.visible];
+    const vis = new Set(ids);
+    st.visibleEdges = [];
+    const seen = new Set();
+    for (const id of ids) for (const e of neighbours(IX, id, st.f)) if (vis.has(other(e, id)) && !seen.has(e.id)) { seen.add(e.id); st.visibleEdges.push(e); }
+    if (relayout) layout(st, ids, st.visibleEdges, st.focal);
+    if (st.pathEdges && st.pathEdges.some(e=>!st.visibleEdges.some(v=>v.id===e.id))) {st.pathEdges=null;el.querySelector("#pathOut").textContent="Path cleared because the evidence filters changed.";}
+    draw();
+    profile(st.selected);
+  }
+  function draw() {
+    renderSVG(svg, st, IX);
+    const hidden = [...st.visible].reduce((s, id) => s + neighbours(IX, id, st.f).filter((e) => !st.visible.has(other(e, id))).length, 0);
+    el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} more available`;
+    el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}</td></tr>`).join("")}</tbody></table>`;
+    svg.querySelectorAll(".node").forEach((n) => {
+      n.addEventListener("click", () => select(n.dataset.id));
+      n.addEventListener("dblclick", () => expand(n.dataset.id));
+      n.addEventListener("keydown", (e) => { if (e.key === "Enter") select(n.dataset.id); if (e.key === " " || e.key === "e") { e.preventDefault(); expand(n.dataset.id); } });
+    });
+  }
+  function expand(id) {
+    const ns = neighbours(IX, id, st.f).map((e) => other(e, id)).filter((n) => !st.visible.has(n));
+    const uniq = [...new Set(ns)].sort((a, b) => (IX.nodes.get(b).alerts?.length || 0) - (IX.nodes.get(a).alerts?.length || 0));
+    const add = uniq.slice(0, EXPAND_LIMIT);
+    add.forEach((n) => { st.visible.add(n); st.parent.set(n, id); });
+    recompute();
+    ctx.announce(add.length ? `Added ${add.length} related entities${uniq.length > add.length ? `; ${uniq.length - add.length} more remain` : ""}.` : "No further relationships under the current filters.");
+    select(id, false);
+  }
+  function select(id, redraw = true) {
+    st.selected = id;
+    if (!st.pinned.includes(id)) { st.pinned.unshift(id); st.pinned = st.pinned.slice(0, 12); }
+    profile(id); paths();
+    if (redraw) draw();
+  }
+  function profile(id) {
+    const n = IX.nodes.get(id);
+    const rels = neighbours(IX, id, { ...st.f, categories: new Set(Object.keys(CATEGORY_LABEL)) });
+    const groups = {};
+    rels.forEach((e) => { (groups[e.category] = groups[e.category] || []).push(e); });
+    const linked = (n.alerts || []).map((aid) => alertById[aid]).filter(Boolean);
+    el.querySelector("#profile").innerHTML = `
+      <div><span class="badge">${esc(TYPE_LABEL[n.type] || n.type)}</span>${n.role ? ` <span class="badge">${esc(n.role.replace("_", " "))}</span>` : ""}${n.shared_infrastructure ? ' <span class="badge">Shared infrastructure</span>' : ""}<h2 style="margin-top:6px">${esc(n.label)}</h2>${n.reg || n.site ? `<p class="small muted">${n.reg ? `Registration ${esc(n.reg.replace(/^REG-/, ""))}` : ""}${n.reg && n.site ? " · " : ""}${n.site ? esc(IX.nodes.get(n.site)?.label || "") : ""}</p>` : ""}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="exp">Expand relationships</button><button class="btn secondary small" id="focus">Centre here</button></div>
+      ${linked.length ? `<div><h3>Current open alerts (not historical)</h3>${linked.map((a) => `<p class="small"><a href="#/alerts/${encodeURIComponent(a.id)}">${esc(a.title)}</a> <span class="muted">${a.result.intervention_priority ? prioWord(a.result.intervention_priority) + " priority" : ""}</span></p>`).join("")}</div>` : ""}
+      ${n.records ? `<div><h3>Resolved source records</h3>${n.records.map((x) => `<div class="rel"><span>Supplier record${x.name ? ` “${esc(x.name)}”` : ""} · match ${Math.round(100 * x.confidence)}% · ${esc(x.method)}</span><span class="prov">${esc(x.reasons.join("; "))}</span></div>`).join("")}</div>` : ""}
+      <div><h3>Relationships (${rels.length})</h3>${Object.entries(groups).map(([cat, es]) => `<details class="relgroup" ${cat !== "transaction" ? "open" : ""}><summary>${CATEGORY_LABEL[cat]} (${es.length})</summary>${es.slice(0, 30).map((e) => {
+        const o = IX.nodes.get(other(e, id));
+        const dir = e.from === id ? `${esc(e.type)} → ${esc(o.label)}` : `${esc(o.label)} → ${esc(e.type)}`;
+        return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span></div>`;
+      }).join("")}${es.length > 30 ? `<p class="small muted">${es.length - 30} more not listed</p>` : ""}</details>`).join("")}</div>`;
+    el.querySelector("#exp").onclick = () => expand(id);
+    el.querySelector("#focus").onclick = () => { const p = st.pos.get(id); const w = svg.clientWidth, h = svg.clientHeight; if (p) st.view = { k: st.view.k, x: w / 2 - p.x * st.view.k, y: h / 2 - p.y * st.view.k }; draw(); };
+  }
+  function paths() {
+    const opts = st.pinned.map((id) => `<option value="${esc(id)}">${esc(IX.nodes.get(id).label)}</option>`).join("");
+    const pa = el.querySelector("#pa"), pb = el.querySelector("#pb");
+    const a = pa.value, b = pb.value;
+    pa.innerHTML = opts; pb.innerHTML = opts;
+    pa.value = st.pinned.includes(a) ? a : st.pinned[0] || "";
+    pb.value = st.pinned.includes(b) && b !== pa.value ? b : st.pinned[1] || st.pinned[0] || "";
+  }
+  el.querySelector("#findPath").onclick = () => {
+    const a = el.querySelector("#pa").value, b = el.querySelector("#pb").value, out = el.querySelector("#pathOut");
+    if (!a || !b || a === b) { out.textContent = "Select two different entities (any entity you have opened is listed)."; return; }
+    const p = shortestPath(IX, a, b, st.f);
+    if (!p) { st.pathEdges = null; out.textContent = "No path within eight relationships under the current filters."; draw(); return; }
+    p.forEach((e) => [e.from, e.to].forEach((n) => { if (!st.visible.has(n)) { st.visible.add(n); st.parent.set(n, a); } }));
+    st.pathEdges = p; recompute();
+    out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span></li>`).join("")}</ol>`;
+    ctx.announce(`Path found with ${p.length} relationships.`);
+  };
+  const erq = g.entity_resolution.queue;
+  const drawEr = () => {
+    el.querySelector("#erq").innerHTML = erq.length ? erq.map((x) => {
+      const o = ctx.override("er", x.record);
+      return `<div class="rel"><span>Supplier record <b>“${esc(x.name || "unnamed")}”</b> may be ${esc(IX.nodes.get(x.org)?.label || "an existing supplier")} · match ${Math.round(100 * x.confidence)}%</span><span class="prov">${esc(x.reasons.join("; "))}. Below the 90% match floor: not merged and not used as evidence.</span>
+      ${o.decision ? `<span class="chip ok">${esc(o.decision)} by ${esc(ctx.analysts[o.by])}</span>` : `<div class="field" style="margin-top:8px"><label for="er-${esc(x.record)}">Reason for your decision</label><textarea id="er-${esc(x.record)}" rows="2" aria-describedby="erh-${esc(x.record)}"></textarea><span class="hint" id="erh-${esc(x.record)}">At least 20 characters.</span></div><span style="display:flex;gap:6px;margin-top:6px"><button class="btn small" data-er="Merged" data-rec="${esc(x.record)}">Confirm same party</button><button class="btn secondary small" data-er="Kept separate" data-rec="${esc(x.record)}">Keep separate</button></span>`}</div>`;
+    }).join("") : '<p class="small muted">No matches awaiting review.</p>';
+    el.querySelectorAll("[data-er]").forEach((b) => b.onclick = () => {
+      const box = el.querySelector(`#er-${CSS.escape(b.dataset.rec)}`), why = box.value;
+      if (why.trim().length < 20) { box.setAttribute("aria-invalid", "true"); box.focus(); ctx.announce("A reason of at least 20 characters is required."); return; }
+      ctx.setOverride("er", b.dataset.rec, { decision: b.dataset.er, by: ctx.role });
+      ctx.record({ object: b.dataset.rec, action: `Entity match review: ${b.dataset.er.toLowerCase()}`, code: "ER-REVIEW", rationale: why.trim() });
+      drawEr();
+    });
+  };
+  drawEr();
+
+  el.querySelectorAll("[data-cat]").forEach((c) => c.onchange = () => { c.checked ? st.f.categories.add(c.dataset.cat) : st.f.categories.delete(c.dataset.cat); recompute(); });
+  el.querySelector("#vonly").onchange = (e) => { st.f.verifiedOnly = e.target.checked; recompute(); };
+  el.querySelector("#infra").onchange = (e) => { st.f.showInfra = e.target.checked; recompute(); };
+  asof.oninput = () => recompute(false);
+  el.querySelector("#zin").onclick = () => zoom(1.2);
+  el.querySelector("#zout").onclick = () => zoom(1 / 1.2);
+  el.querySelector("#zfit").onclick = () => { fit(st, svg.clientWidth, svg.clientHeight); draw(); };
+  function zoom(f, cx = svg.clientWidth / 2, cy = svg.clientHeight / 2) {
+    const k = Math.max(0.2, Math.min(3, st.view.k * f));
+    st.view.x = cx - ((cx - st.view.x) * k) / st.view.k; st.view.y = cy - ((cy - st.view.y) * k) / st.view.k; st.view.k = k; draw();
+  }
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); const r = svg.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  let drag = null;
+  svg.addEventListener("pointerdown", (e) => { if (e.target.closest(".node")) return; drag = { x: e.clientX, y: e.clientY, vx: st.view.x, vy: st.view.y }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", (e) => { if (!drag) return; st.view.x = drag.vx + e.clientX - drag.x; st.view.y = drag.vy + e.clientY - drag.y; svg.querySelector("#vp")?.setAttribute("transform", `translate(${st.view.x} ${st.view.y}) scale(${st.view.k})`); });
+  svg.addEventListener("pointerup", () => { drag = null; });
+
+  const list = el.querySelector("#entityList");
+  list.innerHTML = [...IX.nodes.values()].filter((n) => ["organisation", "person", "bank_account"].includes(n.type)).slice(0, 900).map((n) => `<option value="${esc(n.label)}">${esc(TYPE_LABEL[n.type] || n.type)}</option>`).join("");
+  el.querySelector("#search").onsubmit = (e) => {
+    e.preventDefault();
+    const q = el.querySelector("#q").value.trim().toLowerCase();
+    const hit = [...IX.nodes.values()].find((n) => n.id.toLowerCase() === q || n.label.toLowerCase() === q) || [...IX.nodes.values()].find((n) => n.label.toLowerCase().includes(q));
+    if (!hit) { ctx.toast("No entity matches that search."); return; }
+    if (!st.visible.has(hit.id)) st.visible.add(hit.id);
+    st.pathEdges = null; recompute(); select(hit.id);
+    ctx.announce(`${hit.label} added to the canvas. Use Expand relationships, or find a path to it.`);
+  };
+
+  recompute();
+  requestAnimationFrame(() => { fit(st, svg.clientWidth, svg.clientHeight); draw(); });
+  select(seed);
+  if (!fromAlert) {
+    // Open two hops out so the first view already shows structure, then let the analyst expand further.
+    const first = [...new Set(neighbours(IX, seed, st.f).map((e) => other(e, seed)))].slice(0, EXPAND_LIMIT);
+    first.forEach((n) => { st.visible.add(n); st.parent.set(n, seed); });
+    first.forEach((n) => [...new Set(neighbours(IX, n, st.f).map((e) => other(e, n)))].slice(0, 6).forEach((m) => { if (!st.visible.has(m)) { st.visible.add(m); st.parent.set(m, n); } }));
+    recompute();
+    requestAnimationFrame(() => { fit(st, svg.clientWidth, svg.clientHeight); draw(); });
+  }
+}

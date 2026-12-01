@@ -1,5 +1,6 @@
 import { HomeStory } from '@/components/website/Home/HomeStory';
 import Wrapper from '@/components/website/Wrapper';
+import ProductFeature from '@/components/website/FraudIntelligence/ProductFeature';
 import ProofSection from '@/components/website/Home/ProofSection';
 import TriggersSection from '@/components/website/Home/TriggersSection';
 import { loadPublishedInsights } from '@/lib/website/insights/repository';
@@ -17,6 +18,7 @@ export default async function HomePg() {
     <Wrapper>
       <main className="bg-white">
         <HomeStory />
+        <ProductFeature />
         <ProofSection insights={insights} />
         <TriggersSection />
       </main>

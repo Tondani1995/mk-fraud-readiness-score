@@ -3,6 +3,7 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { getFraudIntelligencePrefill } from "@/lib/website/fraud-intelligence-enquiry";
 import { Button } from "@/components/website/ui/button";
 import Wrapper from "@/components/website/Wrapper";
 import Link from "next/link";
@@ -45,8 +46,12 @@ function ContactUsForm() {
    * select untouched, so the URL cannot inject an arbitrary option.
    */
   useEffect(() => {
-    if (searchParams.get("enquiry") !== "mk-advisory") return;
-    setFormData((current) => (current.service ? current : { ...current, service: "mk-advisory" }));
+    if (searchParams.get("enquiry") === "mk-advisory") {
+      setFormData((current) => (current.service ? current : { ...current, service: "mk-advisory" }));
+      return;
+    }
+    const prefill = getFraudIntelligencePrefill(searchParams);
+    if (prefill) setFormData((current) => ({ ...current, service: current.service || prefill.service, message: current.message || prefill.message }));
   }, [searchParams]);
 
   const handleChange = (

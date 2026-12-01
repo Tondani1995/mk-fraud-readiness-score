@@ -267,7 +267,7 @@ export const CAPABILITIES: readonly Capability[] = [
       'Periodic fraud threat briefs and control implications'
     ],
     nextStep: { label: 'Discuss detection, monitoring or threat intelligence', href: '/contact' },
-    relatedLinks: [{ label: 'How MK reads AI-enabled fraud developments', href: '/ai-fraud-readiness' }]
+    relatedLinks: [{ label: 'Explore MK Fraud Intelligence', href: '/fraud-intelligence' }, { label: 'How MK reads AI-enabled fraud developments', href: '/ai-fraud-readiness' }]
   }
 ] as const;
 

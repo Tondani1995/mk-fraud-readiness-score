@@ -1,5 +1,6 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import Link from 'next/link';
+import ProductFeature from '@/components/website/FraudIntelligence/ProductFeature';
 import { ProductTierCard } from '@/components/products/ProductTierCard';
 import MethodologyTrust from '@/components/website/MethodologyTrust';
 import { SnapshotPreview } from '@/components/website/SnapshotPreview';
@@ -249,6 +250,7 @@ export function FraudReadinessStorefront() {
           </div>
         </div>
       </section>
+      <ProductFeature compact />
     </main>
   );
 }
