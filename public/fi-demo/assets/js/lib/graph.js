@@ -161,3 +161,11 @@ export function renderSVG(svg, state, ix) {
 }
 
 export function fit(state,width,height){const next=viewportFit([...state.visible].map(id=>state.pos.get(id)).filter(Boolean),width,height);if(next)state.view=next;}
+
+// An alert's focal record may be a transaction rather than a graph entity.
+export function investigationSeed(ix,requested,alert){
+ const linked=alert?(alert.entities||[]).filter(id=>ix.nodes.has(id)):[];
+ if(alert){if(requested&&linked.includes(requested))return requested;const focal=String(alert.focal||"").split("@")[0];if(ix.nodes.has(focal)&&linked.includes(focal))return focal;return linked[0]||null;}
+ if(requested&&ix.nodes.has(requested))return requested;
+ return ix.nodes.has("ACC-MULE1")?"ACC-MULE1":ix.nodes.keys().next().value||null;
+}

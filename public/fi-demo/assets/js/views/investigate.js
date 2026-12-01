@@ -1,5 +1,5 @@
 import { esc, date, money, prioWord, sentence, sourceRecords } from "../lib/format.js";
-import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL } from "../lib/graph.js";
+import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL, investigationSeed } from "../lib/graph.js";
 import { syncRange } from "../lib/controls.js";
 import { zoomViewport } from "../lib/graph-presentation.js";
 
@@ -11,8 +11,11 @@ export async function render(el, r, ctx) {
   if (!IX) IX = indexGraph(g);
   const { alerts } = await ctx.load("org/alerts.json");
   const alertById = Object.fromEntries(alerts.map((a) => [a.id, a]));
-  const seed = r.query.get("seed") && IX.nodes.has(r.query.get("seed")) ? r.query.get("seed") : "ACC-MULE1";
-  const fromAlert = r.query.get("alert") && alertById[r.query.get("alert")];
+  const requestedAlert=r.query.get("alert");
+  const fromAlert = Object.hasOwn(alertById,requestedAlert)?alertById[requestedAlert]:null;
+  if(requestedAlert&&!fromAlert){el.innerHTML='<div class="panel empty">Alert not found in this organisation. <a href="#/alerts">Return to the alert queue</a></div>';return;}
+  const seed=investigationSeed(IX,r.query.get("seed"),fromAlert);
+  if(!seed){el.innerHTML='<div class="panel empty">No linked entities are available for this investigation. <a href="#/alerts">Return to the alert queue</a></div>';return;}
   const st = {
     visible: new Set([seed]), pos: new Map([[seed, { x: 0, y: 0 }]]), parent: new Map(), view: { x: 0, y: 0, k: 1 },
     selected: seed, focal: seed, pathEdges: null, visibleEdges: [], pinned: [],
