@@ -2,7 +2,7 @@ import { esc, date, money, prioWord, sentence, sourceRecords } from "../lib/form
 import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL, investigationSeed } from "../lib/graph.js";
 import { syncRange } from "../lib/controls.js";
 import { zoomViewport } from "../lib/graph-presentation.js";
-import { evidenceNeighbourhood,evidenceSummary,leadSummary } from "../lib/network-intelligence.js";
+import { evidenceNeighbourhood,evidenceSummary,leadSummary,canvasAdmission } from "../lib/network-intelligence.js";
 
 let IX = null;
 const EXPAND_LIMIT = 24;
@@ -39,8 +39,8 @@ export async function render(el, r, ctx) {
   <div class="investigate">
     <div class="canvas investigation-canvas">
       <div class="graph-header"><div><span class="eyebrow">Entity network</span><h2 id="canvasTitle">${esc(IX.nodes.get(seed).label)}</h2></div><span class="graph-count" id="count" aria-live="polite"></span></div>
-      <div class="graph-controls" role="group" aria-label="Network display controls"><div class="zoom-tools"><button class="btn secondary small icon-control" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="zoomLevel" aria-label="Zoom level">100%</output><button class="btn secondary small icon-control" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div><button class="btn secondary small" id="zfit">Fit network</button><button class="btn secondary small" id="focusToggle" aria-pressed="false">Focus selection</button><button class="btn secondary small" id="networkContext" type="button">Explore two hops</button><button class="btn secondary small" id="networkReset" type="button">Reset network</button></div>
-      <div id="networkEvidence" class="network-evidence"></div><svg id="g" role="group" aria-label="Entity network. Select a node with Enter or Space to see its profile. Use the Expand relationships button or the E key to add its relationships."></svg>
+      <div class="graph-controls" role="group" aria-label="Network display controls"><div class="zoom-tools"><button class="btn secondary small icon-control" id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output id="zoomLevel" aria-label="Zoom level">100%</output><button class="btn secondary small icon-control" id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div><button class="btn secondary small" id="zfit">Fit network</button><button class="btn secondary small" id="focusToggle" aria-pressed="false">Focus selection</button><button class="btn secondary small" id="networkContext" type="button">Explore two hops</button><button class="btn secondary small" id="networkReset" type="button">Reset network</button><button class="btn secondary small" id="networkWide" type="button" aria-pressed="false">Expand canvas</button></div>
+      <p id="networkScopeStatus" class="network-scope-status" role="status"></p><div id="networkEvidence" class="network-evidence"></div><svg id="g" role="group" aria-label="Entity network. Select a node with Enter or Space to see its profile. Use the Expand relationships button or the E key to add its relationships."></svg>
       <div class="legend"><span><i></i>Verified</span><span><i class="inf"></i>Inferred or unverified</span><span><i class="tx"></i>Transactions</span><span><i class="infra"></i>Shared infrastructure</span><span><i class="path-key"></i>Selected path</span><span><i class="alert-key"></i>Open-alert link (current)</span></div><p class="graph-hint">Drag with a mouse to pan. Use the controls or Ctrl/⌘ + scroll to zoom. Select an entity to inspect its evidence; double-click or press E to expand.</p>
     </div>
     <div class="grid investigation-inspector" style="gap:16px">
@@ -68,6 +68,8 @@ export async function render(el, r, ctx) {
   const asofDate = () => dates[Math.max(0,Math.min(dates.length-1,Math.round(Number(asof.value))))];
 
   function recompute(relayout = true) {
+    el.querySelector("#networkScopeStatus").textContent=(scoped?"Original case / alert entity scope":scopedAlerts.length?"Broader organisation context · outside original case / alert":"Organisation context")+" · "+st.visible.size+" of 72 canvas places used. Evidence remains subject to filters.";
+    el.querySelector("#networkContext").disabled=st.visible.size>=72;
     st.f.asOf = asofDate();
     el.querySelector("#asofLabel").textContent = date(st.f.asOf);
     syncRange(asof);
@@ -112,7 +114,7 @@ export async function render(el, r, ctx) {
   }
   function profile(id) {
     const n = IX.nodes.get(id);
-    const rels = neighbours(IX, id, { ...st.f, categories: new Set(Object.keys(CATEGORY_LABEL)) });
+    const rels = neighbours(IX, id, st.f).filter(e=>!scoped||initialIds.has(other(e,id)));
     const groups = {};
     rels.forEach((e) => { (groups[e.category] = groups[e.category] || []).push(e); });
     const linked = (n.alerts || []).map((aid) => alertById[aid]).filter(a=>a && (ctx.override("alert",a.id).status || a.status)!=="Closed");
@@ -132,18 +134,21 @@ export async function render(el, r, ctx) {
     el.querySelector("#focus").onclick = () => { const p = st.pos.get(id); const w = svg.clientWidth, h = svg.clientHeight; if (p) st.view = { k: st.view.k, x: w / 2 - p.x * st.view.k, y: h / 2 - p.y * st.view.k }; updateViewport(); };
   }
   function paths() {
-    const opts = st.pinned.map((id) => `<option value="${esc(id)}">${esc(IX.nodes.get(id).label)}</option>`).join("");
+    const pins=st.pinned.filter(id=>st.visible.has(id));
+    const opts = pins.map((id) => `<option value="${esc(id)}">${esc(IX.nodes.get(id).label)}</option>`).join("");
     const pa = el.querySelector("#pa"), pb = el.querySelector("#pb");
     const a = pa.value, b = pb.value;
     pa.innerHTML = opts; pb.innerHTML = opts;
-    pa.value = st.pinned.includes(a) ? a : st.pinned[0] || "";
-    pb.value = st.pinned.includes(b) && b !== pa.value ? b : st.pinned[1] || st.pinned[0] || "";
+    pa.value = pins.includes(a) ? a : pins[0] || "";
+    pb.value = pins.includes(b) && b !== pa.value ? b : pins[1] || pins[0] || "";
   }
   el.querySelector("#findPath").onclick = () => {
     const a = el.querySelector("#pa").value, b = el.querySelector("#pb").value, out = el.querySelector("#pathOut");
-    if (!a || !b || a === b) { out.textContent = "Select two different entities (any entity you have opened is listed)."; return; }
-    const p = shortestPath(IX, a, b, st.f);
+    if (!a || !b || a === b) { st.pathEdges=null;draw();out.textContent = "Select two different entities (any entity you have opened is listed)."; return; }
+    const pathGraph=scoped?{nodes:new Map([...IX.nodes].filter(([id])=>initialIds.has(id))),adj:new Map([...IX.adj].filter(([id])=>initialIds.has(id)).map(([id,edges])=>[id,edges.filter(e=>initialIds.has(e.from)&&initialIds.has(e.to))]))}:IX;
+    const p = shortestPath(pathGraph, a, b, st.f);
     if (!p) { st.pathEdges = null; out.textContent = "No path within eight relationships under the current filters."; draw(); return; }
+    if(!canvasAdmission(st.visible,p.flatMap(e=>[e.from,e.to])).ok){st.pathEdges=null;draw();out.textContent="The complete path exceeds the 72-entity canvas limit. Reset or start a smaller investigation; no partial path was added.";return;}
     p.forEach((e) => [e.from, e.to].forEach((n) => { if (!st.visible.has(n)) { st.visible.add(n); st.parent.set(n, a); } }));
     st.pathEdges = p; recompute(); fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
     out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span></li>`).join("")}</ol>`;
@@ -166,10 +171,11 @@ export async function render(el, r, ctx) {
   };
   drawEr();
 
-  el.querySelectorAll("[data-cat]").forEach((c) => c.onchange = () => { c.checked ? st.f.categories.add(c.dataset.cat) : st.f.categories.delete(c.dataset.cat); recompute(); });
-  el.querySelector("#vonly").onchange = (e) => { st.f.verifiedOnly = e.target.checked; recompute(); };
-  el.querySelector("#infra").onchange = (e) => { st.f.showInfra = e.target.checked; recompute(); };
-  asof.oninput = () => recompute(false);
+  function clearFilteredPath(){if(st.pathEdges){st.pathEdges=null;el.querySelector("#pathOut").textContent="Path cleared because evidence filters changed. Trace it again to review the current source records.";}}
+  el.querySelectorAll("[data-cat]").forEach((c) => c.onchange = () => { c.checked ? st.f.categories.add(c.dataset.cat) : st.f.categories.delete(c.dataset.cat); clearFilteredPath();recompute(); });
+  el.querySelector("#vonly").onchange = (e) => { st.f.verifiedOnly = e.target.checked; clearFilteredPath();recompute(); };
+  el.querySelector("#infra").onchange = (e) => { st.f.showInfra = e.target.checked; clearFilteredPath();recompute(); };
+  asof.oninput = () => {clearFilteredPath();recompute(false);};
   el.querySelector("#zin").onclick = () => zoom(1.2);
   el.querySelector("#zout").onclick = () => zoom(1 / 1.2);
   el.querySelector("#zfit").onclick = () => { fit(st, svg.clientWidth, svg.clientHeight); updateViewport(); };
@@ -193,7 +199,7 @@ export async function render(el, r, ctx) {
     if (!hit) { ctx.toast("No entity matches that search."); return; }
     scoped=false;
     if (!st.visible.has(hit.id)) { st.visible=new Set([hit.id]);st.parent=new Map();st.pos=new Map([[hit.id,{x:0,y:0}]]);st.focal=hit.id;st.selected=hit.id; }
-    st.pathEdges = null; recompute(); select(hit.id);fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
+    st.pathEdges = null; el.querySelector("#pathOut").textContent="";recompute(); select(hit.id);fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
     ctx.announce(`${hit.label} added to the canvas. Use Expand relationships, or find a path to it.`);
   };
 
@@ -207,7 +213,8 @@ export async function render(el, r, ctx) {
     recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
   }
   el.querySelector("#networkContext").onclick=()=>{scoped=false;st.pathEdges=null;el.querySelector("#pathOut").textContent="";expandContext(72);ctx.announce("Expanded source-backed context under the current filters.");};
-  el.querySelector("#networkReset").onclick=()=>{scoped=Boolean(scopedAlerts.length);st.visible=new Set(initialIds);st.selected=seed;st.focal=seed;st.parent=new Map();st.pos=new Map([[seed,{x:0,y:0}]]);st.pathEdges=null;el.querySelector("#pathOut").textContent="";if(!scoped)expandContext();else{recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}select(seed);};
+  el.querySelector("#networkReset").onclick=()=>{scoped=Boolean(scopedAlerts.length);st.visible=new Set(initialIds);st.pinned=[];st.selected=seed;st.focal=seed;st.parent=new Map();st.pos=new Map([[seed,{x:0,y:0}]]);st.pathEdges=null;el.querySelector("#pathOut").textContent="";if(!scoped)expandContext();else{recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}select(seed);};
+  el.querySelector("#networkWide").onclick=e=>{const wide=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",String(wide));e.currentTarget.textContent=wide?"Standard canvas":"Expand canvas";el.querySelector(".investigate").classList.toggle("network-wide",wide);requestAnimationFrame(()=>{fit(st,svg.clientWidth,svg.clientHeight);updateViewport();});};
   if (!scoped) expandContext();
   requestAnimationFrame(()=>{if(svg.isConnected){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}});
   let lastW=svg.clientWidth,lastH=svg.clientHeight;

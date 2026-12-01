@@ -54,3 +54,6 @@ export function bundleEvidenceEdges(edges,pathEdges=[]){
  }
  return [...groups.values()].map(group=>group.length===1?group[0]:({...group[0],memberIds:group.map(e=>e.id),bundleCount:group.length,records:[...new Set(group.flatMap(refs))],bundleSources:[...new Set(group.map(e=>e.source).filter(Boolean))],bundleEvents:[...new Set(group.map(e=>e.event).filter(Boolean))]}));
 }
+
+// Check complete path admission before changing the canvas; never silently truncate evidence.
+export function canvasAdmission(scope,ids,limit=72){const next=new Set([...scope,...ids]);return {ok:next.size<=limit,size:next.size,added:next.size-scope.size,limit};}

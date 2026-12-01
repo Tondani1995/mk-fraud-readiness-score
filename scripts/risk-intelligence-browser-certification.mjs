@@ -23,7 +23,7 @@ try{
  page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(origin))errors.push(r.status()+" "+r.url());});
  const ready=async()=>{await page.locator("#view[aria-busy=false]").waitFor({timeout:15000});check(!(await page.locator("#view").innerText()).includes("Unable to open this view"),page.url());};
  const open=async(org,route)=>{await page.goto(origin+"/fi-demo/workspace.html?org="+org+"#/"+route);await ready();check(await page.locator("#orgSel").inputValue()===org,"organisation");runs.push(org+"/"+route);};
- const capture=async(name)=>page.screenshot({path:out+"/"+name+".png",fullPage:true,animations:"disabled"});
+ const capture=async(name)=>{await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:out+"/"+name+".png",fullPage:true,animations:"disabled"});};
  const width=async()=>{
   const layout=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("body *")].filter(el=>{const b=el.getBoundingClientRect();return b.width>0&&b.right>innerWidth+2;}).slice(0,15).map(el=>({tag:el.tagName,id:el.id,classes:typeof el.className==="string"?el.className:"",right:Math.round(el.getBoundingClientRect().right)}))}));
   if(layout.width>layout.viewport+2)await capture("overflow-"+layout.viewport+"-"+(new URL(page.url()).pathname.split("/").pop()||"page").replace(/[^a-z0-9-]/gi,"-"));
@@ -59,6 +59,25 @@ try{
   await page.locator("#retContext").click();check(await page.locator("#retGraph .node").count()<=72,"bounded expanded network");await width();await capture(org+"-expanded-network");
   await page.locator("#retReset").click();check(await page.locator("#retGraph .node").count()===n,"reset restores network");
  });
+
+ const interactionTimings=[];
+ for(const org of ["northvale","meridian","asterline"])await run(org+"/investigation acceptance and timings",async()=>{
+  const routeStart=performance.now();await open(org,"investigate");const readyMs=Math.round(performance.now()-routeStart);
+  const svg=page.locator(org==="northvale"?"#g":"#retGraph"),wide=page.locator("#networkWide");
+  const original=await svg.boundingBox();await wide.click();await page.locator(".investigate.network-wide").waitFor();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  const expanded=await svg.boundingBox();check(expanded.width>original.width,"larger desktop canvas");check(await wide.getAttribute("aria-pressed")==="true","wide toggle state");await width();await capture(org+"-wide-network");
+  await wide.click();check(await wide.getAttribute("aria-pressed")==="false","standard canvas restored");
+  const expand=page.locator(org==="northvale"?"#networkContext":"#retContext");
+  const t=performance.now();await expand.click();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const expandMs=Math.round(performance.now()-t);
+  check(await svg.locator(".node").count()<=72,"canvas limit");check((await page.locator("#networkScopeStatus").innerText()).includes("of 72"),"scope visible");
+  await page.locator(org==="northvale"?"#networkReset":"#retReset").click();
+  if(org!=="northvale"){check(await page.locator(".network-records").count()===1,"record detail disclosure");check(!(await page.locator(".network-records").evaluate(e=>e.open)),"records collapsed initially");}
+  interactionTimings.push({org,readyMs,expandMs});await width();
+ });
+ await run("Northvale case scope disclosure",async()=>{
+  await open("northvale","investigate?case=MKC-2026-0042");check((await page.locator("#networkScopeStatus").innerText()).includes("Original case"),"case scope labelled");await page.locator("#networkContext").click();check((await page.locator("#networkScopeStatus").innerText()).includes("Broader organisation context"),"broader scope labelled");await page.locator("#networkReset").click();check((await page.locator("#networkScopeStatus").innerText()).includes("Original case"),"scope reset");
+ });
+ console.log("MK investigation timings "+JSON.stringify(interactionTimings));
  const ids=JSON.parse(await readFile("public/fi-demo/data/library/index.json","utf8")).scenarios.map(x=>x.id);
  for(const id of ids)await run("scenario/"+id,async()=>{await open("northvale","library/"+id);check(await page.locator("#detail h2").count()>0,"scenario "+id);if(["PRC-002","RTL-001","INS-001"].includes(id))await capture("scenario-"+id);});
  await run("role and organisation isolation",async()=>{await open("northvale","overview");await page.locator("#roleSel").selectOption("AN-02");await ready();await Promise.all([page.waitForURL("**org=meridian**"),page.locator("#orgSel").selectOption("meridian")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-03","isolated role");await Promise.all([page.waitForURL("**org=northvale**"),page.locator("#orgSel").selectOption("northvale")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-02","preserved role");});

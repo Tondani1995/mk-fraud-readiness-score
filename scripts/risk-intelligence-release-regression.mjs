@@ -10,7 +10,7 @@ test("data quality control filter and nested duplicate record conflict",()=>{con
 import {readFileSync} from "node:fs";
 import {retailGraph,retailPortfolio} from "../public/fi-demo/assets/js/lib/retail-enterprise.js";
 import {insuranceGraph,insurancePortfolio} from "../public/fi-demo/assets/js/lib/insurance-enterprise.js";
-import {networkEvidence,evidenceNeighbourhood,evidencePath,connectedLeads,bundleEvidenceEdges} from "../public/fi-demo/assets/js/lib/network-intelligence.js";
+import {networkEvidence,evidenceNeighbourhood,evidencePath,connectedLeads,bundleEvidenceEdges,canvasAdmission} from "../public/fi-demo/assets/js/lib/network-intelligence.js";
 const loadNetworkFixture=n=>JSON.parse(readFileSync("public/fi-demo/data/"+n+".json","utf8"));
 test("network evidence counts are deduplicated and never mistake co-occurrence for verification",()=>{
  const e={id:"a",from:"x",to:"y",records:["one","one","two"],source:"ledger",event:"candidate",verified:false};
@@ -35,3 +35,5 @@ for(const [name,make,portfolio,base,extension,seed] of [
   const highlighted=bundleEvidenceEdges(n.edges,path);assert.ok(highlighted.some(e=>(e.memberIds||[e.id]).includes(path[0].id)));assert.ok(highlighted.every(e=>!e.memberIds||e.memberIds.every(id=>path.some(x=>x.id===id)===path.some(x=>x.id===e.id))));
  });
 }
+
+test("canvas path admission rejects over-capacity paths atomically",()=>{const scope=new Set(Array.from({length:71},(_,i)=>"node-"+i));assert.deepEqual(canvasAdmission(scope,["node-0","new"]),{ok:true,size:72,added:1,limit:72});assert.deepEqual(canvasAdmission(scope,["new","second"]),{ok:false,size:73,added:2,limit:72});assert.equal(scope.size,71);});

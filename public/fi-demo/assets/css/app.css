@@ -581,3 +581,15 @@ body.app { background: #F3F6F4; }
   .topbar .organisation-context,.topbar #roleControls{width:100%;}
   .topbar #roleControls select{width:0;flex:1 1 0;min-width:0;max-width:100%;}
 }
+
+/* Evidence review: reserve the canvas for analytical work, collapse long record lists. */
+.network-scope-status{margin:0;padding:9px 16px;border-bottom:1px solid #D7E2DE;background:#E9F2EE;color:#294B5C;font-size:.75rem;line-height:1.55;max-width:none;overflow-wrap:anywhere;}
+.network-records{border-top:1px solid #D7E2DE;padding-top:12px;}
+.network-records>summary{cursor:pointer;font-size:.875rem;font-weight:600;color:#001030;}
+.network-records[open]{max-height:420px;overflow:auto;scrollbar-width:thin;}
+.investigate.network-wide{grid-template-columns:minmax(0,1fr);}
+.investigate.network-wide .investigation-canvas{position:static;}
+.investigate.network-wide .investigation-canvas>svg{height:clamp(560px,78vh,900px);}
+.investigate.network-wide .investigation-inspector{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+.investigate .graph-controls button:disabled{opacity:.55;cursor:not-allowed;}
+@media(max-width:860px){.investigate.network-wide .investigation-inspector{grid-template-columns:minmax(0,1fr);}.investigate.network-wide .investigation-canvas>svg{height:560px;}.network-scope-status{padding-inline:12px;}}
