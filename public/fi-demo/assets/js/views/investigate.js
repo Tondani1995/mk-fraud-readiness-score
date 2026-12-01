@@ -1,5 +1,6 @@
 import { esc, date, money, prioWord, sentence, sourceRecords } from "../lib/format.js";
 import { indexGraph, neighbours, other, shortestPath, layout, renderSVG, fit, CATEGORY_LABEL, TYPE_LABEL } from "../lib/graph.js";
+import { syncRange } from "../lib/controls.js";
 
 let IX = null;
 const EXPAND_LIMIT = 24;
@@ -54,6 +55,8 @@ export async function render(el, r, ctx) {
   function recompute(relayout = true) {
     st.f.asOf = asofDate();
     el.querySelector("#asofLabel").textContent = date(st.f.asOf);
+    syncRange(asof);
+    asof.setAttribute("aria-valuetext", date(st.f.asOf));
     const ids = [...st.visible];
     const vis = new Set(ids);
     st.visibleEdges = [];

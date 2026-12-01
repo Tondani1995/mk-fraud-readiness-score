@@ -1,6 +1,8 @@
 // Guided industry labs (Meridian Consumer Group, Asterline Assurance). Four steps from ordinary business activity
 // to a proportionate decision. Selection is calculate() over the raw tables; everything else here explains it in words.
 import { esc, money, date } from "../lib/format.js";
+import { entityIcon } from "../lib/entity-icons.js";
+import { syncRange } from "../lib/controls.js";
 import { LABS, LAB_TABLES, LAB_TEXT, TABLE_NAME, calculate, explain, connections, summarise } from "../lib/industry.js";
 
 const STEPS = [
@@ -16,12 +18,6 @@ const CONTEXT = {
   loyalty: "Members earn points on purchases and redeem them in store or in the app. The loyalty balance shows what each member was entitled to; the device registry shows which handset each member signed in with.",
   claims: "Asterline settles motor claims through a panel of repairers. The claims register records the vehicle claimed; the incident record and an independent incident report record the vehicle actually involved.",
   indemnity: "Larger claims are often settled in more than one payment. What matters is the total paid for an incident against the indemnity limit on the policy, confirmed against the bank's settlement records.",
-};
-const TYPE_ICON = {
-  Customer: "M0-6a3 3 0 1 1 0 6a3 3 0 1 1 0-6 M-6 7c0-4 3-5.5 6-5.5s6 1.5 6 5.5", Member: "M0-6a3 3 0 1 1 0 6a3 3 0 1 1 0-6 M-6 7c0-4 3-5.5 6-5.5s6 1.5 6 5.5",
-  Policyholder: "M0-6a3 3 0 1 1 0 6a3 3 0 1 1 0-6 M-6 7c0-4 3-5.5 6-5.5s6 1.5 6 5.5", Cashier: "M0-6a3 3 0 1 1 0 6a3 3 0 1 1 0-6 M-6 7c0-4 3-5.5 6-5.5s6 1.5 6 5.5",
-  "Payment card": "M-7-4.5h14v9h-14z M-7-1h14", "Payout account": "M-7-4.5h14v9h-14z M-7-1h14", "Registered handset": "M-3.5-7h7v14h-7z M-1 4.5h2",
-  Repairer: "M-6 6V-3l6-4 6 4v9z M-2 6V1h4v5", "Insured vehicle": "M-7 2h14v3h-14z M-5 2l2-5h6l2 5 M-4 6.5a1 1 0 1 0 .1 0 M4 6.5a1 1 0 1 0 .1 0",
 };
 const fmt = (v, unit) => (v === null || v === undefined ? "Not recorded" : unit === "ZAR" ? money(v) : unit === "points" ? `${v.toLocaleString("en-ZA")} points` : String(v));
 
@@ -81,7 +77,7 @@ export async function render(el, r, ctx) {
     });
     ents.forEach((m) => {
       const y = npos.get(m.token), shared = m.flagged.size > 1, others = m.all.size - m.flagged.size;
-      nodes += `<g class="lab-node${shared ? " shared" : ""}" transform="translate(530 ${y})"><circle r="17"/><path d="${TYPE_ICON[type(m.token)] || "M-4 0h8"}"/>
+      nodes += `<g class="lab-node${shared ? " shared" : ""}" transform="translate(530 ${y})"><circle r="17"/><path class="entity-glyph" transform="translate(-12 -12)" d="${entityIcon(type(m.token))}" aria-hidden="true"/>
         <text x="28" y="-3" class="t">${esc(name(m.token))}</text><text x="28" y="13" class="s">${esc(type(m.token))} · ${m.flagged.size} flagged${others ? ` · ${others} other${others === 1 ? "" : "s"}` : ""}</text></g>`;
     });
     // On a phone the same connections read as a list; the drawing needs more width than a phone has.
@@ -145,6 +141,9 @@ export async function render(el, r, ctx) {
       if (b.tagName === "g") b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
     });
     el.querySelectorAll("[data-table]").forEach((b) => b.addEventListener("click", () => { st.table = b.dataset.table; draw(); const d = el.querySelector(".lab-raw"); if (d) { d.open = true; d.querySelector("summary").focus(); } }));
+    const range = el.querySelector("#threshold");
+    syncRange(range);
+    range?.addEventListener("input", () => syncRange(range));
     el.querySelector("#threshold")?.addEventListener("change", (e) => { st.threshold = +e.target.value; draw(); el.querySelector("#threshold").focus(); });
     el.querySelector("#external")?.addEventListener("change", (e) => { st.external = e.target.checked; draw(); el.querySelector("#external").focus(); });
     if (focus) el.querySelector("#stageHead").focus();

@@ -285,3 +285,34 @@ body.app { background: #F3F6F4; }
   .menu-toggle { color: var(--ink); border-color: #9EB9AE; background: #FCFDFC; }
   .menu-toggle:hover { color: var(--ink); background: #DDE9E3; border-color: #729C91; }
 }
+
+/* Precision control system. Native inputs remain real, labelled and keyboard operable. */
+.entity-glyph { fill: none; stroke: #294B5C; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.node .ring { transition: fill .15s ease, stroke .15s ease; }
+.node:hover .ring { fill: #EAF3EF; }
+.node.sel .ring, .node:focus-visible .ring { stroke: #356760; stroke-width: 3; }
+.node-label { font-size: 11.5px; font-weight: 500; }
+.lab-node .entity-glyph { stroke: #294B5C; stroke-width: 1.55; }
+.checks { gap: 7px; }
+.checks label, .lab-controls .check { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 8px 10px; border: 1px solid #D7E2DE; border-radius: 10px; background: #FCFDFC; cursor: pointer; font-size: .875rem; line-height: 1.4; }
+.checks label:has(input:checked), .lab-controls .check:has(input:checked) { background: #EAF3EF; border-color: #A4BFB3; }
+.app input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; flex: 0 0 20px; margin: 0; border: 1.5px solid #78988D; border-radius: 6px; background-color: #FFFFFF; cursor: pointer; vertical-align: middle; display: inline-grid; place-content: center; }
+.app input[type="checkbox"]:checked { background-color: #356760; border-color: #356760; }
+.app input[type="checkbox"]:checked::after { content: ""; width: 10px; height: 6px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.app input[type="checkbox"]:focus-visible, .app input[type="range"]:focus-visible { outline: 2px solid #356760; outline-offset: 4px; box-shadow: none; }
+.app input[type="checkbox"]:disabled { opacity: .5; cursor: not-allowed; }
+.app input[type="range"] { --range-progress: 0%; appearance: none; -webkit-appearance: none; display: block; width: 100%; min-width: 0; height: 36px; padding: 0; margin: 0; background: transparent; cursor: pointer; accent-color: #356760; }
+.app input[type="range"]::-webkit-slider-runnable-track { height: 7px; border-radius: 999px; background: linear-gradient(90deg,#547F72 0%,#547F72 var(--range-progress),#DCE6E1 var(--range-progress),#DCE6E1 100%); }
+.app input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 23px; height: 23px; margin-top: -8px; background: #FFFFFF; border: 2px solid #356760; border-radius: 50%; box-shadow: 0 2px 6px rgba(24,48,68,.14); }
+.app input[type="range"]::-moz-range-track { height: 7px; border-radius: 999px; background: #DCE6E1; }
+.app input[type="range"]::-moz-range-progress { height: 7px; border-radius: 999px; background: #547F72; }
+.app input[type="range"]::-moz-range-thumb { width: 19px; height: 19px; background: #FFFFFF; border: 2px solid #356760; border-radius: 50%; box-shadow: 0 2px 6px rgba(24,48,68,.14); }
+.slider { grid-template-columns: minmax(0,1fr) 56px; gap: 3px 12px; padding: 12px 0; border-bottom: 1px solid #E4EBE7; align-items: center; }
+.slider label { grid-column: 1; grid-row: 1; font-weight: 500; line-height: 1.45; }
+.slider input { grid-column: 1 / -1; grid-row: 2; }
+.slider output { grid-column: 2; grid-row: 1; justify-self: end; min-width: 46px; text-align: center; color: #294B5C; background: #EAF3EF; border: 1px solid #CFDFD6; border-radius: 8px; padding: 3px 9px; font-size: .9375rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lab-controls .field { min-width: min(100%,280px); }
+@media (forced-colors: active) {
+ .app input[type="checkbox"], .app input[type="range"] { appearance: auto; -webkit-appearance: auto; forced-color-adjust: auto; }
+ .app input[type="checkbox"]:checked::after { content: none; }
+}

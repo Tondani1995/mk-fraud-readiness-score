@@ -21,3 +21,24 @@ test("workspace stays unindexed and uses relative site handoff", () => {
 test("existing contact endpoint and success-gated event remain unchanged", () => {
   const contact=readFileSync("src/app/(website)/contact/page.tsx","utf8"); assert.ok(contact.includes('fetch("/score/api/enquiries/contact"')); assert.ok(contact.includes('getFraudIntelligencePrefill(searchParams)')); assert.ok(contact.indexOf('if (body.persisted === true)')<contact.indexOf('trackEvent("service_enquiry_submitted"'));
 });
+
+// UI contract checks; browser acceptance is a separate gate.
+test("catalogue bounds the result page and preserves every scenario", async () => {
+  const { cataloguePage } = await import("../public/fi-demo/assets/js/lib/catalogue.js");
+  const rows=Array.from({length:66},(_,i)=>i);
+  assert.deepEqual(Array.from({length:11},(_,i)=>cataloguePage(rows,i).rows).flat(),rows);
+  assert.equal(cataloguePage(rows,99).page,10); assert.equal(cataloguePage([],3).rows.length,0);
+  const markup=readFileSync("src/components/website/FraudIntelligence/markup.ts","utf8");
+  assert.ok(markup.includes("libraryDisclosure")); assert.ok(markup.includes("libPages"));
+});
+test("entity glyphs have distinct shapes and a safe fallback", async () => {
+  const { ENTITY_ICONS, entityIcon }=await import("../public/fi-demo/assets/js/lib/entity-icons.js");
+  assert.equal(new Set(Object.values(ENTITY_ICONS)).size,Object.keys(ENTITY_ICONS).length);
+  assert.equal(entityIcon("Payment card"),ENTITY_ICONS.card);
+  assert.equal(entityIcon("unknown"),ENTITY_ICONS.entity);
+});
+test("slider fill reflects native values and bounds", async () => {
+  const { rangePercent }=await import("../public/fi-demo/assets/js/lib/controls.js");
+  assert.equal(rangePercent(75,50,100),50); assert.equal(rangePercent(120,0,100),100);
+  assert.equal(rangePercent(-1,0,100),0); assert.equal(rangePercent(3,3,3),0);
+});

@@ -281,3 +281,26 @@
 .mk-fi-product .exhibit { border-radius: 18px; }
 .mk-fi-product .disc-controls button { min-height: 40px; }
 }
+
+/* Catalogue: compact disclosure, bounded results, accessible native expansion. */
+.mk-fi-product .library-disclosure { border: 1px solid #CFDFD6; background: #FCFDFC; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.mk-fi-product .library-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; cursor: pointer; list-style: none; background: #EDF3EF; }
+.mk-fi-product .library-disclosure > summary::-webkit-details-marker { display: none; }
+.mk-fi-product .library-disclosure > summary::marker { content: ""; }
+.mk-fi-product .library-disclosure > summary:focus-visible { outline: 2px solid #356760; outline-offset: -4px; }
+.mk-fi-product .library-summary-copy { display: grid; gap: 4px; }
+.mk-fi-product .library-summary-copy strong { font-size: 1.125rem; font-weight: 600; line-height: 1.4; }
+.mk-fi-product .library-expand { display: flex; align-items: center; gap: 12px; flex: none; font-size: .875rem; font-weight: 500; color: #294B5C; }
+.mk-fi-product .library-expand svg { width: 24px; height: 24px; border-radius: 50%; background: #DDEDE6; padding: 3px; transition: transform .2s ease; }
+.mk-fi-product .library-disclosure:not([open]) .when-open, .mk-fi-product .library-disclosure[open] .when-closed { display: none; }
+.mk-fi-product .library-disclosure[open] .library-expand svg { transform: rotate(180deg); }
+.mk-fi-product .library-body { padding: 24px 28px; }
+.mk-fi-product .library-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; }
+.mk-fi-product .library-workspace-link { margin-top: 16px; font-size: .875rem; }
+.mk-fi-product .library-workspace-link a { font-weight: 500; text-decoration: underline; }
+@media (max-width: 640px) {
+  .mk-fi-product .library-disclosure > summary, .mk-fi-product .library-body { padding: 18px 16px; }
+  .mk-fi-product .library-disclosure > summary { gap: 12px; }
+  .mk-fi-product .library-expand { gap: 4px; }
+  .mk-fi-product .library-expand .when-open, .mk-fi-product .library-expand .when-closed { display: none; }
+}

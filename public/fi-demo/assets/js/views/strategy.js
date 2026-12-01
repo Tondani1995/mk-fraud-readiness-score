@@ -1,5 +1,6 @@
 import { esc, FAMILY, PROFILE, label, money } from "../lib/format.js";
 import { FAMILIES, simulate } from "../lib/decision.js";
+import { syncRange } from "../lib/controls.js";
 
 export async function render(el, r, ctx) {
   const [{ history, policies }, { alerts }, lib] = await Promise.all([ctx.load("org/history.json"), ctx.load("org/alerts.json"), ctx.load("library/index.json")]);
@@ -25,8 +26,8 @@ export async function render(el, r, ctx) {
     <div class="grid g-main">
       <div class="panel"><h2>Challenger policy</h2><p class="sub">${esc(label(PROFILE, champ.profile))} decision policy · weights must total 100</p>
         ${FAMILIES.map((f) => `<div class="slider"><label for="w-${f}">${FAMILY[f]}</label><input type="range" id="w-${f}" min="0" max="60" step="5" value="${chal.weights[f]}"><output for="w-${f}" id="o-${f}">${chal.weights[f]}</output></div>`).join("")}
-        <div class="slider"><label for="t-urg">Urgent review at</label><input type="range" id="t-urg" min="50" max="100" step="5" value="${chal.urgent_threshold}"><output id="o-urg">${chal.urgent_threshold}</output></div>
-        <div class="slider"><label for="t-rev">Standard review at</label><input type="range" id="t-rev" min="30" max="90" step="5" value="${chal.review_threshold}"><output id="o-rev">${chal.review_threshold}</output></div>
+        <div class="slider"><label for="t-urg">Urgent review at</label><input type="range" id="t-urg" min="50" max="100" step="5" value="${chal.urgent_threshold}"><output for="t-urg" id="o-urg">${chal.urgent_threshold}</output></div>
+        <div class="slider"><label for="t-rev">Standard review at</label><input type="range" id="t-rev" min="30" max="90" step="5" value="${chal.review_threshold}"><output for="t-rev" id="o-rev">${chal.review_threshold}</output></div>
         <p class="small" id="sum" role="status" style="margin-top:8px"></p>
         <dl class="kv" style="margin-top:14px"><dt>Freshness window</dt><dd>${champ.fresh_days} days for corroboration; ${champ.measure_days} days for the primary measure</dd><dt>Entity match floor</dt><dd>${Math.round(100 * champ.er_min_confidence)}% match confidence</dd><dt>Materiality bands</dt><dd>Moderate from ${money(champ.materiality_low_zar)}, high from ${money(champ.materiality_high_zar)}</dd><dt>Operational impact</dt><dd>${esc(champ.operational_impact)}: ${esc(champ.impact_reason)}</dd><dt>Validation criteria</dt><dd>Must alert on ${champ.validation.must_alert.length} conditions, stay silent on ${champ.validation.must_not_alert.length}, route ${champ.validation.must_route_to_reconciliation.length} to reconciliation and exclude evidence in ${champ.validation.must_exclude_evidence.length}.</dd></dl>
       </div>
@@ -42,6 +43,7 @@ export async function render(el, r, ctx) {
     </div>`;
     el.querySelector("#sid").onchange = (e) => { sid = e.target.value; ctx.go(`#/strategy?scenario=${sid}`); };
     const read = () => {
+      el.querySelectorAll("input[type=range]").forEach(syncRange);
       FAMILIES.forEach((f) => { chal.weights[f] = +el.querySelector(`#w-${f}`).value; el.querySelector(`#o-${f}`).textContent = chal.weights[f]; });
       chal.urgent_threshold = +el.querySelector("#t-urg").value; chal.review_threshold = +el.querySelector("#t-rev").value;
       el.querySelector("#o-urg").textContent = chal.urgent_threshold; el.querySelector("#o-rev").textContent = chal.review_threshold;

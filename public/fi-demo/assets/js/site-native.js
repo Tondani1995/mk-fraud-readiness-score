@@ -1,6 +1,7 @@
 import { esc, label, PROFILE } from "./lib/format.js";
 import { load } from "./lib/data.js";
 import { mountHero, heroList } from "./hero-native.js";
+import { cataloguePage } from "./lib/catalogue.js";
 
 
 export function mountProduct(root) {
@@ -40,12 +41,18 @@ const drawPatterns = (names = {}) => {
 drawPatterns();
 
 // Scenario library: loaded when it approaches the viewport.
-let lib = null;
+let lib = null, page = 0;
 function renderLibrary() {
   const env = $("envFilter").value, q = $("libSearch").value.trim().toLowerCase();
   const rows = lib.scenarios.filter((s) => (!env || s.sector === env) && (!q || `${s.id} ${s.name} ${s.process} ${s.hypothesis} ${s.sector}`.toLowerCase().includes(q)));
   $("libCount").textContent = `${rows.length} of ${lib.scenarios.length} scenarios`;
-  $("libraryGrid").innerHTML = rows.map((s) => `<a class="scn" href="/fi-demo/workspace.html#/library/${esc(s.id)}">
+  const paged = cataloguePage(rows, page);
+  page = paged.page;
+  $("libPages").hidden = paged.pages <= 1;
+  $("libPrev").disabled = page === 0;
+  $("libNext").disabled = page === paged.pages - 1;
+  $("libPageStatus").textContent = `Page ${page + 1} of ${paged.pages}`;
+  $("libraryGrid").innerHTML = paged.rows.map((s) => `<a class="scn" href="/fi-demo/workspace.html#/library/${esc(s.id)}">
       <span class="id">${esc(s.sector)}</span><span class="name">${esc(s.name)}</span>
       <span class="small muted">${esc(s.hypothesis || s.metric || "")}</span>
       <span class="meta"><span class="chip sage">${esc(label(PROFILE, s.policy.profile))}</span>${s.source_table ? '<span class="chip">Worked from source records</span>' : ""}${/^Specified/.test(s.maturity || "") ? '<span class="chip">Specification, not yet tested</span>' : s.origin && s.origin.includes("v0.3") ? '<span class="chip">Recently added</span>' : ""}</span></a>`).join("") || '<p class="muted">No scenarios match.</p>';
@@ -59,12 +66,15 @@ const libObs = new IntersectionObserver(async (entries) => {
     drawPatterns(Object.fromEntries(lib.scenarios.map((s) => [s.id, s.name])));
     const envs = [...new Set(lib.scenarios.map((s) => s.sector))];
     $("envFilter").innerHTML = `<option value="">All environments</option>` + envs.map((e) => `<option>${esc(e)}</option>`).join("");
-    $("envFilter").addEventListener("change", renderLibrary, {signal: controller.signal});
-    $("libSearch").addEventListener("input", renderLibrary, {signal: controller.signal});
+    const resetPage = () => { page = 0; renderLibrary(); };
+    $("envFilter").addEventListener("change", resetPage, {signal: controller.signal});
+    $("libSearch").addEventListener("input", resetPage, {signal: controller.signal});
+    $("libPrev").addEventListener("click", () => { page--; renderLibrary(); }, {signal: controller.signal});
+    $("libNext").addEventListener("click", () => { page++; renderLibrary(); }, {signal: controller.signal});
     renderLibrary();
   } catch { if (disposed) return; $("libraryGrid").innerHTML = '<p class="muted">The scenario library could not be loaded.</p>'; }
 }, { rootMargin: "400px" });
-libObs.observe($("libraryGrid"));
+libObs.observe($("libraryDisclosure"));
 libObs.observe($("patternList"));
 
 

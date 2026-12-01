@@ -2,6 +2,7 @@
 // Nodes are only real-world entities (organisations, people, accounts, addresses, contact numbers,
 // tenders, sites). Measurements and findings are evidence about entities, shown in panels, never as nodes.
 import { esc } from "./format.js";
+import { entityIcon } from "./entity-icons.js";
 
 export const CATEGORY = {
   "director of": "ownership", "account holder": "ownership",
@@ -115,13 +116,6 @@ export function layout(state, ids, edges, anchor) {
   list.forEach((n) => { n.p.fresh = false; });
 }
 
-const SHAPES = {
-  organisation: (r) => `<rect x="${-r * 1.25}" y="${-r * 0.85}" width="${r * 2.5}" height="${r * 1.7}" rx="5"`,
-  bank_account: (r) => `<rect x="${-r * 0.85}" y="${-r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" rx="3" transform="rotate(45)"`,
-  address: (r) => `<rect x="${-r * 0.9}" y="${-r * 0.9}" width="${r * 1.8}" height="${r * 1.8}" rx="2"`,
-  tender: (r) => `<rect x="${-r * 1.1}" y="${-r * 0.75}" width="${r * 2.2}" height="${r * 1.5}" rx="1"`,
-  site: (r) => `<rect x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}" rx="8"`,
-};
 export const TYPE_LABEL = { organisation: "Organisation", person: "Person", bank_account: "Bank account", address: "Address", phone: "Contact number", tender: "Tender", site: "Site" };
 
 export function renderSVG(svg, state, ix) {
@@ -146,16 +140,15 @@ export function renderSVG(svg, state, ix) {
   for (const id of ids) {
     const n = ix.nodes.get(id), p = state.pos.get(id);
     if (!n || !p) continue;
-    const r = n.type === "phone" ? 7 : n.type === "person" ? 10 : 11;
+    const r = 17;
     const alerted = n.alerts && n.alerts.length;
-    const fill = id === focal ? "#001030" : n.shared_infrastructure ? "#F1F4F7" : n.employee ? "#EDF6F4" : "#FFFFFF";
+    const fill = id === focal ? "#D4E6DD" : n.shared_infrastructure ? "#F1F4F7" : n.employee ? "#EDF6F4" : "#FFFFFF";
     const stroke = n.shared_infrastructure ? "#B5C0CC" : alerted ? "#2F6B64" : "#1D3658";
-    const shape = (SHAPES[n.type] || ((rr) => `<circle r="${rr}"`))(r);
     const cls = ["node"]; if (id === selected) cls.push("sel"); if (pathNodes.has(id)) cls.push("path");
     const label = n.label.length > 26 ? n.label.slice(0, 24) + "…" : n.label;
     html += `<g class="${cls.join(" ")}" data-id="${esc(id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(TYPE_LABEL[n.type] || n.type)}: ${esc(n.label)}${alerted ? `, linked to ${n.alerts.length} alert(s)` : ""}">`;
     if (alerted) html += `<circle r="${r + 6}" fill="none" stroke="#A9D4CE" stroke-width="3"/>`;
-    html += `${shape} class="ring" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+    html += `<circle r="${r}" class="ring" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/><path class="entity-glyph" d="${entityIcon(n.employee && n.type === "person" ? "employee" : n.type)}" transform="translate(-12 -12)" aria-hidden="true"/>`;
     html += `<text class="node-label" y="${r + 16}" text-anchor="middle">${esc(label)}</text></g>`;
   }
   html += "</g>";
