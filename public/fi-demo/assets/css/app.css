@@ -505,3 +505,14 @@ body.app { background: #F3F6F4; }
 
 /* Release review: visible disabled states, legible source identifiers and keyboard focus. */
 .app select:disabled{opacity:.65;cursor:not-allowed;background:#EFF3F1}.app .method-detail .kv dd,.app .rel .prov{overflow-wrap:anywhere}.app .method-families>div{align-items:baseline}.app .method-metric:focus-visible,.app .insurance-control:focus-visible,.app .discipline-tile:focus-visible{outline:2px solid #356760;outline-offset:3px}.app .graph-controls{flex-wrap:wrap}.app .graph-count{white-space:normal}
+
+/* Discoverable organisation switcher: native control, visible affordance and keyboard focus. */
+.organisation-context .field {min-width:min(100%,300px);gap:5px;}
+.organisation-context label[for="orgSel"] {color:#001030;font-size:.75rem;letter-spacing:.035em;text-transform:none;font-weight:600;}
+.org-select-wrap {position:relative;width:100%;min-width:0;}
+.organisation-context #orgSel {appearance:none;-webkit-appearance:none;min-height:46px;padding:10px 38px 10px 13px;border:1.5px solid #527A78;border-radius:12px;background:#F4FAF8;color:#001030;cursor:pointer;box-shadow:0 1px 3px rgba(0,16,48,.07);font-family:inherit;font-weight:600;}
+.organisation-context #orgSel:hover {background:#E3F1ED;border-color:#1D3658;}
+.organisation-context #orgSel:focus-visible {outline:2px solid #1D3658;outline-offset:3px;}
+.org-select-chevron {position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:#1D3658;}
+.org-switch-help {color:#356760;font-size:.6875rem;line-height:1.4;}
+@media(max-width:860px){.organisation-context .field{min-width:0;width:100%;}}
