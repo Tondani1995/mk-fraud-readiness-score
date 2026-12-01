@@ -42,7 +42,7 @@ document.getElementById("roleControls").hidden=false;
 if(!explicit||explicit!==org.id){const url=new URL(location.href);url.searchParams.set("org",org.id);history.replaceState(null,"",url);}
 document.querySelectorAll("#railNav a").forEach(a=>{const route=a.dataset.route;if(route==="industry"&&org.id==="northvale"){a.href=workspaceHref("meridian","industry","refunds");}else a.hidden=!availableRoute(org,route);});
 const roleSel = document.getElementById("roleSel");
-if(org.id!=="northvale"){roleSel.replaceChildren(...Object.entries(ANALYSTS).map(([id,name])=>new Option(name,id)));}
+roleSel.replaceChildren(...Object.entries(ANALYSTS).map(([id,name])=>new Option(name,id)));
 roleSel.value = ctx.role;
 roleSel.addEventListener("change", () => {
   ctx.role = roleSel.value; try{sessionStorage.setItem(sessionKey(org,"role"),ctx.role);}catch{}

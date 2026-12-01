@@ -139,7 +139,7 @@ export function renderSVG(svg, state, ix) {
     if (e.method === "probabilistic" || !e.verified) dash = "5 4";
     if (e.shared_infrastructure) { stroke = "#9BAEA7"; dash = "2 4"; }
     if (pathSet.has(e.id)) cls.push("path");
-    html += `<path class="${cls.join(" ")}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${edgeCurve(a,b,offsets.get(e.id)||0)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"><title>${esc(e.type)} · ${esc(e.source)} · from ${esc(e.valid_from || "")}</title></path>`;
+    html += `<path class="${cls.join(" ")}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${edgeCurve(a,b,offsets.get(e.id)||0)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"><title>${esc(e.type)} · ${esc(e.source)}${e.valid_from?" · from "+esc(e.valid_from):e.period?" · cohort "+esc(e.period):""}</title></path>`;
   }
   for (const id of ids) {
     const n = ix.nodes.get(id), p = state.pos.get(id);

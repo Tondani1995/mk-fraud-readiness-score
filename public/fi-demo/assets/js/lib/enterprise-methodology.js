@@ -4,7 +4,7 @@ export const SECTOR_POLICY=Object.freeze({policy_id:"MKRI-sector-review-v1.0",we
 export const REVIEW_LABELS=Object.freeze({NO_SCENARIO_ALERT:"No candidate selected",GATHER_EVIDENCE:"Gather or reconcile evidence",STANDARD_HUMAN_REVIEW:"Standard human review",URGENT_HUMAN_REVIEW:"Urgent human review",DATA_QUALITY_REVIEW:"Data quality review"});
 const refList=r=>[...new Set(r.externalRefs||String(r.externalRef||"").split(", ").filter(Boolean))];
 export function mergeSourceTables(...sources){const out={};for(const tables of sources)for(const [table,rows] of Object.entries(tables))out[table]=[...(out[table]||[]),...rows];return out;}
-const canonical=x=>JSON.stringify(x,Object.keys(x).sort());
+const canonical=x=>JSON.stringify(x,(_,value)=>value&&typeof value==="object"&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value);
 export function sourceIndex(tables){
  const records=new Map(),conflicts=new Set();
  for(const [table,rows] of Object.entries(tables))for(const row of rows){const ref=table+":"+row.id;if(records.has(ref)&&canonical(records.get(ref))!==canonical(row))conflicts.add(ref);else records.set(ref,row);}
