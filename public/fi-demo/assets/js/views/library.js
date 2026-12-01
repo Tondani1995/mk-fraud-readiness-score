@@ -27,7 +27,7 @@ export async function render(el, r, ctx) {
   </div><details class="panel configured-catalogue"><summary><strong>Configured enterprise controls</strong><span class="small muted">14 retail and insurance configurations, including five linked reference specifications. Not 14 additional validated scenarios.</span></summary><div id="configuredControls"></div></details>`;
   const q=id=>el.querySelector(id),list=q("#list");
   if(r.query.get("discipline")&&DISCIPLINES.some(d=>d.id===r.query.get("discipline")))q("#discipline").value=r.query.get("discipline");
-  if(r.query.get("sector")&&envs.includes(r.query.get("sector")))q("#env").value=r.query.get("sector");
+  if(r.query.get("sector")!==null&&(r.query.get("sector")===""||envs.includes(r.query.get("sector"))))q("#env").value=r.query.get("sector");
   if(r.query.get("maturity")&&VALIDATION_TIERS.some(t=>t.id===r.query.get("maturity")))q("#maturity").value=r.query.get("maturity");
   if(r.query.get("q"))q("#scenarioSearch").value=r.query.get("q");
   const filters=()=>({discipline:q("#discipline").value,sector:q("#env").value,maturity:q("#maturity").value,query:q("#scenarioSearch").value});
