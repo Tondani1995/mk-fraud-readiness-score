@@ -1,0 +1,1852 @@
+{
+  "name": "Meridian Consumer Group",
+  "provenance": "Additional synthetic retail reference records authored for the enterprise demonstration. No real counterparties, measured losses or confirmed investigation outcomes. Period labels are reporting cohorts, not point-in-time evidence availability.",
+  "tables": {
+    "settlement": [
+      {
+        "id": "PAY-001",
+        "period": "2026-09",
+        "party": "CUS-1",
+        "related": "DEST-X",
+        "site": "MER-STORE-01",
+        "settled_amount": 5800
+      },
+      {
+        "id": "PAY-002",
+        "period": "2026-10",
+        "party": "CUS-2",
+        "related": "DEST-X",
+        "site": "MER-STORE-01",
+        "settled_amount": 7300
+      },
+      {
+        "id": "PAY-003",
+        "period": "2026-11",
+        "party": "CUS-3",
+        "related": "DEST-X",
+        "site": "MER-STORE-01",
+        "settled_amount": 8700
+      },
+      {
+        "id": "PAY-004",
+        "period": "2026-09",
+        "party": "CUS-8",
+        "related": "MER-TERMINAL-5",
+        "site": "MER-STORE-02",
+        "settled_amount": 2600
+      },
+      {
+        "id": "PAY-005",
+        "period": "2026-10",
+        "party": "CUS-9",
+        "related": "MER-TERMINAL-1",
+        "site": "MER-STORE-03",
+        "settled_amount": 3700
+      },
+      {
+        "id": "PAY-006",
+        "period": "2026-11",
+        "party": "CUS-10",
+        "related": "MER-TERMINAL-2",
+        "site": "MER-STORE-04",
+        "settled_amount": 2800
+      },
+      {
+        "id": "PAY-007",
+        "period": "2026-09",
+        "party": "CUS-11",
+        "related": "MER-TERMINAL-3",
+        "site": "MER-STORE-05",
+        "settled_amount": 2900
+      },
+      {
+        "id": "PAY-008",
+        "period": "2026-10",
+        "party": "CUS-12",
+        "related": "MER-TERMINAL-4",
+        "site": "MER-STORE-02",
+        "settled_amount": 3000
+      },
+      {
+        "id": "PAY-009",
+        "period": "2026-11",
+        "party": "CUS-13",
+        "related": "MER-TERMINAL-5",
+        "site": "MER-STORE-03",
+        "settled_amount": 3100
+      },
+      {
+        "id": "PAY-010",
+        "period": "2026-09",
+        "party": "CUS-14",
+        "related": "MER-TERMINAL-1",
+        "site": "MER-STORE-04",
+        "settled_amount": 3200
+      },
+      {
+        "id": "PAY-011",
+        "period": "2026-10",
+        "party": "CUS-15",
+        "related": "MER-TERMINAL-2",
+        "site": "MER-STORE-05",
+        "settled_amount": 3300
+      },
+      {
+        "id": "PAY-012",
+        "period": "2026-11",
+        "party": "CUS-16",
+        "related": "MER-TERMINAL-3",
+        "site": "MER-STORE-02",
+        "settled_amount": 3400
+      },
+      {
+        "id": "PAY-013",
+        "period": "2026-09",
+        "party": "CUS-17",
+        "related": "MER-TERMINAL-4",
+        "site": "MER-STORE-03",
+        "settled_amount": 3500
+      },
+      {
+        "id": "PAY-014",
+        "period": "2026-10",
+        "party": "CUS-18",
+        "related": "MER-TERMINAL-5",
+        "site": "MER-STORE-04",
+        "settled_amount": 3600
+      },
+      {
+        "id": "PAY-015",
+        "period": "2026-11",
+        "party": "CUS-19",
+        "related": "MER-TERMINAL-1",
+        "site": "MER-STORE-05",
+        "settled_amount": 3700
+      },
+      {
+        "id": "PAY-016",
+        "period": "2026-09",
+        "party": "CUS-20",
+        "related": "MER-TERMINAL-2",
+        "site": "MER-STORE-02",
+        "settled_amount": 3800
+      },
+      {
+        "id": "PAY-017",
+        "period": "2026-10",
+        "party": "CUS-21",
+        "related": "MER-TERMINAL-3",
+        "site": "MER-STORE-03",
+        "settled_amount": 3900
+      },
+      {
+        "id": "PAY-018",
+        "period": "2026-11",
+        "party": "CUS-22",
+        "related": "MER-TERMINAL-4",
+        "site": "MER-STORE-04",
+        "settled_amount": 4000
+      },
+      {
+        "id": "PAY-019",
+        "period": "2026-09",
+        "party": "CUS-23",
+        "related": "MER-TERMINAL-5",
+        "site": "MER-STORE-05",
+        "settled_amount": 4100
+      },
+      {
+        "id": "PAY-020",
+        "period": "2026-10",
+        "party": "CUS-24",
+        "related": "MER-TERMINAL-1",
+        "site": "MER-STORE-02",
+        "settled_amount": 4200
+      },
+      {
+        "id": "PAY-021",
+        "period": "2026-11",
+        "party": "CUS-25",
+        "related": "MER-TERMINAL-2",
+        "site": "MER-STORE-03",
+        "settled_amount": 4300
+      },
+      {
+        "id": "PAY-022",
+        "period": "2026-09",
+        "party": "CUS-26",
+        "related": "MER-TERMINAL-3",
+        "site": "MER-STORE-04",
+        "settled_amount": 4400
+      },
+      {
+        "id": "PAY-023",
+        "period": "2026-10",
+        "party": "CUS-27",
+        "related": "MER-TERMINAL-4",
+        "site": "MER-STORE-05",
+        "settled_amount": 4500
+      },
+      {
+        "id": "PAY-024",
+        "period": "2026-11",
+        "party": "CUS-28",
+        "related": "MER-TERMINAL-5",
+        "site": "MER-STORE-02",
+        "settled_amount": 4600
+      }
+    ],
+    "authorisation": [
+      {
+        "id": "PAY-001-BASE",
+        "event": "PAY-001",
+        "approved_amount": 2300
+      },
+      {
+        "id": "PAY-002-BASE",
+        "event": "PAY-002",
+        "approved_amount": 2400
+      },
+      {
+        "id": "PAY-003-BASE",
+        "event": "PAY-003",
+        "approved_amount": 2500
+      },
+      {
+        "id": "PAY-004-BASE",
+        "event": "PAY-004",
+        "approved_amount": 2600
+      },
+      {
+        "id": "PAY-005-BASE",
+        "event": "PAY-005",
+        "approved_amount": 2700
+      },
+      {
+        "id": "PAY-006-BASE",
+        "event": "PAY-006",
+        "approved_amount": 2800
+      },
+      {
+        "id": "PAY-007-BASE",
+        "event": "PAY-007",
+        "approved_amount": 2900
+      },
+      {
+        "id": "PAY-008-BASE",
+        "event": "PAY-008",
+        "approved_amount": 3000
+      },
+      {
+        "id": "PAY-009-BASE",
+        "event": "PAY-009",
+        "approved_amount": 3100
+      },
+      {
+        "id": "PAY-010-BASE",
+        "event": "PAY-010",
+        "approved_amount": 3200
+      },
+      {
+        "id": "PAY-011-BASE",
+        "event": "PAY-011",
+        "approved_amount": 3300
+      },
+      {
+        "id": "PAY-012-BASE",
+        "event": "PAY-012",
+        "approved_amount": 3400
+      },
+      {
+        "id": "PAY-013-BASE",
+        "event": "PAY-013",
+        "approved_amount": 3500
+      },
+      {
+        "id": "PAY-014-BASE",
+        "event": "PAY-014",
+        "approved_amount": 3600
+      },
+      {
+        "id": "PAY-015-BASE",
+        "event": "PAY-015",
+        "approved_amount": 3700
+      },
+      {
+        "id": "PAY-016-BASE",
+        "event": "PAY-016",
+        "approved_amount": 3800
+      },
+      {
+        "id": "PAY-017-BASE",
+        "event": "PAY-017",
+        "approved_amount": 3900
+      },
+      {
+        "id": "PAY-018-BASE",
+        "event": "PAY-018",
+        "approved_amount": 4000
+      },
+      {
+        "id": "PAY-019-BASE",
+        "event": "PAY-019",
+        "approved_amount": 4100
+      },
+      {
+        "id": "PAY-020-BASE",
+        "event": "PAY-020",
+        "approved_amount": 4200
+      },
+      {
+        "id": "PAY-021-BASE",
+        "event": "PAY-021",
+        "approved_amount": 4300
+      },
+      {
+        "id": "PAY-022-BASE",
+        "event": "PAY-022",
+        "approved_amount": 4400
+      },
+      {
+        "id": "PAY-023-BASE",
+        "event": "PAY-023",
+        "approved_amount": 4500
+      }
+    ],
+    "bank_receipts": [
+      {
+        "id": "PAY-001-CHECK",
+        "event": "PAY-001",
+        "received_amount": 5800
+      },
+      {
+        "id": "PAY-002-CHECK",
+        "event": "PAY-002",
+        "received_amount": 7400
+      },
+      {
+        "id": "PAY-004-CHECK",
+        "event": "PAY-004",
+        "received_amount": 2600
+      },
+      {
+        "id": "PAY-005-CHECK",
+        "event": "PAY-005",
+        "received_amount": 3700
+      },
+      {
+        "id": "PAY-006-CHECK",
+        "event": "PAY-006",
+        "received_amount": 2800
+      },
+      {
+        "id": "PAY-007-CHECK",
+        "event": "PAY-007",
+        "received_amount": 2900
+      },
+      {
+        "id": "PAY-008-CHECK",
+        "event": "PAY-008",
+        "received_amount": 3000
+      },
+      {
+        "id": "PAY-009-CHECK",
+        "event": "PAY-009",
+        "received_amount": 3100
+      },
+      {
+        "id": "PAY-010-CHECK",
+        "event": "PAY-010",
+        "received_amount": 3200
+      },
+      {
+        "id": "PAY-011-CHECK",
+        "event": "PAY-011",
+        "received_amount": 3300
+      },
+      {
+        "id": "PAY-012-CHECK",
+        "event": "PAY-012",
+        "received_amount": 3400
+      },
+      {
+        "id": "PAY-013-CHECK",
+        "event": "PAY-013",
+        "received_amount": 3500
+      },
+      {
+        "id": "PAY-014-CHECK",
+        "event": "PAY-014",
+        "received_amount": 3600
+      },
+      {
+        "id": "PAY-015-CHECK",
+        "event": "PAY-015",
+        "received_amount": 3700
+      },
+      {
+        "id": "PAY-016-CHECK",
+        "event": "PAY-016",
+        "received_amount": 3800
+      },
+      {
+        "id": "PAY-017-CHECK",
+        "event": "PAY-017",
+        "received_amount": 3900
+      },
+      {
+        "id": "PAY-018-CHECK",
+        "event": "PAY-018",
+        "received_amount": 4000
+      },
+      {
+        "id": "PAY-019-CHECK",
+        "event": "PAY-019",
+        "received_amount": 4100
+      },
+      {
+        "id": "PAY-020-CHECK",
+        "event": "PAY-020",
+        "received_amount": 4200
+      },
+      {
+        "id": "PAY-021-CHECK",
+        "event": "PAY-021",
+        "received_amount": 4300
+      },
+      {
+        "id": "PAY-022-CHECK",
+        "event": "PAY-022",
+        "received_amount": 4400
+      },
+      {
+        "id": "PAY-024-CHECK",
+        "event": "PAY-024",
+        "received_amount": 4600
+      }
+    ],
+    "stock_counts": [
+      {
+        "id": "STK-001",
+        "period": "2026-09",
+        "party": "MER-STORE-01",
+        "related": "MER-SKU-0042",
+        "site": "MER-STORE-01",
+        "counted_units": 84
+      },
+      {
+        "id": "STK-002",
+        "period": "2026-10",
+        "party": "MER-STORE-01",
+        "related": "MER-SKU-0042",
+        "site": "MER-STORE-01",
+        "counted_units": 80
+      },
+      {
+        "id": "STK-003",
+        "period": "2026-11",
+        "party": "MER-STORE-01",
+        "related": "MER-SKU-0042",
+        "site": "MER-STORE-01",
+        "counted_units": 75
+      },
+      {
+        "id": "STK-004",
+        "period": "2026-09",
+        "party": "MER-STORE-02",
+        "related": "MER-SKU-104",
+        "site": "MER-STORE-02",
+        "counted_units": 108
+      },
+      {
+        "id": "STK-005",
+        "period": "2026-10",
+        "party": "MER-STORE-03",
+        "related": "MER-SKU-105",
+        "site": "MER-STORE-03",
+        "counted_units": 105
+      },
+      {
+        "id": "STK-006",
+        "period": "2026-11",
+        "party": "MER-STORE-04",
+        "related": "MER-SKU-106",
+        "site": "MER-STORE-04",
+        "counted_units": 112
+      },
+      {
+        "id": "STK-007",
+        "period": "2026-09",
+        "party": "MER-STORE-05",
+        "related": "MER-SKU-107",
+        "site": "MER-STORE-05",
+        "counted_units": 114
+      },
+      {
+        "id": "STK-008",
+        "period": "2026-10",
+        "party": "MER-STORE-02",
+        "related": "MER-SKU-108",
+        "site": "MER-STORE-02",
+        "counted_units": 116
+      },
+      {
+        "id": "STK-009",
+        "period": "2026-11",
+        "party": "MER-STORE-03",
+        "related": "MER-SKU-109",
+        "site": "MER-STORE-03",
+        "counted_units": 118
+      },
+      {
+        "id": "STK-010",
+        "period": "2026-09",
+        "party": "MER-STORE-04",
+        "related": "MER-SKU-110",
+        "site": "MER-STORE-04",
+        "counted_units": 120
+      },
+      {
+        "id": "STK-011",
+        "period": "2026-10",
+        "party": "MER-STORE-05",
+        "related": "MER-SKU-111",
+        "site": "MER-STORE-05",
+        "counted_units": 122
+      },
+      {
+        "id": "STK-012",
+        "period": "2026-11",
+        "party": "MER-STORE-02",
+        "related": "MER-SKU-112",
+        "site": "MER-STORE-02",
+        "counted_units": 124
+      },
+      {
+        "id": "STK-013",
+        "period": "2026-09",
+        "party": "MER-STORE-03",
+        "related": "MER-SKU-113",
+        "site": "MER-STORE-03",
+        "counted_units": 126
+      },
+      {
+        "id": "STK-014",
+        "period": "2026-10",
+        "party": "MER-STORE-04",
+        "related": "MER-SKU-114",
+        "site": "MER-STORE-04",
+        "counted_units": 128
+      },
+      {
+        "id": "STK-015",
+        "period": "2026-11",
+        "party": "MER-STORE-05",
+        "related": "MER-SKU-115",
+        "site": "MER-STORE-05",
+        "counted_units": 130
+      },
+      {
+        "id": "STK-016",
+        "period": "2026-09",
+        "party": "MER-STORE-02",
+        "related": "MER-SKU-116",
+        "site": "MER-STORE-02",
+        "counted_units": 132
+      },
+      {
+        "id": "STK-017",
+        "period": "2026-10",
+        "party": "MER-STORE-03",
+        "related": "MER-SKU-117",
+        "site": "MER-STORE-03",
+        "counted_units": 134
+      },
+      {
+        "id": "STK-018",
+        "period": "2026-11",
+        "party": "MER-STORE-04",
+        "related": "MER-SKU-118",
+        "site": "MER-STORE-04",
+        "counted_units": 136
+      },
+      {
+        "id": "STK-019",
+        "period": "2026-09",
+        "party": "MER-STORE-05",
+        "related": "MER-SKU-119",
+        "site": "MER-STORE-05",
+        "counted_units": 138
+      },
+      {
+        "id": "STK-020",
+        "period": "2026-10",
+        "party": "MER-STORE-02",
+        "related": "MER-SKU-120",
+        "site": "MER-STORE-02",
+        "counted_units": 140
+      },
+      {
+        "id": "STK-021",
+        "period": "2026-11",
+        "party": "MER-STORE-03",
+        "related": "MER-SKU-121",
+        "site": "MER-STORE-03",
+        "counted_units": 142
+      },
+      {
+        "id": "STK-022",
+        "period": "2026-09",
+        "party": "MER-STORE-04",
+        "related": "MER-SKU-122",
+        "site": "MER-STORE-04",
+        "counted_units": 144
+      },
+      {
+        "id": "STK-023",
+        "period": "2026-10",
+        "party": "MER-STORE-05",
+        "related": "MER-SKU-123",
+        "site": "MER-STORE-05",
+        "counted_units": 146
+      },
+      {
+        "id": "STK-024",
+        "period": "2026-11",
+        "party": "MER-STORE-02",
+        "related": "MER-SKU-124",
+        "site": "MER-STORE-02",
+        "counted_units": 148
+      }
+    ],
+    "stock_ledger": [
+      {
+        "id": "STK-001-BASE",
+        "event": "STK-001",
+        "expected_units": 102
+      },
+      {
+        "id": "STK-002-BASE",
+        "event": "STK-002",
+        "expected_units": 104
+      },
+      {
+        "id": "STK-003-BASE",
+        "event": "STK-003",
+        "expected_units": 106
+      },
+      {
+        "id": "STK-004-BASE",
+        "event": "STK-004",
+        "expected_units": 108
+      },
+      {
+        "id": "STK-005-BASE",
+        "event": "STK-005",
+        "expected_units": 110
+      },
+      {
+        "id": "STK-006-BASE",
+        "event": "STK-006",
+        "expected_units": 112
+      },
+      {
+        "id": "STK-007-BASE",
+        "event": "STK-007",
+        "expected_units": 114
+      },
+      {
+        "id": "STK-008-BASE",
+        "event": "STK-008",
+        "expected_units": 116
+      },
+      {
+        "id": "STK-009-BASE",
+        "event": "STK-009",
+        "expected_units": 118
+      },
+      {
+        "id": "STK-010-BASE",
+        "event": "STK-010",
+        "expected_units": 120
+      },
+      {
+        "id": "STK-011-BASE",
+        "event": "STK-011",
+        "expected_units": 122
+      },
+      {
+        "id": "STK-012-BASE",
+        "event": "STK-012",
+        "expected_units": 124
+      },
+      {
+        "id": "STK-013-BASE",
+        "event": "STK-013",
+        "expected_units": 126
+      },
+      {
+        "id": "STK-014-BASE",
+        "event": "STK-014",
+        "expected_units": 128
+      },
+      {
+        "id": "STK-015-BASE",
+        "event": "STK-015",
+        "expected_units": 130
+      },
+      {
+        "id": "STK-016-BASE",
+        "event": "STK-016",
+        "expected_units": 132
+      },
+      {
+        "id": "STK-017-BASE",
+        "event": "STK-017",
+        "expected_units": 134
+      },
+      {
+        "id": "STK-018-BASE",
+        "event": "STK-018",
+        "expected_units": 136
+      },
+      {
+        "id": "STK-019-BASE",
+        "event": "STK-019",
+        "expected_units": 138
+      },
+      {
+        "id": "STK-020-BASE",
+        "event": "STK-020",
+        "expected_units": 140
+      },
+      {
+        "id": "STK-021-BASE",
+        "event": "STK-021",
+        "expected_units": 142
+      },
+      {
+        "id": "STK-022-BASE",
+        "event": "STK-022",
+        "expected_units": 144
+      },
+      {
+        "id": "STK-023-BASE",
+        "event": "STK-023",
+        "expected_units": 146
+      }
+    ],
+    "independent_counts": [
+      {
+        "id": "STK-001-CHECK",
+        "event": "STK-001",
+        "counted_units": 84
+      },
+      {
+        "id": "STK-002-CHECK",
+        "event": "STK-002",
+        "counted_units": 81
+      },
+      {
+        "id": "STK-004-CHECK",
+        "event": "STK-004",
+        "counted_units": 108
+      },
+      {
+        "id": "STK-005-CHECK",
+        "event": "STK-005",
+        "counted_units": 105
+      },
+      {
+        "id": "STK-006-CHECK",
+        "event": "STK-006",
+        "counted_units": 112
+      },
+      {
+        "id": "STK-007-CHECK",
+        "event": "STK-007",
+        "counted_units": 114
+      },
+      {
+        "id": "STK-008-CHECK",
+        "event": "STK-008",
+        "counted_units": 116
+      },
+      {
+        "id": "STK-009-CHECK",
+        "event": "STK-009",
+        "counted_units": 118
+      },
+      {
+        "id": "STK-010-CHECK",
+        "event": "STK-010",
+        "counted_units": 120
+      },
+      {
+        "id": "STK-011-CHECK",
+        "event": "STK-011",
+        "counted_units": 122
+      },
+      {
+        "id": "STK-012-CHECK",
+        "event": "STK-012",
+        "counted_units": 124
+      },
+      {
+        "id": "STK-013-CHECK",
+        "event": "STK-013",
+        "counted_units": 126
+      },
+      {
+        "id": "STK-014-CHECK",
+        "event": "STK-014",
+        "counted_units": 128
+      },
+      {
+        "id": "STK-015-CHECK",
+        "event": "STK-015",
+        "counted_units": 130
+      },
+      {
+        "id": "STK-016-CHECK",
+        "event": "STK-016",
+        "counted_units": 132
+      },
+      {
+        "id": "STK-017-CHECK",
+        "event": "STK-017",
+        "counted_units": 134
+      },
+      {
+        "id": "STK-018-CHECK",
+        "event": "STK-018",
+        "counted_units": 136
+      },
+      {
+        "id": "STK-019-CHECK",
+        "event": "STK-019",
+        "counted_units": 138
+      },
+      {
+        "id": "STK-020-CHECK",
+        "event": "STK-020",
+        "counted_units": 140
+      },
+      {
+        "id": "STK-021-CHECK",
+        "event": "STK-021",
+        "counted_units": 142
+      },
+      {
+        "id": "STK-022-CHECK",
+        "event": "STK-022",
+        "counted_units": 144
+      },
+      {
+        "id": "STK-024-CHECK",
+        "event": "STK-024",
+        "counted_units": 148
+      }
+    ],
+    "discounts": [
+      {
+        "id": "OVR-001",
+        "period": "2026-09",
+        "party": "EMP-1",
+        "related": "CUS-1",
+        "site": "MER-STORE-01",
+        "discount_amount": 860
+      },
+      {
+        "id": "OVR-002",
+        "period": "2026-10",
+        "party": "EMP-1",
+        "related": "CUS-2",
+        "site": "MER-STORE-01",
+        "discount_amount": 1270
+      },
+      {
+        "id": "OVR-003",
+        "period": "2026-11",
+        "party": "EMP-1",
+        "related": "CUS-3",
+        "site": "MER-STORE-01",
+        "discount_amount": 1780
+      },
+      {
+        "id": "OVR-004",
+        "period": "2026-09",
+        "party": "EMP-2",
+        "related": "CUS-8",
+        "site": "MER-STORE-02",
+        "discount_amount": 190
+      },
+      {
+        "id": "OVR-005",
+        "period": "2026-10",
+        "party": "EMP-3",
+        "related": "CUS-9",
+        "site": "MER-STORE-03",
+        "discount_amount": 400
+      },
+      {
+        "id": "OVR-006",
+        "period": "2026-11",
+        "party": "EMP-4",
+        "related": "CUS-10",
+        "site": "MER-STORE-04",
+        "discount_amount": 210
+      },
+      {
+        "id": "OVR-007",
+        "period": "2026-09",
+        "party": "EMP-5",
+        "related": "CUS-11",
+        "site": "MER-STORE-05",
+        "discount_amount": 220
+      },
+      {
+        "id": "OVR-008",
+        "period": "2026-10",
+        "party": "EMP-2",
+        "related": "CUS-12",
+        "site": "MER-STORE-02",
+        "discount_amount": 230
+      },
+      {
+        "id": "OVR-009",
+        "period": "2026-11",
+        "party": "EMP-3",
+        "related": "CUS-13",
+        "site": "MER-STORE-03",
+        "discount_amount": 240
+      },
+      {
+        "id": "OVR-010",
+        "period": "2026-09",
+        "party": "EMP-4",
+        "related": "CUS-14",
+        "site": "MER-STORE-04",
+        "discount_amount": 250
+      },
+      {
+        "id": "OVR-011",
+        "period": "2026-10",
+        "party": "EMP-5",
+        "related": "CUS-15",
+        "site": "MER-STORE-05",
+        "discount_amount": 260
+      },
+      {
+        "id": "OVR-012",
+        "period": "2026-11",
+        "party": "EMP-2",
+        "related": "CUS-16",
+        "site": "MER-STORE-02",
+        "discount_amount": 270
+      },
+      {
+        "id": "OVR-013",
+        "period": "2026-09",
+        "party": "EMP-3",
+        "related": "CUS-17",
+        "site": "MER-STORE-03",
+        "discount_amount": 280
+      },
+      {
+        "id": "OVR-014",
+        "period": "2026-10",
+        "party": "EMP-4",
+        "related": "CUS-18",
+        "site": "MER-STORE-04",
+        "discount_amount": 290
+      },
+      {
+        "id": "OVR-015",
+        "period": "2026-11",
+        "party": "EMP-5",
+        "related": "CUS-19",
+        "site": "MER-STORE-05",
+        "discount_amount": 300
+      },
+      {
+        "id": "OVR-016",
+        "period": "2026-09",
+        "party": "EMP-2",
+        "related": "CUS-20",
+        "site": "MER-STORE-02",
+        "discount_amount": 310
+      },
+      {
+        "id": "OVR-017",
+        "period": "2026-10",
+        "party": "EMP-3",
+        "related": "CUS-21",
+        "site": "MER-STORE-03",
+        "discount_amount": 320
+      },
+      {
+        "id": "OVR-018",
+        "period": "2026-11",
+        "party": "EMP-4",
+        "related": "CUS-22",
+        "site": "MER-STORE-04",
+        "discount_amount": 330
+      },
+      {
+        "id": "OVR-019",
+        "period": "2026-09",
+        "party": "EMP-5",
+        "related": "CUS-23",
+        "site": "MER-STORE-05",
+        "discount_amount": 340
+      },
+      {
+        "id": "OVR-020",
+        "period": "2026-10",
+        "party": "EMP-2",
+        "related": "CUS-24",
+        "site": "MER-STORE-02",
+        "discount_amount": 350
+      },
+      {
+        "id": "OVR-021",
+        "period": "2026-11",
+        "party": "EMP-3",
+        "related": "CUS-25",
+        "site": "MER-STORE-03",
+        "discount_amount": 360
+      },
+      {
+        "id": "OVR-022",
+        "period": "2026-09",
+        "party": "EMP-4",
+        "related": "CUS-26",
+        "site": "MER-STORE-04",
+        "discount_amount": 370
+      },
+      {
+        "id": "OVR-023",
+        "period": "2026-10",
+        "party": "EMP-5",
+        "related": "CUS-27",
+        "site": "MER-STORE-05",
+        "discount_amount": 380
+      },
+      {
+        "id": "OVR-024",
+        "period": "2026-11",
+        "party": "EMP-2",
+        "related": "CUS-28",
+        "site": "MER-STORE-02",
+        "discount_amount": 390
+      }
+    ],
+    "discount_approvals": [
+      {
+        "id": "OVR-001-BASE",
+        "event": "OVR-001",
+        "approved_amount": 160
+      },
+      {
+        "id": "OVR-002-BASE",
+        "event": "OVR-002",
+        "approved_amount": 170
+      },
+      {
+        "id": "OVR-003-BASE",
+        "event": "OVR-003",
+        "approved_amount": 180
+      },
+      {
+        "id": "OVR-004-BASE",
+        "event": "OVR-004",
+        "approved_amount": 190
+      },
+      {
+        "id": "OVR-005-BASE",
+        "event": "OVR-005",
+        "approved_amount": 200
+      },
+      {
+        "id": "OVR-006-BASE",
+        "event": "OVR-006",
+        "approved_amount": 210
+      },
+      {
+        "id": "OVR-007-BASE",
+        "event": "OVR-007",
+        "approved_amount": 220
+      },
+      {
+        "id": "OVR-008-BASE",
+        "event": "OVR-008",
+        "approved_amount": 230
+      },
+      {
+        "id": "OVR-009-BASE",
+        "event": "OVR-009",
+        "approved_amount": 240
+      },
+      {
+        "id": "OVR-010-BASE",
+        "event": "OVR-010",
+        "approved_amount": 250
+      },
+      {
+        "id": "OVR-011-BASE",
+        "event": "OVR-011",
+        "approved_amount": 260
+      },
+      {
+        "id": "OVR-012-BASE",
+        "event": "OVR-012",
+        "approved_amount": 270
+      },
+      {
+        "id": "OVR-013-BASE",
+        "event": "OVR-013",
+        "approved_amount": 280
+      },
+      {
+        "id": "OVR-014-BASE",
+        "event": "OVR-014",
+        "approved_amount": 290
+      },
+      {
+        "id": "OVR-015-BASE",
+        "event": "OVR-015",
+        "approved_amount": 300
+      },
+      {
+        "id": "OVR-016-BASE",
+        "event": "OVR-016",
+        "approved_amount": 310
+      },
+      {
+        "id": "OVR-017-BASE",
+        "event": "OVR-017",
+        "approved_amount": 320
+      },
+      {
+        "id": "OVR-018-BASE",
+        "event": "OVR-018",
+        "approved_amount": 330
+      },
+      {
+        "id": "OVR-019-BASE",
+        "event": "OVR-019",
+        "approved_amount": 340
+      },
+      {
+        "id": "OVR-020-BASE",
+        "event": "OVR-020",
+        "approved_amount": 350
+      },
+      {
+        "id": "OVR-021-BASE",
+        "event": "OVR-021",
+        "approved_amount": 360
+      },
+      {
+        "id": "OVR-022-BASE",
+        "event": "OVR-022",
+        "approved_amount": 370
+      },
+      {
+        "id": "OVR-023-BASE",
+        "event": "OVR-023",
+        "approved_amount": 380
+      }
+    ],
+    "pos_journal": [
+      {
+        "id": "OVR-001-CHECK",
+        "event": "OVR-001",
+        "discount_amount": 860
+      },
+      {
+        "id": "OVR-002-CHECK",
+        "event": "OVR-002",
+        "discount_amount": 1370
+      },
+      {
+        "id": "OVR-004-CHECK",
+        "event": "OVR-004",
+        "discount_amount": 190
+      },
+      {
+        "id": "OVR-005-CHECK",
+        "event": "OVR-005",
+        "discount_amount": 400
+      },
+      {
+        "id": "OVR-006-CHECK",
+        "event": "OVR-006",
+        "discount_amount": 210
+      },
+      {
+        "id": "OVR-007-CHECK",
+        "event": "OVR-007",
+        "discount_amount": 220
+      },
+      {
+        "id": "OVR-008-CHECK",
+        "event": "OVR-008",
+        "discount_amount": 230
+      },
+      {
+        "id": "OVR-009-CHECK",
+        "event": "OVR-009",
+        "discount_amount": 240
+      },
+      {
+        "id": "OVR-010-CHECK",
+        "event": "OVR-010",
+        "discount_amount": 250
+      },
+      {
+        "id": "OVR-011-CHECK",
+        "event": "OVR-011",
+        "discount_amount": 260
+      },
+      {
+        "id": "OVR-012-CHECK",
+        "event": "OVR-012",
+        "discount_amount": 270
+      },
+      {
+        "id": "OVR-013-CHECK",
+        "event": "OVR-013",
+        "discount_amount": 280
+      },
+      {
+        "id": "OVR-014-CHECK",
+        "event": "OVR-014",
+        "discount_amount": 290
+      },
+      {
+        "id": "OVR-015-CHECK",
+        "event": "OVR-015",
+        "discount_amount": 300
+      },
+      {
+        "id": "OVR-016-CHECK",
+        "event": "OVR-016",
+        "discount_amount": 310
+      },
+      {
+        "id": "OVR-017-CHECK",
+        "event": "OVR-017",
+        "discount_amount": 320
+      },
+      {
+        "id": "OVR-018-CHECK",
+        "event": "OVR-018",
+        "discount_amount": 330
+      },
+      {
+        "id": "OVR-019-CHECK",
+        "event": "OVR-019",
+        "discount_amount": 340
+      },
+      {
+        "id": "OVR-020-CHECK",
+        "event": "OVR-020",
+        "discount_amount": 350
+      },
+      {
+        "id": "OVR-021-CHECK",
+        "event": "OVR-021",
+        "discount_amount": 360
+      },
+      {
+        "id": "OVR-022-CHECK",
+        "event": "OVR-022",
+        "discount_amount": 370
+      },
+      {
+        "id": "OVR-024-CHECK",
+        "event": "OVR-024",
+        "discount_amount": 390
+      }
+    ],
+    "supplier_invoices": [
+      {
+        "id": "SUP-001",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-01",
+        "related": "MER-STORE-01",
+        "site": "MER-STORE-01",
+        "invoice_amount": 19700
+      },
+      {
+        "id": "SUP-002",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-01",
+        "related": "MER-STORE-01",
+        "site": "MER-STORE-01",
+        "invoice_amount": 24200
+      },
+      {
+        "id": "SUP-003",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-01",
+        "related": "MER-STORE-01",
+        "site": "MER-STORE-01",
+        "invoice_amount": 30100
+      },
+      {
+        "id": "SUP-004",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-06",
+        "related": "MER-STORE-02",
+        "site": "MER-STORE-02",
+        "invoice_amount": 16800
+      },
+      {
+        "id": "SUP-005",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-02",
+        "related": "MER-STORE-03",
+        "site": "MER-STORE-03",
+        "invoice_amount": 20000
+      },
+      {
+        "id": "SUP-006",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-03",
+        "related": "MER-STORE-04",
+        "site": "MER-STORE-04",
+        "invoice_amount": 19200
+      },
+      {
+        "id": "SUP-007",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-04",
+        "related": "MER-STORE-05",
+        "site": "MER-STORE-05",
+        "invoice_amount": 20400
+      },
+      {
+        "id": "SUP-008",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-05",
+        "related": "MER-STORE-02",
+        "site": "MER-STORE-02",
+        "invoice_amount": 21600
+      },
+      {
+        "id": "SUP-009",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-06",
+        "related": "MER-STORE-03",
+        "site": "MER-STORE-03",
+        "invoice_amount": 22800
+      },
+      {
+        "id": "SUP-010",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-02",
+        "related": "MER-STORE-04",
+        "site": "MER-STORE-04",
+        "invoice_amount": 24000
+      },
+      {
+        "id": "SUP-011",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-03",
+        "related": "MER-STORE-05",
+        "site": "MER-STORE-05",
+        "invoice_amount": 25200
+      },
+      {
+        "id": "SUP-012",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-04",
+        "related": "MER-STORE-02",
+        "site": "MER-STORE-02",
+        "invoice_amount": 26400
+      },
+      {
+        "id": "SUP-013",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-05",
+        "related": "MER-STORE-03",
+        "site": "MER-STORE-03",
+        "invoice_amount": 27600
+      },
+      {
+        "id": "SUP-014",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-06",
+        "related": "MER-STORE-04",
+        "site": "MER-STORE-04",
+        "invoice_amount": 28800
+      },
+      {
+        "id": "SUP-015",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-02",
+        "related": "MER-STORE-05",
+        "site": "MER-STORE-05",
+        "invoice_amount": 30000
+      },
+      {
+        "id": "SUP-016",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-03",
+        "related": "MER-STORE-02",
+        "site": "MER-STORE-02",
+        "invoice_amount": 31200
+      },
+      {
+        "id": "SUP-017",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-04",
+        "related": "MER-STORE-03",
+        "site": "MER-STORE-03",
+        "invoice_amount": 32400
+      },
+      {
+        "id": "SUP-018",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-05",
+        "related": "MER-STORE-04",
+        "site": "MER-STORE-04",
+        "invoice_amount": 33600
+      },
+      {
+        "id": "SUP-019",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-06",
+        "related": "MER-STORE-05",
+        "site": "MER-STORE-05",
+        "invoice_amount": 34800
+      },
+      {
+        "id": "SUP-020",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-02",
+        "related": "MER-STORE-02",
+        "site": "MER-STORE-02",
+        "invoice_amount": 36000
+      },
+      {
+        "id": "SUP-021",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-03",
+        "related": "MER-STORE-03",
+        "site": "MER-STORE-03",
+        "invoice_amount": 37200
+      },
+      {
+        "id": "SUP-022",
+        "period": "2026-09",
+        "party": "MER-SUPPLIER-04",
+        "related": "MER-STORE-04",
+        "site": "MER-STORE-04",
+        "invoice_amount": 38400
+      },
+      {
+        "id": "SUP-023",
+        "period": "2026-10",
+        "party": "MER-SUPPLIER-05",
+        "related": "MER-STORE-05",
+        "site": "MER-STORE-05",
+        "invoice_amount": 39600
+      },
+      {
+        "id": "SUP-024",
+        "period": "2026-11",
+        "party": "MER-SUPPLIER-06",
+        "related": "MER-STORE-02",
+        "site": "MER-STORE-02",
+        "invoice_amount": 40800
+      }
+    ],
+    "goods_receipts": [
+      {
+        "id": "SUP-001-BASE",
+        "event": "SUP-001",
+        "accepted_value": 13200
+      },
+      {
+        "id": "SUP-002-BASE",
+        "event": "SUP-002",
+        "accepted_value": 14400
+      },
+      {
+        "id": "SUP-003-BASE",
+        "event": "SUP-003",
+        "accepted_value": 15600
+      },
+      {
+        "id": "SUP-004-BASE",
+        "event": "SUP-004",
+        "accepted_value": 16800
+      },
+      {
+        "id": "SUP-005-BASE",
+        "event": "SUP-005",
+        "accepted_value": 18000
+      },
+      {
+        "id": "SUP-006-BASE",
+        "event": "SUP-006",
+        "accepted_value": 19200
+      },
+      {
+        "id": "SUP-007-BASE",
+        "event": "SUP-007",
+        "accepted_value": 20400
+      },
+      {
+        "id": "SUP-008-BASE",
+        "event": "SUP-008",
+        "accepted_value": 21600
+      },
+      {
+        "id": "SUP-009-BASE",
+        "event": "SUP-009",
+        "accepted_value": 22800
+      },
+      {
+        "id": "SUP-010-BASE",
+        "event": "SUP-010",
+        "accepted_value": 24000
+      },
+      {
+        "id": "SUP-011-BASE",
+        "event": "SUP-011",
+        "accepted_value": 25200
+      },
+      {
+        "id": "SUP-012-BASE",
+        "event": "SUP-012",
+        "accepted_value": 26400
+      },
+      {
+        "id": "SUP-013-BASE",
+        "event": "SUP-013",
+        "accepted_value": 27600
+      },
+      {
+        "id": "SUP-014-BASE",
+        "event": "SUP-014",
+        "accepted_value": 28800
+      },
+      {
+        "id": "SUP-015-BASE",
+        "event": "SUP-015",
+        "accepted_value": 30000
+      },
+      {
+        "id": "SUP-016-BASE",
+        "event": "SUP-016",
+        "accepted_value": 31200
+      },
+      {
+        "id": "SUP-017-BASE",
+        "event": "SUP-017",
+        "accepted_value": 32400
+      },
+      {
+        "id": "SUP-018-BASE",
+        "event": "SUP-018",
+        "accepted_value": 33600
+      },
+      {
+        "id": "SUP-019-BASE",
+        "event": "SUP-019",
+        "accepted_value": 34800
+      },
+      {
+        "id": "SUP-020-BASE",
+        "event": "SUP-020",
+        "accepted_value": 36000
+      },
+      {
+        "id": "SUP-021-BASE",
+        "event": "SUP-021",
+        "accepted_value": 37200
+      },
+      {
+        "id": "SUP-022-BASE",
+        "event": "SUP-022",
+        "accepted_value": 38400
+      },
+      {
+        "id": "SUP-023-BASE",
+        "event": "SUP-023",
+        "accepted_value": 39600
+      }
+    ],
+    "accounts_payable": [
+      {
+        "id": "SUP-001-CHECK",
+        "event": "SUP-001",
+        "invoice_amount": 19700
+      },
+      {
+        "id": "SUP-002-CHECK",
+        "event": "SUP-002",
+        "invoice_amount": 24300
+      },
+      {
+        "id": "SUP-004-CHECK",
+        "event": "SUP-004",
+        "invoice_amount": 16800
+      },
+      {
+        "id": "SUP-005-CHECK",
+        "event": "SUP-005",
+        "invoice_amount": 20000
+      },
+      {
+        "id": "SUP-006-CHECK",
+        "event": "SUP-006",
+        "invoice_amount": 19200
+      },
+      {
+        "id": "SUP-007-CHECK",
+        "event": "SUP-007",
+        "invoice_amount": 20400
+      },
+      {
+        "id": "SUP-008-CHECK",
+        "event": "SUP-008",
+        "invoice_amount": 21600
+      },
+      {
+        "id": "SUP-009-CHECK",
+        "event": "SUP-009",
+        "invoice_amount": 22800
+      },
+      {
+        "id": "SUP-010-CHECK",
+        "event": "SUP-010",
+        "invoice_amount": 24000
+      },
+      {
+        "id": "SUP-011-CHECK",
+        "event": "SUP-011",
+        "invoice_amount": 25200
+      },
+      {
+        "id": "SUP-012-CHECK",
+        "event": "SUP-012",
+        "invoice_amount": 26400
+      },
+      {
+        "id": "SUP-013-CHECK",
+        "event": "SUP-013",
+        "invoice_amount": 27600
+      },
+      {
+        "id": "SUP-014-CHECK",
+        "event": "SUP-014",
+        "invoice_amount": 28800
+      },
+      {
+        "id": "SUP-015-CHECK",
+        "event": "SUP-015",
+        "invoice_amount": 30000
+      },
+      {
+        "id": "SUP-016-CHECK",
+        "event": "SUP-016",
+        "invoice_amount": 31200
+      },
+      {
+        "id": "SUP-017-CHECK",
+        "event": "SUP-017",
+        "invoice_amount": 32400
+      },
+      {
+        "id": "SUP-018-CHECK",
+        "event": "SUP-018",
+        "invoice_amount": 33600
+      },
+      {
+        "id": "SUP-019-CHECK",
+        "event": "SUP-019",
+        "invoice_amount": 34800
+      },
+      {
+        "id": "SUP-020-CHECK",
+        "event": "SUP-020",
+        "invoice_amount": 36000
+      },
+      {
+        "id": "SUP-021-CHECK",
+        "event": "SUP-021",
+        "invoice_amount": 37200
+      },
+      {
+        "id": "SUP-022-CHECK",
+        "event": "SUP-022",
+        "invoice_amount": 38400
+      },
+      {
+        "id": "SUP-024-CHECK",
+        "event": "SUP-024",
+        "invoice_amount": 40800
+      }
+    ]
+  },
+  "labels": {
+    "MER-STORE-01": {
+      "name": "Meridian store 01",
+      "type": "Site"
+    },
+    "MER-STORE-02": {
+      "name": "Meridian store 02",
+      "type": "Site"
+    },
+    "MER-TERMINAL-5": {
+      "name": "Settlement terminal 5",
+      "type": "Contact identifier"
+    },
+    "MER-STORE-03": {
+      "name": "Meridian store 03",
+      "type": "Site"
+    },
+    "MER-TERMINAL-1": {
+      "name": "Settlement terminal 1",
+      "type": "Contact identifier"
+    },
+    "MER-STORE-04": {
+      "name": "Meridian store 04",
+      "type": "Site"
+    },
+    "MER-TERMINAL-2": {
+      "name": "Settlement terminal 2",
+      "type": "Contact identifier"
+    },
+    "MER-STORE-05": {
+      "name": "Meridian store 05",
+      "type": "Site"
+    },
+    "MER-TERMINAL-3": {
+      "name": "Settlement terminal 3",
+      "type": "Contact identifier"
+    },
+    "MER-TERMINAL-4": {
+      "name": "Settlement terminal 4",
+      "type": "Contact identifier"
+    },
+    "MER-SKU-0042": {
+      "name": "Premium accessory SKU 0042",
+      "type": "Stock item"
+    },
+    "MER-SKU-104": {
+      "name": "Stock item 104",
+      "type": "Stock item"
+    },
+    "MER-SKU-105": {
+      "name": "Stock item 105",
+      "type": "Stock item"
+    },
+    "MER-SKU-106": {
+      "name": "Stock item 106",
+      "type": "Stock item"
+    },
+    "MER-SKU-107": {
+      "name": "Stock item 107",
+      "type": "Stock item"
+    },
+    "MER-SKU-108": {
+      "name": "Stock item 108",
+      "type": "Stock item"
+    },
+    "MER-SKU-109": {
+      "name": "Stock item 109",
+      "type": "Stock item"
+    },
+    "MER-SKU-110": {
+      "name": "Stock item 110",
+      "type": "Stock item"
+    },
+    "MER-SKU-111": {
+      "name": "Stock item 111",
+      "type": "Stock item"
+    },
+    "MER-SKU-112": {
+      "name": "Stock item 112",
+      "type": "Stock item"
+    },
+    "MER-SKU-113": {
+      "name": "Stock item 113",
+      "type": "Stock item"
+    },
+    "MER-SKU-114": {
+      "name": "Stock item 114",
+      "type": "Stock item"
+    },
+    "MER-SKU-115": {
+      "name": "Stock item 115",
+      "type": "Stock item"
+    },
+    "MER-SKU-116": {
+      "name": "Stock item 116",
+      "type": "Stock item"
+    },
+    "MER-SKU-117": {
+      "name": "Stock item 117",
+      "type": "Stock item"
+    },
+    "MER-SKU-118": {
+      "name": "Stock item 118",
+      "type": "Stock item"
+    },
+    "MER-SKU-119": {
+      "name": "Stock item 119",
+      "type": "Stock item"
+    },
+    "MER-SKU-120": {
+      "name": "Stock item 120",
+      "type": "Stock item"
+    },
+    "MER-SKU-121": {
+      "name": "Stock item 121",
+      "type": "Stock item"
+    },
+    "MER-SKU-122": {
+      "name": "Stock item 122",
+      "type": "Stock item"
+    },
+    "MER-SKU-123": {
+      "name": "Stock item 123",
+      "type": "Stock item"
+    },
+    "MER-SKU-124": {
+      "name": "Stock item 124",
+      "type": "Stock item"
+    },
+    "MER-SUPPLIER-01": {
+      "name": "Meridian supplier 01",
+      "type": "Organisation"
+    },
+    "MER-SUPPLIER-06": {
+      "name": "Meridian supplier 06",
+      "type": "Organisation"
+    },
+    "MER-SUPPLIER-02": {
+      "name": "Meridian supplier 02",
+      "type": "Organisation"
+    },
+    "MER-SUPPLIER-03": {
+      "name": "Meridian supplier 03",
+      "type": "Organisation"
+    },
+    "MER-SUPPLIER-04": {
+      "name": "Meridian supplier 04",
+      "type": "Organisation"
+    },
+    "MER-SUPPLIER-05": {
+      "name": "Meridian supplier 05",
+      "type": "Organisation"
+    }
+  }
+}
