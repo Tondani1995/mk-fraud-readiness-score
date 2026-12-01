@@ -5,6 +5,7 @@ export const ENTITY_ICONS = Object.freeze({
   bank_account: "M3 8l9-5 9 5H3Zm2 3v7m5-7v7m4-7v7m5-7v7M3 21h18",
   address: "M12 22s7-7 7-13a7 7 0 1 0-14 0c0 6 7 13 7 13Zm0-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
   phone: "M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 2h4m-3 13h2",
+  contact: "M5 4h14v16H5zM8 8h3m-3 4h8m-8 4h6M3 7h2m-2 5h2m-2 5h2",
   tender: "M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6",
   site: "M3 21V10l6 3V8l6 3V3h4l2 18H3Zm4-4h2m3 0h2m3 0h2",
   card: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-2 5h20M6 15h4m3 0h2",

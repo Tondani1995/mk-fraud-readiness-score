@@ -73,16 +73,16 @@ export async function render(el, r, ctx) {
     det.querySelector("#replayLinks").innerHTML = `<details><summary>Relationships in this stage (${showEdges.length})</summary><ul class="small">${showEdges.map(e=>`<li>${esc(ix.nodes.get(e.from)?.label)} · ${esc(e.type)} · ${esc(ix.nodes.get(e.to)?.label)} <span class="muted">(${esc(e.source)})</span></li>`).join("") || "<li>No relationships displayed.</li>"}</ul></details>`;
     if (doc.source_table) { if (stage === 3) drawSource(); else det.querySelector("#src").innerHTML = '<p class="muted small">Source-table replay is available after the decision stage.</p>'; }
   };
-  const drawSource = () => {
-    const name = conds[ci].condition;
-    const sourceCondition = sourceReplayCondition(name);
-    const st = sourceCondition && doc.source_table.find(s=>s.condition===sourceCondition);
+  const drawSource = (sourceCondition = sourceReplayCondition(conds[ci].condition) || "") => {
+    const st = doc.source_table.find(s=>s.condition===sourceCondition);
+    const selector = `<h2>Source-table replay</h2><p class="sub">A separate, worked calculation from source records. Its evidence and outcome are specific to the exercise selected here.</p><div class="field" style="margin-bottom:18px"><label for="sourceExercise">Source-table exercise</label><select id="sourceExercise"><option value="">Choose an exercise</option>${doc.source_table.map(s=>`<option value="${esc(s.condition)}" ${s.condition===sourceCondition?"selected":""}>${esc(label(CONDITION,s.condition))}</option>`).join("")}</select></div>`;
+    const bindSelector = () => { det.querySelector("#sourceExercise").onchange = e=>{drawSource(e.target.value);det.querySelector("#sourceExercise").focus();}; };
     if (!st) {
-      det.querySelector("#src").innerHTML = '<h2>Source-table replay</h2><p class="muted small">No directly comparable source-table exercise is provided for this reference condition. The evidence trail above remains available.</p>';
-      return;
+      det.querySelector("#src").innerHTML = selector + '<p class="muted small">Choose one of the available source-table exercises. The reference evidence condition above remains unchanged.</p>';
+      bindSelector(); return;
     }
     const tables = Object.entries(st.tables);
-    det.querySelector("#src").innerHTML = `<h2>Source-table replay: ${esc(label(CONDITION, st.condition))}</h2><p class="sub">Calculated from source rows by the same engine. Each step below can be checked by hand.</p>
+    det.querySelector("#src").innerHTML = selector + `<h3 style="margin-bottom:12px">${esc(label(CONDITION, st.condition))}</h3>
       <div class="grid g2"><div><ol class="small" style="padding-left:18px">${st.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
         <div class="route" style="margin-top:12px"><b>${esc(label(REC, st.result.recommendation))}</b>${prioChip(st.result.intervention_priority)}<span class="small">Fraud risk ${riskText(st.result.fraud_risk)} · ${esc(st.result.materiality)} (${money(st.result.exposure_zar)})</span></div>
         <div style="margin-top:12px">${contributions(st.result, lib.reasons)}</div></div>
@@ -92,7 +92,7 @@ export async function render(el, r, ctx) {
       const cols = [...new Set(rows.flatMap((x) => Object.keys(x)))].filter((k) => !["ingested_at"].includes(k));
       det.querySelector("#tbody").innerHTML = rows.length ? `<table><thead><tr>${cols.map((k) => `<th>${esc(k.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((x) => `<tr>${cols.map((k) => `<td>${esc(k.endsWith("_at") ? date(x[k]) : tokenWord(x[k]))}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<p class="empty">This table was not supplied for this condition.</p>';
     };
-    det.querySelector("#tsel").onchange = showT; showT();
+    det.querySelector("#tsel").onchange = showT; showT(); bindSelector();
   };
   let timer = null;
   det.querySelector("#cond").onchange = (e) => { clearInterval(timer); ci = +e.target.value; stage = 3; drawCond(); };
