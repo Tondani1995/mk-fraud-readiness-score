@@ -14,7 +14,11 @@ async function main(){
  for(const [w,h] of sizes){
   const ctx=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));const assertLayout=async()=>{
     const m=await p.evaluate(()=>{const b=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,w:r.width,y:r.y,h:r.height,visible:r.width>0&&getComputedStyle(e).display!=='none'};};return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,entry:b('.assessment-session-entry'),instrument:b('.question-instrument'),rail:b('[data-review-areas]'),companion:b('[data-review-context]'),progress:b('.instrument-progress'),prompt:b('[data-question-stage] h1'),choices:b('.review-response-grid'),columns:getComputedStyle(document.querySelector('.review-response-grid')).gridTemplateColumns,wide:document.querySelector('.review-response-grid').dataset.wide};});
-    assert.ok(m.scroll<=w+1,'horizontal overflow '+JSON.stringify(m));
+    if(m.scroll>w+1){
+      const offenders=await p.evaluate(()=>[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className.slice(0,120):'',r:e.getBoundingClientRect(),pos:getComputedStyle(e).position})).filter(x=>x.r.right>innerWidth+1&&x.r.width>0).sort((a,b)=>b.r.right-a.r.right).slice(0,15).map(x=>({tag:x.tag,cls:x.cls,right:Math.round(x.r.right),width:Math.round(x.r.width),pos:x.pos})));
+      await p.screenshot({path:OUT+'/overflow-'+w+'-'+h+'.png',fullPage:true});
+      throw Error('horizontal overflow '+JSON.stringify({m,offenders}));
+    }
     assert.ok(m.entry.w>=Math.min(w-2,1560),'entry width '+JSON.stringify(m));
     assert.ok(m.instrument.w>=(w>=1100?Math.min(560,(w-430)*.86):w>=768?(w-270)*.90:w-28),'question width '+JSON.stringify(m));
     assert.ok(m.choices.w>=m.instrument.w-65,'narrow response canvas '+JSON.stringify(m));
