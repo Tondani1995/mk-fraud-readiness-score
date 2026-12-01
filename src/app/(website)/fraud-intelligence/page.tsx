@@ -1,4 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 export const metadata: Metadata = { robots: { index: false, follow: false } };
-export default function LegacyFraudIntelligencePage() { redirect("/risk-intelligence"); }
+export default function LegacyFraudIntelligencePage() { permanentRedirect("/risk-intelligence"); }

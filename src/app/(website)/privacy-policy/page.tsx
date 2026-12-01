@@ -65,6 +65,10 @@ export default function PrivacyPolicy() {
                     text: "We may share information with trusted service providers who assist in operating our website, conducting business operations, or servicing you, provided they agree to keep this information confidential and use it only for the purposes we specify.",
                 },
                 {
+                    subtitle: "Billing address search",
+                    text: "If you use the optional billing address search, your address query is sent to Google Maps to return address suggestions. You may instead enter the address manually. Google processes queries in accordance with its own privacy policy. MK uses the address you confirm for invoicing; we do not send your assessment answers, VAT number, billing contact or private assessment token to Google Maps.",
+                },
+                {
                     subtitle: "Legal Obligations",
                     text: "We may disclose personal information when required by law, regulation, legal process, or governmental request, or when necessary to protect our rights, property, safety, or that of others.",
                 },

@@ -7,6 +7,7 @@ import { COMMERCIAL_CATALOGUE, type SelfServicePaidTier } from '@/lib/commercial
 import { getPostPurchaseCopy } from '@/lib/commercial/post-purchase-copy';
 import { trackEvent } from '@/lib/website/gtag';
 import { MkMark } from '@/components/website/marks/MkMark';
+import { BillingAddressField } from './BillingAddressField';
 
 /**
  * Three steps on one focused route: confirm, billing, payment.
@@ -91,7 +92,8 @@ export function OrderJourney({
   initialInvoiceRequested = null,
   initialInvoiceDetails = null,
   initialOrder = null,
-  visualReview = false
+  visualReview = false,
+  addressSearchAvailable = false
 }: {
   tier: SelfServicePaidTier;
   productLabel: string;
@@ -108,6 +110,7 @@ export function OrderJourney({
   initialOrder?: OrderConfirmation | null;
   /** Preview-only fixture mode. It never changes the normal customer order path. */
   visualReview?: boolean;
+  addressSearchAvailable?: boolean;
 }) {
   const [step, setStep] = useState<1 | 2 | 3>(initialStep);
   const [invoiceRequested, setInvoiceRequested] = useState<boolean | null>(initialInvoiceRequested);
@@ -259,6 +262,9 @@ export function OrderJourney({
 
           {step === 2 ? (
             <StepBilling
+              addressSearchAvailable={addressSearchAvailable || visualReview}
+              assessmentReference={assessmentReference}
+              snapshotToken={snapshotToken}
               headingRef={headingRef}
               tier={tier}
               invoiceRequested={invoiceRequested}
@@ -523,6 +529,9 @@ function StepConfirm({
 }
 
 function StepBilling({
+  addressSearchAvailable,
+  assessmentReference,
+  snapshotToken,
   headingRef,
   tier,
   invoiceRequested,
@@ -534,6 +543,9 @@ function StepBilling({
   onBack,
   onSubmit
 }: {
+  addressSearchAvailable: boolean;
+  assessmentReference: string;
+  snapshotToken: string;
   headingRef: RefObject<HTMLHeadingElement>;
   tier: SelfServicePaidTier;
   invoiceRequested: boolean | null;
@@ -631,13 +643,12 @@ function StepBilling({
                 autoComplete="email"
                 required
               />
-              <Field
-                id="billingAddress"
-                label="Billing address"
+              <BillingAddressField
+                searchAvailable={addressSearchAvailable}
                 value={details.billingAddress}
-                onChange={onDetail}
-                autoComplete="street-address"
-                required
+                onChange={(value) => onDetail('billingAddress', value)}
+                assessmentReference={assessmentReference}
+                snapshotToken={snapshotToken}
               />
             </div>
           </fieldset>

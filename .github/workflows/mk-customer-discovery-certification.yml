@@ -1,0 +1,52 @@
+name: MK customer and discovery certification
+on:
+  push:
+    branches: [fix/mk-address-clock-discovery, main]
+    paths:
+      - 'src/components/commercial/**'
+      - 'src/app/score/**'
+      - 'src/lib/commercial/**'
+      - 'src/app/sitemap.ts'
+      - 'src/app/robots.ts'
+      - 'src/app/(website)/risk-intelligence/**'
+      - 'src/app/(website)/fraud-intelligence/**'
+      - 'public/fi-demo/**'
+      - 'scripts/mk-address-clock-discovery*'
+      - '.github/workflows/mk-customer-discovery-certification.yml'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: node --test scripts/mk-address-clock-discovery-tests.mjs scripts/commercial-quality/invoice-details-tests.mjs scripts/fraud-intelligence-integration-tests.mjs scripts/risk-intelligence-northvale-regression.mjs scripts/meridian-retail-regression.mjs scripts/asterline-insurance-regression.mjs scripts/risk-catalogue-regression.mjs scripts/enterprise-methodology-regression.mjs scripts/risk-intelligence-release-regression.mjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: |
+          npx next dev --hostname 127.0.0.1 --port 3200 > /tmp/mk-customer-discovery.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:3200/robots.txt >/dev/null; then break; fi
+            sleep 2
+          done
+          node scripts/mk-address-clock-discovery-browser.cjs http://127.0.0.1:3200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mk-customer-discovery-evidence
+          path: tmp/mk-address-clock-discovery/
+          if-no-files-found: warn

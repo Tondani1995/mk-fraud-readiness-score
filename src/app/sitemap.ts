@@ -7,6 +7,7 @@ export const revalidate = 3600;
 const staticRoutes: MetadataRoute.Sitemap = [
   { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
   { url: absoluteUrl("/fraud-readiness"), changeFrequency: "weekly", priority: 0.95 },
+  { url: absoluteUrl("/risk-intelligence"), changeFrequency: "weekly", priority: 0.95 },
   { url: absoluteUrl("/fraud-readiness/advisory"), changeFrequency: "monthly", priority: 0.8 },
   { url: absoluteUrl("/services"), changeFrequency: "monthly", priority: 0.9 },
   { url: absoluteUrl("/ai-fraud-readiness"), changeFrequency: "monthly", priority: 0.85 },
