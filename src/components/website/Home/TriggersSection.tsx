@@ -58,20 +58,20 @@ export default function TriggersSection() {
           </details></div>
         </div>
 
-        <div className="mt-10 rounded-panel bg-mk-navy px-4 py-8 text-white min-[360px]:px-5 sm:mt-14 sm:px-10 sm:py-10 lg:mt-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14 lg:py-10">
+        <div className="mt-10 rounded-panel border border-[#D7E2DE] bg-[#EDF3EF] px-4 py-8 text-mk-navy min-[360px]:px-5 sm:mt-14 sm:px-10 sm:py-10 lg:mt-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14 lg:py-10">
           <div className="max-w-xl">
             <h2 className="text-2xl font-semibold leading-tight tracking-normal sm:text-3xl">
               Find out where your organisation stands.
             </h2>
-            <p className="mt-3 text-base leading-7 text-white/75">
+            <p className="mt-3 text-base leading-7 text-mk-muted">
               Start with the free assessment, or talk to MK directly about the question you are trying to answer.
             </p>
           </div>
           <div className="mt-6 grid gap-3 sm:mt-8 sm:flex sm:flex-wrap lg:mt-0 lg:shrink-0">
-            <CtaLink href="/score/start" variant="primaryOnDark" arrow ctaName="assess_your_organisation" placement="home_closing">
+            <CtaLink href="/score/start" variant="primary" arrow ctaName="assess_your_organisation" placement="home_closing">
               Assess your organisation
             </CtaLink>
-            <CtaLink href="/contact" variant="secondaryOnDark" ctaName="speak_to_mk" placement="home_closing">
+            <CtaLink href="/contact" variant="secondary" ctaName="speak_to_mk" placement="home_closing">
               Speak to MK
             </CtaLink>
           </div>

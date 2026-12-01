@@ -67,3 +67,22 @@ label { font-size: .875rem; font-weight: 500; }
 [aria-invalid="true"] { border-color: var(--danger) !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 [hidden] { display: none !important; }
+
+/* Shared light-surface palette; use brand navy for meaning, not large blocks. */
+:root {
+  --ink: #183044; --muted: #465862; --line: #D7E2DE; --surface: #F3F6F4; --paper: #FCFDFC;
+  --sage-tint: #EAF3EF; --sage-ink: #356760;
+  --radius: 12px; --radius-lg: 18px; --radius-xl: 24px;
+  --shadow: 0 16px 40px rgba(24,48,68,.055); --shadow-sm: 0 2px 8px rgba(24,48,68,.04);
+  --step--1: .875rem;
+}
+body { line-height: 1.65; }
+h1,h2,h3,h4 { color: var(--ink); letter-spacing: -.012em; line-height: 1.28; }
+.eyebrow { color: var(--sage-ink); letter-spacing: .085em; }
+.btn { background: #294B5C; border-color: #294B5C; }
+.btn:hover { background: #1D3658; border-color: #1D3658; }
+.btn.secondary { background: #fff; color: var(--ink); border-color: #BACDC6; }
+.btn.secondary:hover { background: var(--sage-tint); border-color: #729C91; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: transparent; }
+th { font-size: .8125rem; letter-spacing: .045em; }
+td { line-height: 1.55; }
