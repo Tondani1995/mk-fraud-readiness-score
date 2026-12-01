@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {DISCIPLINES,SCENARIO_DISCIPLINE,ENTERPRISE_CONTROLS,filterScenarios,filterControls,validationTier} from "../public/fi-demo/assets/js/lib/risk-catalogue.js";
+const rows=JSON.parse(readFileSync("public/fi-demo/data/library/index.json","utf8")).scenarios;
+test("all 66 existing scenario IDs classified exactly once without changing maturity",()=>{assert.equal(rows.length,66);assert.deepEqual(Object.keys(SCENARIO_DISCIPLINE).sort(),rows.map(s=>s.id).sort());assert.equal(DISCIPLINES.flatMap(d=>filterScenarios(rows,{discipline:d.id})).length,66);assert.deepEqual(["reference","workspace","specified"].map(maturity=>filterScenarios(rows,{maturity}).length),[54,4,8]);});
+test("combined filters and source-driven configurations do not conflate validation",()=>{assert.deepEqual(filterScenarios(rows,{discipline:"customer",sector:"Insurance",query:"repair"}).map(s=>s.id),["INS-005"]);assert.equal(filterScenarios(rows,{query:"FIN-006",maturity:"reference"}).length,0);assert.equal(filterScenarios(rows,{query:"FIN-006",maturity:"specified"}).length,1);assert.equal(filterControls(ENTERPRISE_CONTROLS,{sector:"Insurance"}).length,8);assert.equal(filterControls(ENTERPRISE_CONTROLS,{sector:"Retail & e-commerce"}).length,6);assert.equal(ENTERPRISE_CONTROLS.filter(c=>c.reference).length,5);assert.ok(ENTERPRISE_CONTROLS.every(c=>!c.reference||rows.some(s=>s.id===c.reference)));});
