@@ -18,7 +18,7 @@ jobs:
       MK_READINESS_REVIEW_HARNESS: fictional-local
       MK_READINESS_REVIEW_CUSTOMER_PREVIEW: '1'
       MK_READINESS_REVIEW_ENGINE: '1.6'
-      MK_READINESS_REVIEW_HARNESS_DIR: ${{ runner.temp }}/mk-fictional-review
+      MK_READINESS_REVIEW_HARNESS_DIR: /tmp/mk-fictional-review
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
