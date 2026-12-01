@@ -311,10 +311,10 @@ export function OrderJourney({
         </aside>
       </div>
 
-      {/* Mobile keeps the amount permanently visible next to the action, which measurably
-          lifts completion in a manual-EFT flow. */}
+      {/* Mobile keeps the amount visible except while the billing address is being edited. */}
+      <style>{`@media (max-width: 767px) { [data-order-journey]:has([data-billing-address-search]:focus-within) [data-order-mobile-action] { display: none; } }`}</style>
       {step !== 3 ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-mk-line bg-mk-paper md:hidden">
+        <div data-order-mobile-action className="fixed inset-x-0 bottom-0 z-30 border-t border-mk-line bg-mk-paper md:hidden">
           <div className="flex min-h-16 items-center justify-between gap-3 px-[18px] pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
             <p className="min-w-0 text-sm leading-tight text-mk-navy">
               <span className="block text-[12px] text-mk-muted">{copy.productLabel}</span>
