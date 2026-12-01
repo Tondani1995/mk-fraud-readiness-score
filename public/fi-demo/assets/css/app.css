@@ -382,3 +382,8 @@ body.app { background: #F3F6F4; }
 @media (min-width: 1440px) { .app-shell { grid-template-columns: 246px minmax(0,1fr); } .investigate { grid-template-columns: minmax(0,1fr) 360px; } }
 @media (max-width: 860px) { .view { gap: 16px; padding-inline: 16px; } .compare { grid-template-columns: 1fr; } .topbar select { max-width: 100%; } .topbar .controls { min-width: 0; flex-wrap: wrap; } .canvas .legend { position: static; border: 0; border-top: 1px solid var(--line); border-radius: 0; } .workspace-note { padding-inline: 16px; } }
 @media (max-width: 420px) { .bar { grid-template-columns: minmax(0,1fr) 76px; } .contrib .row { grid-template-columns: minmax(0,1fr) minmax(50px,1fr) 32px; } .chart-scroll svg { min-width: 390px; } }
+
+/* A pending governance decision is a read-only proposal, not an editable draft. */
+.app input[type="range"]:disabled { opacity: .65; cursor: not-allowed; }
+.app textarea:disabled { background: #F3F6F4; cursor: not-allowed; }
+.app .btn:disabled { opacity: .55; cursor: not-allowed; }

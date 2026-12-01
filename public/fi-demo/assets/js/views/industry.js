@@ -22,12 +22,12 @@ const CONTEXT = {
 const fmt = (v, unit) => (v === null || v === undefined ? "Not recorded" : unit === "ZAR" ? money(v) : unit === "points" ? `${v.toLocaleString("en-ZA")} points` : String(v));
 
 export async function render(el, r, ctx) {
-  const key = LABS[r.query.get("lab")] ? r.query.get("lab") : "refunds";
+  const key = Object.hasOwn(LABS,r.query.get("lab")) ? r.query.get("lab") : "refunds";
   const spec = LABS[key], text = LAB_TEXT[key];
   const dataset = await ctx.load(`industry/${spec.sector}.json`);
   const T = dataset.tables, labels = dataset.labels || {};
   const name = (k) => labels[k]?.name || k, type = (k) => labels[k]?.type || "";
-  const st = { stage: Math.min(3, Math.max(0, +(r.query.get("step") || 1) - 1)), threshold: spec.threshold, external: true, active: null, table: LAB_TABLES[key][0] };
+  const st = { stage: Math.min(3, Math.max(0, (Number.isFinite(Number(r.query.get("step"))) ? Math.round(Number(r.query.get("step"))) : 1) - 1)), threshold: spec.threshold, external: true, active: null, table: LAB_TABLES[key][0] };
 
   function evidenceCard(res, row) {
     if (!row) return `<div class="panel lab-card"><h2>Evidence</h2><p class="muted small">Select an event to see its evidence.</p></div>`;

@@ -62,8 +62,14 @@ function parse() {
   return { name: Object.hasOwn(VIEWS,name) ? name : "overview", arg: rest.map(safeDecode).join("/") || null, query: new URLSearchParams(query || "") };
 }
 
-let current = null;
+let current = null, routing = false, requested = false;
 async function route() {
+  requested = true;
+  if (routing) return;
+  routing = true;
+  try { while (requested) { requested = false; await renderRoute(); } } finally { routing = false; }
+}
+async function renderRoute() {
   const r = parse();
   document.querySelectorAll("#railNav a").forEach((a) => {
     if (a.dataset.route === r.name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
@@ -73,9 +79,10 @@ async function route() {
   document.getElementById("railNav").classList.remove("open");
   toggle.setAttribute("aria-expanded","false");
   view.setAttribute("aria-busy", "true");
-  const key = `${r.name}/${r.arg || ""}`;
+  const key = `${r.name}/${r.arg || ""}?${r.query.toString()}`;
   try {
     if (current && current.cleanup) current.cleanup();
+    current = null;
     const mod = await VIEWS[r.name]();
     current = (await mod.render(view, r, ctx)) || null;
   } catch (err) {
@@ -86,5 +93,6 @@ async function route() {
   if (route.last !== key) { view.focus({ preventScroll: true }); window.scrollTo(0, 0); ctx.announce(`${TITLES[r.name]} loaded`); }
   route.last = key;
 }
+document.querySelector(".skip")?.addEventListener("click", e=>{e.preventDefault();view.focus();});
 window.addEventListener("hashchange", route);
 route();

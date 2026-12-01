@@ -189,7 +189,7 @@ export function mountHero(root, h) {
   // Once the visitor takes control, the automatic sequence never resumes on its own.
   let userTook = false;
   buttons.forEach((b) => b.addEventListener("click", () => { userTook = true; clearTimeout(timer); set(+b.dataset.stage); }, listenerOptions));
-  root.querySelector("#discReplay").addEventListener("click", () => play(), listenerOptions);
+  root.querySelector("#discReplay").addEventListener("click", () => {userTook=true;clearTimeout(startTimer);play();}, listenerOptions);
   set(reduce ? 3 : 0, false);
   if (!reduce) {
     io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); startTimer = setTimeout(() => { if (!userTook) play(); }, 400); } }, { threshold: 0.35 });

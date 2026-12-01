@@ -141,12 +141,13 @@ export function renderSVG(svg, state, ix) {
     const n = ix.nodes.get(id), p = state.pos.get(id);
     if (!n || !p) continue;
     const r = 17;
-    const alerted = n.alerts && n.alerts.length;
+    const alertCount = (n.alerts||[]).filter(id=>!state.openAlertIds||state.openAlertIds.has(id)).length;
+    const alerted = alertCount>0;
     const fill = id === focal ? "#D4E6DD" : n.shared_infrastructure ? "#F1F4F7" : n.employee ? "#EDF6F4" : "#FFFFFF";
     const stroke = n.shared_infrastructure ? "#B5C0CC" : alerted ? "#2F6B64" : "#1D3658";
     const cls = ["node"]; if (id === selected) cls.push("sel"); if (pathNodes.has(id)) cls.push("path");
     const label = n.label.length > 26 ? n.label.slice(0, 24) + "…" : n.label;
-    html += `<g class="${cls.join(" ")}" data-id="${esc(id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" ${state.interactive === false ? 'role="img"' : `tabindex="0" role="button" aria-pressed="${id===selected}"`} aria-label="${esc(TYPE_LABEL[n.type] || n.type)}: ${esc(n.label)}${alerted ? `, linked to ${n.alerts.length} alert(s)` : ""}"><title>${esc(n.label)} · ${esc(TYPE_LABEL[n.type] || n.type)}</title>`;
+    html += `<g class="${cls.join(" ")}" data-id="${esc(id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" ${state.interactive === false ? 'role="img"' : `tabindex="0" role="button" aria-pressed="${id===selected}"`} aria-label="${esc(TYPE_LABEL[n.type] || n.type)}: ${esc(n.label)}${alerted ? `, linked to ${alertCount} open alert(s)` : ""}"><title>${esc(n.label)} · ${esc(TYPE_LABEL[n.type] || n.type)}</title>`;
     if (alerted) html += `<circle r="${r + 6}" fill="none" stroke="#A9D4CE" stroke-width="3"/>`;
     html += `<circle r="${r}" class="ring" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/><path class="entity-glyph" d="${entityIcon(n.employee && n.type === "person" ? "employee" : n.type)}" transform="translate(-12 -12)" aria-hidden="true"/>`;
     html += `<text class="node-label" y="${r + 16}" text-anchor="middle">${esc(label)}</text></g>`;

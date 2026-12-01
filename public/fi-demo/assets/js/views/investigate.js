@@ -36,7 +36,7 @@ export async function render(el, r, ctx) {
       <div class="panel"><h2>Relationships shown</h2>
         <div class="checks">${Object.entries(CATEGORY_LABEL).map(([k, v]) => `<label><input type="checkbox" data-cat="${k}" ${st.f.categories.has(k) ? "checked" : ""}> ${v}</label>`).join("")}
           <label><input type="checkbox" id="vonly"> Verified relationships only</label><label><input type="checkbox" id="infra"> Show shared infrastructure</label></div>
-        <div class="field" style="margin-top:12px"><label for="asof">Network as at <b id="asofLabel"></b></label><input class="range" id="asof" type="range" min="0" max="100" value="100" aria-describedby="asofHint"><span class="hint" id="asofHint">Historical view includes only relationships and transaction rows known by the selected day. Dates are day-level in this demonstration.</span></div>
+        <div class="field" style="margin-top:12px"><label for="asof">Network as at <b id="asofLabel"></b></label><input class="range" id="asof" type="range" min="0" max="9" step="1" value="9" aria-describedby="asofHint"><span class="hint" id="asofHint">Historical view includes only relationships and transaction rows known by the selected day. Choose one of ten reference dates. Entities already opened remain on the canvas; only eligible relationships are shown.</span></div>
       </div>
       <div class="panel profile" id="profile"></div>
       <div class="panel"><details><summary>Visible relationships as a table</summary><div id="graphTable" class="tablewrap"></div></details></div>
@@ -50,7 +50,7 @@ export async function render(el, r, ctx) {
   const svg = el.querySelector("#g");
   const dates = ["2019-01-01", "2021-01-01", "2022-04-01", "2024-01-01", "2025-06-01", "2026-06-01", "2026-09-01", "2026-10-01", "2026-11-01", "2026-12-01"];
   const asof = el.querySelector("#asof");
-  const asofDate = () => dates[Math.round((asof.value / 100) * (dates.length - 1))];
+  const asofDate = () => dates[Math.max(0,Math.min(dates.length-1,Math.round(Number(asof.value))))];
 
   function recompute(relayout = true) {
     st.f.asOf = asofDate();
@@ -68,6 +68,7 @@ export async function render(el, r, ctx) {
     profile(st.selected);
   }
   function draw() {
+    st.openAlertIds = new Set(alerts.filter(a=>(ctx.override("alert",a.id).status||a.status)!=="Closed").map(a=>a.id));
     renderSVG(svg, st, IX);
     const hidden = [...st.visible].reduce((s, id) => s + neighbours(IX, id, st.f).filter((e) => !st.visible.has(other(e, id))).length, 0);
     el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} more available`;
