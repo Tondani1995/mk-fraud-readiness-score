@@ -321,7 +321,7 @@
 .review-spatial-entry .review-question-stage{min-width:0;}
 .review-response-canvas{margin:20px 0 0;min-width:0;padding:0;border:0;}
 .review-response-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
-.review-response-grid .review-option{border-radius:var(--mk-radius-card,16px);min-height:74px;min-width:0;overflow-wrap:anywhere;}
+.review-response-grid .review-option{position:relative;border-radius:var(--mk-radius-card,16px);min-height:74px;min-width:0;overflow-wrap:anywhere;}
 .review-response-grid .review-uncertain{grid-column:1/-1;border-style:dashed;}
 .review-response-grid .review-option:has(input:focus-visible){outline:3px solid var(--mk-muted);outline-offset:3px;}
 @container (min-width:540px){.review-response-grid[data-wide=true]{grid-template-columns:repeat(2,minmax(0,1fr));}}
@@ -358,8 +358,10 @@
  .review-spatial-entry .domain-completion{position:static;max-height:none;padding:12px 14px;}
  .review-spatial-entry .domain-completion-title{display:none;}
  .review-spatial-entry .domain-completion ol{display:flex;overflow:auto;gap:8px;scrollbar-width:thin;}
- .review-spatial-entry .domain-completion li{flex:none;align-items:center;padding:6px;border-radius:10px;}
- .review-spatial-entry .domain-completion li:not([data-current=true])>div{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+ .review-spatial-entry .domain-completion li{position:relative;flex:none;align-items:center;padding:6px;border-radius:10px;max-width:100%;}
+ .review-spatial-entry .domain-completion li:not([data-current=true])>div{position:absolute;inset:0 auto auto 0;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+ .review-spatial-entry .domain-completion ol{position:relative;min-width:0;max-width:100%;}
+ .review-spatial-entry .domain-completion li[data-current=true]>div{min-width:0;overflow-wrap:anywhere;}
  .review-spatial-entry .domain-completion li[data-current=true]{padding:6px 10px;}
  .review-spatial-entry .domain-completion li small{display:none;}
  .review-spatial-entry .question-instrument,.review-start-card,.review-answer-history,.review-completion .question-instrument{padding:20px 16px;}
