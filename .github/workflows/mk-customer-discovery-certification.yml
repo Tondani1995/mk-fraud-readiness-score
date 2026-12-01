@@ -6,6 +6,7 @@ on:
       - 'src/components/commercial/**'
       - 'src/app/score/**'
       - 'src/lib/commercial/**'
+      - 'next.config.mjs'
       - 'src/app/sitemap.ts'
       - 'src/app/robots.ts'
       - 'src/app/(website)/risk-intelligence/**'
