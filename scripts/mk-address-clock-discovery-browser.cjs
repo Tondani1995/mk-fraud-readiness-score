@@ -34,8 +34,8 @@ const out='tmp/mk-address-clock-discovery';fs.mkdirSync(out,{recursive:true});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.equal(errors.length,0);
    results.push({billing:tier,width,keyboard:true,manual:true,failureFallback:true});await page.close();
   }
-  for(const org of ['northvale','meridian','asterline']){
-   const page=await browser.newPage({viewport:{width:1440,height:900}});
+  for(const org of ['northvale','meridian','asterline']) for(const width of [390,1440]){
+   const page=await browser.newPage({viewport:{width,height:900}});
    await page.goto(base+'/fi-demo/workspace.html?org='+org+'#/overview');
    const clock=page.locator('#asOf');await clock.waitFor();await page.waitForFunction(()=>/^Decision time .* SAST$/.test(document.querySelector('#asOf').textContent));
    const first=await clock.textContent();
@@ -43,7 +43,8 @@ const out='tmp/mk-address-clock-discovery';fs.mkdirSync(out,{recursive:true});
    const current=await clock.textContent();
    const expected=await page.evaluate(async()=>{const {viewingDecisionTime}=await import('/fi-demo/assets/js/lib/decision-time.js');return [viewingDecisionTime(),viewingDecisionTime(new Date(Date.now()-1000)),viewingDecisionTime(new Date(Date.now()-2000))]});
    assert.ok(expected.includes(current),'clock not current: '+current);
-   results.push({org,clock:current,advances:true});await page.close();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'workspace horizontal overflow at '+org+' '+width);
+   results.push({org,width,clock:current,advances:true});await page.close();
   }
   const sitemap=await (await fetch(base+'/sitemap.xml')).text();assert.match(sitemap,/<loc>https:\/\/www\.mkfraud\.co\.za\/risk-intelligence<\/loc>/);assert.doesNotMatch(sitemap,/risk-intelligence\/workspace/);
   const robots=await(await fetch(base+'/robots.txt')).text();for(const path of ['/review','/score','/fi-demo/','/risk-intelligence/workspace'])assert.ok(robots.includes('Disallow: '+path));
