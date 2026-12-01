@@ -324,3 +324,32 @@
 
 /* Commercial decision journey: restrained surfaces, aligned evidence outputs. */
 .mk-fi-product .commercial-proof{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px;border:1px solid #D4E1DB;background:#F5F8F6;border-radius:18px;padding:clamp(20px,3vw,34px);margin-top:32px;align-items:start}.mk-fi-product .commercial-proof h3{font-size:clamp(1.2rem,2vw,1.65rem);line-height:1.45;margin:10px 0}.mk-fi-product .commercial-deliverables{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mk-fi-product .commercial-deliverables>div{display:grid;gap:8px;border:1px solid #D4E1DB;border-radius:12px;padding:16px;background:#FCFDFC;align-content:start}.mk-fi-product .commercial-deliverables span{font-size:.8125rem;color:#465862;line-height:1.65}.mk-fi-product .commercial-portfolio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-top:28px;margin-top:28px;border-top:1px solid #D7E2DE}.mk-fi-product .commercial-portfolio>div{display:grid;gap:8px;align-content:start}.mk-fi-product .commercial-portfolio h3{font-size:1.0625rem}.mk-fi-product .commercial-portfolio a{color:inherit;text-underline-offset:4px}.mk-fi-product .commercial-portfolio p{margin:0}.mk-fi-product .commercial-proof .eyebrow,.mk-fi-product .commercial-portfolio .eyebrow{color:#356760}@media(max-width:860px){.mk-fi-product .commercial-proof{grid-template-columns:1fr;gap:20px}.mk-fi-product .commercial-portfolio{grid-template-columns:1fr;gap:18px}}@media(max-width:540px){.mk-fi-product .commercial-deliverables{grid-template-columns:1fr}}
+
+/* Narrow viewport: let catalogue content shrink and wrap rather than widen the page. */
+@media (max-width:760px) {
+  .mk-fi-product .hero, .mk-fi-product .steps, .mk-fi-product .roles,
+  .mk-fi-product .models, .mk-fi-product .pattern, .mk-fi-product .library-grid,
+  .mk-fi-product .split, .mk-fi-product .form, .mk-fi-product .principle,
+  .mk-fi-product .journey, .mk-fi-product .commercial-proof,
+  .mk-fi-product .commercial-portfolio, .mk-fi-product .risk-discipline-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .mk-fi-product .proof {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .mk-fi-product .hero > *, .mk-fi-product .pattern > *,
+  .mk-fi-product .library-disclosure, .mk-fi-product .library-body,
+  .mk-fi-product .library-summary-copy, .mk-fi-product .risk-discipline-card,
+  .mk-fi-product .risk-discipline-card span, .mk-fi-product .library-tools .field,
+  .mk-fi-product .model, .mk-fi-product .commercial-deliverables > div {
+    min-width:0;
+  }
+  .mk-fi-product .pattern .ex .chip, .mk-fi-product .scn .chip {
+    max-width:100%; white-space:normal; overflow-wrap:anywhere;
+  }
+  .mk-fi-product .risk-discipline-card span, .mk-fi-product .library-summary-copy,
+  .mk-fi-product .proof span {overflow-wrap:anywhere;}
+  .mk-fi-product .library-pagination {flex-wrap:wrap;}
+  .mk-fi-product .library-pagination .btn {min-width:0;}
+}
+@media (max-width:540px) {
+  .mk-fi-product .commercial-deliverables {grid-template-columns:minmax(0,1fr);}
+}
