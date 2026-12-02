@@ -4,7 +4,7 @@ Candidate branch: `fix/risk-intelligence-36-review`, based on `0bf0294275961ebdf
 
 ## Calculation and governance checks
 
-59 Node 24 source/regression tests passed across the Risk Intelligence integration, Northvale, Meridian, Asterline, catalogue, methodology, release, remediation and clock/address suites. The added adverse cases cover input permutation, different-ID business-key conflicts, invalid scalar/date/account fields, cumulative entitlement and reversals, coverage reconciliation, missing financial lineage, minor-unit arithmetic, evidence-gathering effort, independent closure/reopening, explicit case referral and safe export content. The source fixtures remain unchanged.
+61 Node 24 source/regression tests passed across the Risk Intelligence integration, Northvale, Meridian, Asterline, catalogue, methodology, release, remediation and clock/address suites. The added adverse cases cover input permutation, different-ID business-key conflicts, invalid scalar/date/account fields, cumulative entitlement and reversals, coverage reconciliation, missing financial lineage, minor-unit arithmetic, evidence-gathering effort, independent closure/reopening, explicit case referral and safe export content. The source fixtures remain unchanged.
 
 The legacy sector decision helpers now use the same evidence/ownership-aware reducer as their UI. Additional CUA checks verified actual case creation and membership, independent closure and reopening, quality ownership, branded export, global reset, replay reload, 14-way search ambiguity, keyboard focus and honest mapping-review state.
 
@@ -25,3 +25,5 @@ The local compiled product page and Northvale guided review were inspected at 37
 ## Production boundary
 
 This candidate has not been merged into main or deployed to production. No client data, payment, enquiry submission, access policy, database or external notification was changed during the review. Public demonstrations store decisions only in the browser session. A clean candidate does not certify production authentication, tenant isolation, immutable audit storage, client performance or the owner's 9.5 acceptance.
+
+The final pack also leads with a computed management diagnosis, priority review agenda and quality actions, followed by the evidence register and a disclosed machine-readable appendix. Regression tests reconcile its 158/162 assessed population, four quality groups and non-monetary units. Referral guards prevent reusing a closed or pending case to bypass controlled reopening.

@@ -7,7 +7,7 @@ import {assessInsurance} from '../public/fi-demo/assets/js/lib/insurance-enterpr
 import {integrateMethodology,mergeSourceTables} from '../public/fi-demo/assets/js/lib/enterprise-methodology.js';
 import {indexBy,amountEqual,excess,validDate} from '../public/fi-demo/assets/js/lib/data-integrity.js';
 import {dedupedExposure,slaStatus} from '../public/fi-demo/assets/js/lib/reconcile.js';
-import {reviewDecision,mergeCaseDefinitions,mergeSectorCases} from '../public/fi-demo/assets/js/lib/review-workflow.js';
+import {reviewDecision,mergeCaseDefinitions,mergeSectorCases,canReceiveReferral} from '../public/fi-demo/assets/js/lib/review-workflow.js';
 import {simulate,route} from '../public/fi-demo/assets/js/lib/decision.js';
 import {managementPack} from '../public/fi-demo/assets/js/lib/evidence-pack.js';
 const read=p=>readFileSync(p,'utf8'),fixture=n=>JSON.parse(read('public/fi-demo/data/industry/'+n+'.json')),clone=structuredClone;
@@ -63,4 +63,11 @@ test('management diagnosis reconciles coverage and keeps non-monetary measures s
  const html=managementPack({organisation:'Meridian',alerts:p.alerts,coverage:p.assessments.map(a=>({key:a.key,...a.coverage})),quality:[{key:'payments',id:'PAY-QUALITY',issue:'Missing entitlement',owner:'AN-01',due:'2026-12-04'}]});
  for(const phrase of ['The management decision','18 open review candidates','158 of 162 event groups','4 require data-quality review','Priority review agenda','5000 points','18 units','Missing entitlement','Evidence register'])assert.ok(html.includes(phrase),phrase);
  assert.ok(!html.includes('STANDARD_HUMAN_REVIEW'));assert.ok(!html.includes('R5000 points'));
+});
+
+test('case referral cannot reopen a closed case or replace a pending review',()=>{
+ assert.equal(canReceiveReferral({status:'Closed'}),false);
+ assert.equal(canReceiveReferral({status:'Pending supervisory review'}),false);
+ assert.equal(canReceiveReferral({status:'In review',pending:{by:'AN-03'}}),false);
+ assert.equal(canReceiveReferral({status:'New'}),true);
 });

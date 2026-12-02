@@ -1,4 +1,4 @@
-import {mergeCaseDefinitions} from "./lib/review-workflow.js";
+import {mergeCaseDefinitions,canReceiveReferral} from "./lib/review-workflow.js";
 // Workspace shell: hash router, role, session audit trail and shared helpers.
 import { load } from "./lib/data.js";
 import { viewingDecisionTime } from "./lib/decision-time.js";
@@ -40,7 +40,9 @@ export const ctx = {
   override(kind,id){return ctx.overrides[`${kind}:${id}`]||{};},
   referAlert(alertId,{caseId,title,owner,due,rationale}){
     const id=caseId||"MKRI-"+org.id.toUpperCase()+"-"+alertId.replace(/[^A-Za-z0-9-]/g,"-");
-    if(!caseId){ctx.setOverride("case",id,{status:"New",owner,due,definition:{id,title:"Review: "+(title||alertId),owner,supervisor:"SV-01",opened:new Date().toISOString().slice(0,10),alerts:[alertId],hypothesis:rationale,history:[],proposed_action:{text:"Review the linked evidence and establish next steps.",status:"No proposal",proposed_by:owner,requires:"Independent review for consequential decisions"}}});}
+    const previous=ctx.override("case",id);if(!canReceiveReferral(previous))return null;
+    if(!caseId&&!previous.definition){ctx.setOverride("case",id,{status:"New",owner,due,definition:{id,title:"Review: "+(title||alertId),owner,supervisor:"SV-01",opened:new Date().toISOString().slice(0,10),alerts:[alertId],hypothesis:rationale,history:[],proposed_action:{text:"Review the linked evidence and establish next steps.",status:"No proposal",proposed_by:owner,requires:"Independent review for consequential decisions"}}});}
+    else ctx.setOverride("case",id,{owner,due});
     ctx.record({object:id,action:"Alert referred to case",rationale,alertId,owner,due});return id;
   },
   isSupervisor(){return ctx.role.startsWith("SV");},
