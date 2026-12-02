@@ -58,3 +58,9 @@ test('25 and 28: referrals link the receiving case, while unrelated control matc
 test('9, 26 and 34: management pack escapes content, contains provenance, ownership and limitations',()=>{
  const html=managementPack({organisation:'<script>unsafe</script>',alerts:[{id:'a',refs:['source:1'],status:'Assigned',owner:'AN-01',due:'2026-12-03'}],audit:[{action:'review',by:'AN-01',rationale:'<b>example</b>'}]});assert.ok(!html.includes('<script>unsafe'));for(const text of ['source:1','AN-01','2026-12-03','not confirmed losses','&lt;b&gt;example'])assert.ok(html.includes(text));
 });
+test('management diagnosis reconciles coverage and keeps non-monetary measures separate',()=>{
+ const p=integrateMethodology(retailPortfolio(base,ext),RETAIL_RULES,mergeSourceTables(base.tables,ext.tables));
+ const html=managementPack({organisation:'Meridian',alerts:p.alerts,coverage:p.assessments.map(a=>({key:a.key,...a.coverage})),quality:[{key:'payments',id:'PAY-QUALITY',issue:'Missing entitlement',owner:'AN-01',due:'2026-12-04'}]});
+ for(const phrase of ['The management decision','18 open review candidates','158 of 162 event groups','4 require data-quality review','Priority review agenda','5000 points','18 units','Missing entitlement','Evidence register'])assert.ok(html.includes(phrase),phrase);
+ assert.ok(!html.includes('STANDARD_HUMAN_REVIEW'));assert.ok(!html.includes('R5000 points'));
+});
