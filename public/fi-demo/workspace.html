@@ -10,6 +10,7 @@
 <link rel="preload" href="/fonts/poppins-regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/dialog.css">
 </head>
 <body class="app">
 <a class="skip" href="#view">Skip to content</a>
@@ -18,7 +19,7 @@
     <a class="logo" href="/risk-intelligence" aria-label="MK Risk Intelligence overview page"><img src="assets/img/MK_logo_palette_variant_001030_1D3658.svg" alt="MK Fraud Insights" width="128" height="35"></a>
     <span class="product">Risk Intelligence</span>
     <button class="btn small menu-toggle" id="railToggle" aria-expanded="false" aria-controls="railNav">Menu</button>
-    <nav id="railNav" aria-label="Workspace sections"><a href="#/walkthrough" data-route="walkthrough">Guided evidence review</a>
+    <nav id="railNav" aria-label="Workspace sections">
       <a href="#/overview" data-route="overview"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 17V9M8 17V4M13 17v-6M18 17V7"/></svg>Executive view</a>
       <a href="#/alerts" data-route="alerts"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h9"/></svg>Alert queue</a>
       <a href="#/investigate" data-route="investigate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="5" cy="14" r="2.5"/><circle cx="15" cy="5" r="2.5"/><circle cx="15" cy="15" r="2.5"/><path d="M7 13l6-6M7.5 14.5h5"/></svg>Investigate</a>
@@ -26,6 +27,7 @@
       <a href="#/strategy" data-route="strategy"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4v12M10 4v12M16 4v12"/><circle cx="4" cy="8" r="2" fill="#E9F0EC"/><circle cx="10" cy="13" r="2" fill="#E9F0EC"/><circle cx="16" cy="6" r="2" fill="#E9F0EC"/></svg>Strategy &amp; policy</a>
       <a href="#/industry" data-route="industry"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="5" cy="10" r="2.5"/><circle cx="15" cy="5" r="2.5"/><circle cx="15" cy="15" r="2.5"/><path d="M7 9l6-3M7 11l6 3"/></svg>Industry investigations</a>
       <a href="#/library" data-route="library"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 3h9l3 3v11H4z M7 8h6M7 11h6M7 14h4"/></svg>Scenario library</a>
+      <button id="openWorkspaceGuide" class="btn secondary small" type="button" aria-haspopup="dialog" aria-controls="workspaceGuide">Quick guide</button>
     </nav>
     <div class="foot"><details><summary>Reset demonstration</summary><p>Clears fictional decisions and roles across all three demonstrations in this tab. No client data is affected.</p><label class="check"><input id="resetConfirm" type="checkbox"> Reset fictional session decisions</label><button id="resetDemo" class="btn secondary small" type="button" disabled>Reset demonstration</button></details><a href="/risk-intelligence">Back to product overview</a><a href="/risk-intelligence#engage">Discuss a proof of value</a></div>
   </aside>
@@ -37,6 +39,17 @@
     <main class="view" id="view" tabindex="-1" aria-busy="true"><p class="muted">Opening the intelligence workspace…</p></main><footer class="workspace-note">Fictional organisations and synthetic records. Decisions are limited to this browser session; use example details only.</footer>
   </div>
 </div>
+<dialog id="workspaceGuide" class="mk-modal" aria-labelledby="workspaceGuideTitle" aria-describedby="workspaceGuideIntro">
+  <div class="mk-modal-head"><div><p class="eyebrow">Optional help</p><h2 id="workspaceGuideTitle">Explore this workspace</h2></div><button class="mk-modal-close" type="button" data-close-dialog aria-label="Close quick guide">Close</button></div>
+  <p id="workspaceGuideIntro">Start with the executive view, then open an exception or relationship that interests you.</p>
+  <div class="guide-links">
+    <a href="#/alerts" data-dialog-initial><strong>Review exceptions</strong><span>Inspect the source evidence and assign the next review.</span></a>
+    <a href="#/investigate"><strong>Explore connections</strong><span>Trace recorded relationships and their supporting records.</span></a>
+    <a href="#/cases"><strong>Review cases</strong><span>Follow the evidence, decisions and independent approval.</span></a>
+  </div>
+  <p class="mk-modal-note">These are fictional examples. Values under review are not confirmed losses, and the workspace does not execute adverse actions.</p>
+  <button class="btn secondary small" type="button" data-close-dialog>Back to workspace</button>
+</dialog>
 <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import {bindDialog} from "./lib/dialog.js";
 import { esc, label, PROFILE } from "./lib/format.js";
 import { load } from "./lib/data.js";
 import { mountHero, heroList } from "./hero-native.js";
@@ -7,6 +8,7 @@ import {DISCIPLINES,VALIDATION_TIERS,disciplineFor,validationTier,filterScenario
 
 export function mountProduct(root) {
 const controller = new AbortController();
+const disposeChooser=bindDialog(root.querySelector("#demoChooser"),root.querySelectorAll("[data-open-demo]"));
 let disposed = false, heroCleanup = null;
 const $ = (id) => root.querySelector(`#${id}`);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -83,6 +85,6 @@ libObs.observe($("libraryDisclosure"));
 libObs.observe($("patternList"));
 
 
-return () => { disposed = true; controller.abort(); libObs.disconnect(); heroCleanup?.(); };
+return () => { disposed = true; controller.abort(); disposeChooser(); libObs.disconnect(); heroCleanup?.(); };
 }
 window.mkFiMountProduct = mountProduct;
