@@ -39,7 +39,7 @@ const out='tmp/mk-address-clock-discovery';fs.mkdirSync(out,{recursive:true});
   for(const org of ['northvale','meridian','asterline']) for(const width of [390,1440]){
    const page=await browser.newPage({viewport:{width,height:900}});
    await page.goto(base+'/fi-demo/workspace.html?org='+org+'#/overview');
-   const clock=page.locator('#asOf');await clock.waitFor();await page.waitForFunction(()=>/^Decision time .* SAST$/.test(document.querySelector('#asOf').textContent));
+   const clock=page.locator('#asOf');await clock.waitFor();await page.waitForFunction(()=>/^Viewing time .* SAST$/.test(document.querySelector('#asOf').textContent));
    const first=await clock.textContent();
    await page.waitForFunction(v=>document.querySelector('#asOf').textContent!==v,first,{timeout:5000});
    const current=await clock.textContent();
