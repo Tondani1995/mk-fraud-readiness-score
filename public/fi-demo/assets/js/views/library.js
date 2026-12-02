@@ -54,7 +54,7 @@ export async function render(el, r, ctx) {
     <dt>Detection policy</dt><dd>${esc(label(PROFILE, spec.policy.profile))} · weights ${Object.entries(spec.policy.weights).map(([k, v]) => `${FAMILY[k]} ${v}`).join(", ")} · urgent at ${spec.policy.urgent_threshold}</dd><dt>Status</dt><dd>${esc(spec.maturity)}</dd></dl></div>`;
   if (!spec.conditions) {
     const viaOrg = ["PRC-006", "HR-001", "PRC-007", "FIN-008"].includes(spec.id);
-    det.innerHTML = head + `<div class="panel small revision"><details><summary>Evidence and policy revision identifiers</summary><p>Dataset SHA-256: ${esc(datasetRevision)}</p><p>Reference policy SHA-256: ${esc(referenceRevision)}</p><p>These content fingerprints identify the supplied fixture and policy; they are not signatures or production validation.</p></details></div>` + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="/fi-demo/workspace.html?org=northvale#/alerts">See the Northvale alert queue</a>.` : "Specification only. This scenario has not yet completed reference testing; it is not a validated detection capability."}</p></div>`;
+    det.innerHTML = head + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="/fi-demo/workspace.html?org=northvale#/alerts">See the Northvale alert queue</a>.` : "Specification only. This scenario has not yet completed reference testing; it is not a validated detection capability."}</p></div>`;
     return;
   }
   const doc = await ctx.load(`library/${id}.json`);
@@ -63,7 +63,7 @@ export async function render(el, r, ctx) {
   const sourceRevisions=Object.fromEntries((doc.source_table||[]).map((x,i)=>[x.condition,sourceHashes[i]]));
   const requestedExercise=r.query.get("exercise")??sourceReplayCondition(r.query.get("condition")||"corroborated")??"";
   const mismatch=revisionMismatch(r.query,{dataset:datasetRevision,policy:referenceRevision,exercise_policy:sourceRevisions[requestedExercise]||""});
-  if(mismatch){el.innerHTML=`<div class="panel"><h1>Requested evidence revision unavailable</h1><p>The saved ${esc(mismatch)} revision does not match the records available in this deployment. No replacement result has been calculated.</p><p>Requested revision: ${esc(r.query.get(mismatch))}</p><a href="#/library/${esc(id)}">Open the current reference explicitly</a></div>`;return;}
+  if(mismatch){el.innerHTML=`<div class="panel revision"><h1>Requested evidence revision unavailable</h1><p>The saved ${esc(mismatch)} revision does not match the records available in this deployment. No replacement result has been calculated.</p><p>Requested revision: ${esc(r.query.get(mismatch))}</p><a href="#/library/${esc(id)}">Open the current reference explicitly</a></div>`;return;}
 
   let ci = conds.findIndex((c) => c.condition === (r.query.get("condition") || "corroborated"));
   if (ci < 0) ci = 0;
