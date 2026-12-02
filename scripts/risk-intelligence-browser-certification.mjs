@@ -80,6 +80,22 @@ try{
  console.log("MK investigation timings "+JSON.stringify(interactionTimings));
  const ids=JSON.parse(await readFile("public/fi-demo/data/library/index.json","utf8")).scenarios.map(x=>x.id);
  for(const id of ids)await run("scenario/"+id,async()=>{await open("northvale","library/"+id);check(await page.locator("#detail h2").count()>0,"scenario "+id);if(["PRC-002","RTL-001","INS-001"].includes(id))await capture("scenario-"+id);});
+ await run('replay, policy identity and invalid scenario',async()=>{
+  await open('northvale','library/PRC-002?condition=missing_baseline&stage=3');
+  check(await page.locator('#cond option:checked').innerText()==='Missing baseline','selected evidence condition');
+  await page.locator('[data-stage="1"]').click();await page.reload();await ready();check(await page.locator('[data-stage="1"]').getAttribute('aria-pressed')==='true','stage survives reload');check(await page.locator('#cond option:checked').innerText()==='Missing baseline','condition survives reload');
+  await page.locator('[data-stage="3"]').click();await page.locator('#sourceExercise').selectOption('corroborated');await page.reload();await ready();check(await page.locator('#sourceExercise').inputValue()==='corroborated','source exercise survives reload');
+  const source=await page.locator('#src').innerText();check(source.includes('MKFI-PRC-002-v0.4')&&source.includes('primary 35')&&source.includes('recurrence 0'),'source policy identity');check(source.includes('Reference specification policy'),'separate reference identity');
+  await open('northvale','library/UNKNOWN');check((await page.locator('#view').innerText()).includes('Scenario not found'),'invalid scenario no substitution');
+ });
+ await run('ambiguous entity choice, expansion focus and proposed mapping',async()=>{
+  await open('northvale','investigate');await page.locator('#q').fill('Pieter');await page.getByRole('button',{name:'Open',exact:true}).click();check(await page.locator('[data-search-entity]').count()===14,'all 14 search matches offered');
+  await page.locator('[data-search-entity]').first().click();await page.locator('#exp').press('Enter');check(await page.evaluate(()=>document.activeElement?.id)==='exp','expansion retains focus');
+  await page.locator('#er-SM-AMBIG').fill('Independent record review is needed before applying a revised identity mapping.');await page.getByRole('button',{name:'Record same-party review',exact:true}).click();const text=await page.locator('#erq').innerText();check(text.includes('Confirmed for mapping review')&&text.includes('Mapping application remains pending'),'review does not assert applied merge');
+ });
+ await run('standalone branded management evidence export',async()=>{
+  await open('asterline','overview');const waiting=page.waitForEvent('download');await page.getByRole('button',{name:'Download management evidence pack',exact:true}).click();const download=await waiting,html=await readFile(await download.path(),'utf8');check(html.includes('@font-face')&&html.includes('data:image/svg+xml;base64,'),'embedded brand assets');check(html.includes('Accountable review')&&html.includes('not confirmed losses'),'pack accountability and limitations');
+ });
  await run("role and organisation isolation",async()=>{await open("northvale","overview");await page.locator("#roleSel").selectOption("AN-02");await ready();await Promise.all([page.waitForURL("**org=meridian**"),page.locator("#orgSel").selectOption("meridian")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-03","isolated role");await Promise.all([page.waitForURL("**org=northvale**"),page.locator("#orgSel").selectOption("northvale")]);await ready();check(await page.locator("#roleSel").inputValue()==="AN-02","preserved role");});
  await run("guided buyer entry and organisation isolation",async()=>{
   await page.goto(origin+"/risk-intelligence");await page.getByRole("link",{name:"Choose a demonstration",exact:true}).click();
