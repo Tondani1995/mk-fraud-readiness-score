@@ -14,13 +14,13 @@ This is an implementation register, not a claim of client production certificati
 | 4 | Evidence versus urgency | High materiality prompts separate timing assessment. All review forms offer accountable time-critical escalation without changing evidence points. |
 | 5 | Evidence date versus viewing clock | Current SAST viewing clock and fixed evidence cutoff/cohort scope are shown separately. |
 | 6 | Relevant enquiry journey | Risk Intelligence contact context describes initial scoping, authorised records and a separately priced proof of value. Existing submission and analytics boundaries remain. |
-| 7 | Offer hierarchy and density | Guided decision examples come first; catalogue and operating-model detail use disclosure. The hero graph is moved into a worked example and autoplay removed. Later delivery options are distinguished from the initial offer. |
+| 7 | Offer hierarchy and density | Direct workspace access and an optional organisation picker come first; catalogue and operating-model detail use disclosure. The hero graph is moved into a worked example and autoplay removed. Later delivery options are distinguished from the initial offer. |
 | 8 | Scope and pricing | `engagement-and-pricing.md` specifies scope, dependencies, exclusions, deliverables, acceptance, change control and a quotation worksheet. Approved rates, tax treatment and a signed client quotation remain required; no invented public fee. |
 | 9 | Management evidence pack | Each executive view downloads standalone HTML with embedded MK logo/Poppins, print/PDF styling, coverage, measures, references, owners/deadlines, decisions and limitations. |
 | 10 | Validation framework | `validation-and-outcomes.md`, existing regressions and new adverse-input/workflow regressions cover truth-label design, thresholds, ambiguity, duplicates, cumulative transactions and source lineage. Client holdout evaluation remains an engagement gate. |
 | 11 | Enterprise assurance | Public page and `assurance-and-operations.md` define actual demo limits and evidence required for identity, authorisation, tenant isolation, privacy, retention, incident response, resilience and release. Production controls and client contracts must be implemented/accepted in the chosen deployment. |
 | 12 | Outcome model | Protocol defines adjudicated precision/recall denominators, workload, time to decision, remediation and finance-verified recovery. Current synthetic results are explicitly not client accuracy, savings or recovery evidence. Client observations remain required. |
-| 13 | Guided first journey | Each organisation has five stages: decision, measure, evidence, legitimate explanations and accountable next step, with direct entry into the complete review. |
+| 13 | Optional workspace guidance | Explore opens the executive workspace immediately. Choose a demonstration opens an organisation picker; Quick guide is a short, optional dialog inside the workspace. The former guided page redirects to the executive view. |
 | 14 | Executive priorities and quality ownership | Sector management agenda ranks escalations/priority/deadline; quality groups have assignable reviewers/dates and a visible decision history. Northvale retains its priority and deadline agenda. |
 | 15 | Brand and factual consistency | Navy/white/grey palette, restrained geometry, quieter hero, correct eight-entity/six-system caption and deliberate replay. Meaningful warning/success colours remain. |
 | 16 | Release failures | Current audited AI patch pin reconciled with lock; obsolete route assertions replaced with explicit retirement and surviving security-boundary checks; two fictional session UUID scan findings narrowly classified/excluded. Full-history secret scan retained. |
@@ -48,7 +48,7 @@ This is an implementation register, not a claim of client production certificati
 | 33 | Keyboard expansion | Re-rendered expansion button regains focus; keyboard graph expansion restores the selected node. |
 | 34 | Accessible provenance | Expandable source details expose stable IDs, lineage and full event/available/ingested timestamps; source tables retain ingestion columns. |
 | 35 | Exercise policy transparency | Source replay shows its own policy ID, complete weights, measure and tolerance separately from reference specification policy. Distinct SHA-256 policy identities disambiguate the shared policy ID when weights differ. |
-| 36 | Global demo reset | Explicit confirmation clears all three organisations' demo role, decision, mapping and policy session overrides plus remembered organisation, then returns to the guided default. |
+| 36 | Global demo reset | Explicit confirmation clears all three organisations' demo role, decision, mapping and policy session overrides plus remembered organisation, then returns to the default executive view. |
 
 ## Acceptance still requiring real evidence
 

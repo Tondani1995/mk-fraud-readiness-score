@@ -1,0 +1,24 @@
+html.mk-dialog-open{overflow:hidden}
+.mk-modal{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(680px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:28px;overflow:auto;border:1px solid #E2E8F0;border-radius:8px;background:#FFFFFF;color:#001030;font:inherit;line-height:1.6;box-shadow:0 12px 40px rgba(0,16,48,.12)}
+.mk-modal::backdrop{background:rgba(0,16,48,.42)}
+.mk-modal .mk-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:16px}
+.mk-modal .mk-modal-head>div{min-width:0}
+.mk-modal h2{margin:6px 0 0;font-size:1.5rem;line-height:1.35;font-weight:500;color:#001030}
+.mk-modal p{margin:0;color:#475569;font-size:.9375rem}
+.mk-modal .eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#475569}
+.mk-modal .mk-modal-close{flex-shrink:0;min-height:44px;padding:8px 12px;border:1px solid #E2E8F0;border-radius:6px;background:#FFFFFF;color:#001030;font:inherit;font-size:.875rem;cursor:pointer}
+.mk-modal .mk-modal-close:hover{border-color:#1D3658;background:#F8FAFC}
+.mk-modal .demo-options,.mk-modal .guide-links{margin-top:16px}
+.mk-modal .demo-option{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:104px;padding:18px 8px;border-top:1px solid #E2E8F0;color:#001030;text-decoration:none}
+.mk-modal .demo-option>span:first-child{display:grid;gap:3px;min-width:0}
+.mk-modal .demo-option strong{font-size:1.0625rem;font-weight:500;line-height:1.4}
+.mk-modal .demo-org-name{font-size:.8125rem;color:#475569}
+.mk-modal .demo-option-description{font-size:.875rem;color:#475569;line-height:1.5}
+.mk-modal .demo-option-go{flex-shrink:0;font-size:.8125rem;color:#1D3658}
+.mk-modal .demo-option:hover,.mk-modal .guide-links a:hover{background:#F8FAFC}
+.mk-modal .guide-links a{display:grid;gap:3px;padding:14px 8px;border-top:1px solid #E2E8F0;color:#001030;text-decoration:none}
+.mk-modal .guide-links strong{font-size:1rem;font-weight:500}
+.mk-modal .guide-links span{font-size:.875rem;color:#475569}
+.mk-modal .mk-modal-note{font-size:.8125rem;line-height:1.6;margin:18px 0}
+.mk-modal :focus-visible{outline:2px solid #1D3658;outline-offset:3px;border-radius:4px}
+@media(max-width:540px){.mk-modal{padding:20px}.mk-modal .mk-modal-head{gap:12px}.mk-modal h2{font-size:1.25rem}.mk-modal .demo-option{gap:10px}.mk-modal .demo-option-go{font-size:0}.mk-modal .demo-option-go::after{content:'→';font-size:20px}}

@@ -1,3 +1,4 @@
+import {bindDialog} from "./lib/dialog.js";
 import {mergeCaseDefinitions,canReceiveReferral} from "./lib/review-workflow.js";
 // Workspace shell: hash router, role, session audit trail and shared helpers.
 import { load } from "./lib/data.js";
@@ -52,6 +53,8 @@ const orgSel=document.getElementById("orgSel");
 orgSel.value=org.id;
 orgSel.addEventListener("change",()=>{location.assign(workspaceHref(orgSel.value));});
 document.getElementById("orgMode").textContent=org.mode;
+document.getElementById("workspaceGuideIntro").textContent="Explore "+org.name+". Open an exception or relationship to inspect its evidence.";
+bindDialog(document.getElementById("workspaceGuide"),[document.getElementById("openWorkspaceGuide")]);
 document.getElementById("orgSector").textContent=org.sector;
 document.getElementById("roleControls").hidden=false;
 if(!explicit||explicit!==org.id){const url=new URL(location.href);url.searchParams.set("org",org.id);history.replaceState(null,"",url);}
@@ -77,19 +80,19 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDeci
 
 document.getElementById("evidenceAsOf").textContent=org.id==="northvale"?"Evidence assessed as at 01 Dec 2026, 10:00 SAST":"Evidence scope: supplied 2026 reporting cohorts; no live refresh";
 document.getElementById("resetConfirm").onchange=e=>document.getElementById("resetDemo").disabled=!e.target.checked;
-document.getElementById("resetDemo").onclick=()=>{if(!document.getElementById("resetConfirm").checked)return;try{for(const organisation of Object.values(ORGANISATIONS))for(const kind of ["role","audit","overrides"])sessionStorage.removeItem(sessionKey(organisation,kind));localStorage.removeItem(preferenceKey);}catch{}location.assign(workspaceHref("northvale","walkthrough"));};
+document.getElementById("resetDemo").onclick=()=>{if(!document.getElementById("resetConfirm").checked)return;try{for(const organisation of Object.values(ORGANISATIONS))for(const kind of ["role","audit","overrides"])sessionStorage.removeItem(sessionKey(organisation,kind));localStorage.removeItem(preferenceKey);}catch{}location.assign(workspaceHref("northvale","overview"));};
 
 const VIEWS = {
-  walkthrough:()=>import("./views/walkthrough.js"),
   overview: () => org.id==="northvale"?import("./views/overview.js"):org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/insurance-enterprise.js"), alerts: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/alerts.js"), investigate: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/investigate.js"),
   industry: () => import("./views/industry.js"), cases: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/cases.js"), strategy: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/strategy.js"), library: () => import("./views/library.js"),
 };
-const TITLES = { walkthrough:"Guided evidence review", industry: "Industry investigations", overview: "Executive view", alerts: "Alert queue", investigate: "Investigate", cases: "Cases", strategy: "Strategy and policy", library: "Scenario library" };
+const TITLES = { industry: "Industry investigations", overview: "Executive view", alerts: "Alert queue", investigate: "Investigate", cases: "Cases", strategy: "Strategy and policy", library: "Scenario library" };
 
 function parse() {
   const raw = location.hash.replace(/^#\/?/, "") || "overview";
   const [path, query] = raw.split("?");
   const [name, ...rest] = path.split("/");
+  if(name==="walkthrough"){history.replaceState(null,"",location.pathname+location.search+"#/overview");return {name:"overview",arg:null,query:new URLSearchParams()};}
   return { name: Object.hasOwn(VIEWS,name) ? name : "overview", arg: rest.map(safeDecode).join("/") || null, query: new URLSearchParams(query || "") };
 }
 

@@ -361,3 +361,5 @@
 .mk-fi-product details>summary{cursor:pointer;padding:16px 0;font-weight:500;}
 .mk-fi-product .hero{grid-template-columns:minmax(0,1fr);max-width:960px;padding-block:56px 40px;}
 .mk-fi-product .hero>div:first-child{padding-top:0;}
+
+.mk-fi-product .hero-enquiry{align-self:center;padding-block:10px;font-size:.9375rem;text-underline-offset:4px;}
