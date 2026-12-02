@@ -71,3 +71,9 @@ test('case referral cannot reopen a closed case or replace a pending review',()=
  assert.equal(canReceiveReferral({status:'In review',pending:{by:'AN-03'}}),false);
  assert.equal(canReceiveReferral({status:'New'}),true);
 });
+
+import {contentRevision,revisionMismatch} from '../public/fi-demo/assets/js/lib/revision.js';
+test('32 and 35: replay revisions identify exact policy content and reject silent substitutions',async()=>{
+ const a=await contentRevision({policy_id:'same',weights:{primary:25,graph:25}}),b=await contentRevision({weights:{graph:25,primary:25},policy_id:'same'}),c=await contentRevision({policy_id:'same',weights:{primary:35,graph:25}});
+ assert.equal(a,b);assert.notEqual(a,c);assert.equal(revisionMismatch(new URLSearchParams({policy:a}),{policy:a}),null);assert.equal(revisionMismatch(new URLSearchParams({policy:a}),{policy:c}),'policy');assert.equal(revisionMismatch(new URLSearchParams(),{policy:c}),null);
+});

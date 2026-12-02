@@ -44,10 +44,10 @@ This is an implementation register, not a claim of client production certificati
 | 29 | Honest entity-review state | Same-party decision is “Confirmed for mapping review”; mapping application remains pending and the graph is not labelled merged. |
 | 30 | Unknown scenario | Invalid scenario IDs return “Scenario not found” and do not substitute a default case. |
 | 31 | Ambiguous search | Multiple entity matches require an explicit choice with stable ID/type/context. No silent first match. |
-| 32 | Reproducible replay state | Evidence condition, replay stage and chosen source exercise persist in the URL and survive reload. Source exercise remains distinct from reference condition. |
+| 32 | Reproducible replay state | Evidence condition, replay stage and chosen source exercise persist in the URL and survive reload. Dataset/reference/source policy content hashes identify exact revisions; mismatches return an explicit unavailable state. Source exercise remains distinct from reference condition. |
 | 33 | Keyboard expansion | Re-rendered expansion button regains focus; keyboard graph expansion restores the selected node. |
 | 34 | Accessible provenance | Expandable source details expose stable IDs, lineage and full event/available/ingested timestamps; source tables retain ingestion columns. |
-| 35 | Exercise policy transparency | Source replay shows its own policy ID, complete weights, measure and tolerance separately from reference specification policy. |
+| 35 | Exercise policy transparency | Source replay shows its own policy ID, complete weights, measure and tolerance separately from reference specification policy. Distinct SHA-256 policy identities disambiguate the shared policy ID when weights differ. |
 | 36 | Global demo reset | Explicit confirmation clears all three organisations' demo role, decision, mapping and policy session overrides plus remembered organisation, then returns to the guided default. |
 
 ## Acceptance still requiring real evidence

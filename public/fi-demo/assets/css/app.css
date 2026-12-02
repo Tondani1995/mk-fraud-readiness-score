@@ -595,3 +595,5 @@ body.app { background: #F8FAFC; }
 @media(max-width:860px){.investigate.network-wide .investigation-inspector{grid-template-columns:minmax(0,1fr);}.investigate.network-wide .investigation-canvas>svg{height:560px;}.network-scope-status{padding-inline:12px;}}
 
 #qualityReview:empty{display:none}#qualityReview{margin-top:24px;border-top:1px solid var(--line);padding-top:24px}.walkthrough{max-width:900px}input[type=date]{min-height:44px;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:white}.reset-demo{max-width:28rem}.decision-history{margin-top:24px}.decision-history p,.audit-entries p{overflow-wrap:anywhere}select[multiple]{white-space:normal}.view-head{flex-wrap:wrap}#view{min-width:0}
+
+.revision,.revision p,.kv dd,.relationship-provenance{overflow-wrap:anywhere}.relationship-provenance pre{white-space:pre-wrap;font-size:.75rem}.relationship-provenance summary{cursor:pointer;font-size:.8125rem;margin-top:6px}

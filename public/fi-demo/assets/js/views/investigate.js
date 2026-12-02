@@ -4,6 +4,7 @@ import { syncRange } from "../lib/controls.js";
 import { zoomViewport } from "../lib/graph-presentation.js";
 import { evidenceNeighbourhood,evidenceSummary,leadSummary,canvasAdmission } from "../lib/network-intelligence.js";
 
+function relationshipProvenance(e){return `<details class="relationship-provenance"><summary>Inspect source references and timing</summary><dl class="kv"><dt>Relationship identifier</dt><dd>${esc(e.id)}</dd><dt>Source references</dt><dd>${esc((e.records||[]).join(', '))}</dd><dt>Valid from / recorded event</dt><dd>${esc(e.event_at||e.valid_from||'Not supplied')}</dd><dt>Available time</dt><dd>${esc(e.available_at||'Not supplied')}</dd><dt>Ingested time</dt><dd>${esc(e.ingested_at||'Not supplied')}</dd></dl><p class="small muted">A relationship reference is not a source connector. Missing timestamps remain unspecified. Compact transaction rows, where supplied, are included in the record below.</p><pre>${esc(JSON.stringify(e,null,2))}</pre></details>`;}
 let IX = null;
 const EXPAND_LIMIT = 24;
 
@@ -90,7 +91,7 @@ export async function render(el, r, ctx) {
     const hidden = [...st.visible].reduce((s, id) => s + neighbours(IX, id, st.f).filter((e) => !st.visible.has(other(e, id))).length, 0);
     el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} further links`;
     el.querySelector("#networkEvidence").innerHTML=evidenceSummary(st.visibleEdges,st.openAlertIds);
-    el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}</td></tr>`).join("")}</tbody></table>`;
+    el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}${relationshipProvenance(e)}</td></tr>`).join("")}</tbody></table>`;
   }
   svg.addEventListener("click",e=>{const n=e.target.closest(".node");if(n)select(n.dataset.id);});
   svg.addEventListener("dblclick",e=>{const n=e.target.closest(".node");if(n){e.preventDefault();expand(n.dataset.id);}});
@@ -127,7 +128,7 @@ export async function render(el, r, ctx) {
       <div><h3>Relationships (${rels.length})</h3>${Object.entries(groups).map(([cat, es]) => `<details class="relgroup" ${cat !== "transaction" ? "open" : ""}><summary>${CATEGORY_LABEL[cat]} (${es.length})</summary>${es.slice(0, 30).map((e) => {
         const o = IX.nodes.get(other(e, id));
         const dir = e.from === id ? `${esc(e.type)} → ${esc(o.label)}` : `${esc(o.label)} → ${esc(e.type)}`;
-        return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span></div>`;
+        return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span>${relationshipProvenance(e)}</div>`;
       }).join("")}${es.length > 30 ? `<p class="small muted">${es.length - 30} more not listed</p>` : ""}</details>`).join("")}</div>`;
     el.querySelector("#profile").querySelectorAll("[data-network-lead]").forEach(b=>b.onclick=()=>{const next=b.dataset.networkLead;if(st.visible.size>=72&&!st.visible.has(next)){ctx.announce("Canvas limit reached. Reset or open a new entity.");return;}if(!st.visible.has(next)){st.visible.add(next);st.parent.set(next,id);recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}select(next);});
     el.querySelector("#exp").onclick = () => expand(id);
@@ -151,7 +152,7 @@ export async function render(el, r, ctx) {
     if(!canvasAdmission(st.visible,p.flatMap(e=>[e.from,e.to])).ok){st.pathEdges=null;draw();out.textContent="The complete path exceeds the 72-entity canvas limit. Reset or start a smaller investigation; no partial path was added.";return;}
     p.forEach((e) => [e.from, e.to].forEach((n) => { if (!st.visible.has(n)) { st.visible.add(n); st.parent.set(n, a); } }));
     st.pathEdges = p; recompute(); fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
-    out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span></li>`).join("")}</ol>`;
+    out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span>${relationshipProvenance(e)}</li>`).join("")}</ol>`;
     ctx.announce(`Path found with ${p.length} relationships.`);
   };
   const erq = g.entity_resolution.queue;

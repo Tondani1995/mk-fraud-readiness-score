@@ -1,3 +1,4 @@
+import {contentRevision,revisionMismatch} from "../lib/revision.js";
 import { esc, money, date, REC, FAMILY, CONDITION, PROFILE, KIND, FINDING, label, plain, prioChip, riskText, sentence, tokenWord } from "../lib/format.js";
 import { indexGraph, layout, renderSVG, fit } from "../lib/graph.js";
 import { contributions } from "./alerts.js";
@@ -53,17 +54,23 @@ export async function render(el, r, ctx) {
     <dt>Detection policy</dt><dd>${esc(label(PROFILE, spec.policy.profile))} · weights ${Object.entries(spec.policy.weights).map(([k, v]) => `${FAMILY[k]} ${v}`).join(", ")} · urgent at ${spec.policy.urgent_threshold}</dd><dt>Status</dt><dd>${esc(spec.maturity)}</dd></dl></div>`;
   if (!spec.conditions) {
     const viaOrg = ["PRC-006", "HR-001", "PRC-007", "FIN-008"].includes(spec.id);
-    det.innerHTML = head + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="/fi-demo/workspace.html?org=northvale#/alerts">See the Northvale alert queue</a>.` : "Specification only. This scenario has not yet completed reference testing; it is not a validated detection capability."}</p></div>`;
+    det.innerHTML = head + `<div class="panel small revision"><details><summary>Evidence and policy revision identifiers</summary><p>Dataset SHA-256: ${esc(datasetRevision)}</p><p>Reference policy SHA-256: ${esc(referenceRevision)}</p><p>These content fingerprints identify the supplied fixture and policy; they are not signatures or production validation.</p></details></div>` + `<div class="panel"><h2>Testing</h2><p>${viaOrg ? `Exercised end-to-end in the Northvale workspace. <a href="/fi-demo/workspace.html?org=northvale#/alerts">See the Northvale alert queue</a>.` : "Specification only. This scenario has not yet completed reference testing; it is not a validated detection capability."}</p></div>`;
     return;
   }
   const doc = await ctx.load(`library/${id}.json`);
   const conds = doc.conditions;
+  const [datasetRevision,referenceRevision,...sourceHashes]=await Promise.all([contentRevision(doc),contentRevision(spec.policy),...(doc.source_table||[]).map(x=>contentRevision(x.policy))]);
+  const sourceRevisions=Object.fromEntries((doc.source_table||[]).map((x,i)=>[x.condition,sourceHashes[i]]));
+  const requestedExercise=r.query.get("exercise")??sourceReplayCondition(r.query.get("condition")||"corroborated")??"";
+  const mismatch=revisionMismatch(r.query,{dataset:datasetRevision,policy:referenceRevision,exercise_policy:sourceRevisions[requestedExercise]||""});
+  if(mismatch){el.innerHTML=`<div class="panel"><h1>Requested evidence revision unavailable</h1><p>The saved ${esc(mismatch)} revision does not match the records available in this deployment. No replacement result has been calculated.</p><p>Requested revision: ${esc(r.query.get(mismatch))}</p><a href="#/library/${esc(id)}">Open the current reference explicitly</a></div>`;return;}
+
   let ci = conds.findIndex((c) => c.condition === (r.query.get("condition") || "corroborated"));
   if (ci < 0) ci = 0;
   let stage=Math.min(3,Math.max(0,Number(r.query.get("stage")??3)||0));
   let sourceSelection=r.query.get("exercise")??sourceReplayCondition(conds[ci].condition)??"";
-  function persistView(){const q=new URLSearchParams(r.query);q.set("condition",conds[ci].condition);q.set("stage",String(stage));q.set("exercise",sourceSelection);history.replaceState(null,"",location.pathname+location.search+"#/library/"+id+"?"+q.toString());}
-  det.innerHTML = head + `
+  function persistView(){const q=new URLSearchParams(r.query);q.set("condition",conds[ci].condition);q.set("stage",String(stage));q.set("exercise",sourceSelection);q.set("dataset",datasetRevision);q.set("policy",referenceRevision);q.set("exercise_policy",sourceRevisions[sourceSelection]||"");history.replaceState(null,"",location.pathname+location.search+"#/library/"+id+"?"+q.toString());}
+  det.innerHTML = head + `<div class="panel small revision"><details><summary>Evidence and policy revision identifiers</summary><p>Dataset SHA-256: ${esc(datasetRevision)}</p><p>Reference policy SHA-256: ${esc(referenceRevision)}</p><p>These content fingerprints identify the supplied fixture and policy; they are not signatures or production validation.</p></details></div>` + `
     <div class="panel"><div class="filters" style="margin-bottom:12px"><div class="field" style="min-width:300px"><label for="cond">Evidence condition</label><select id="cond">${conds.map((c, i) => `<option value="${i}" ${i === ci ? "selected" : ""}>${esc(label(CONDITION, c.condition))}</option>`).join("")}</select></div>
       <div class="stages" role="group" aria-label="Replay stage">${STAGES.map((s, i) => `<button type="button" data-stage="${i}">${i + 1} · ${s}</button>`).join("")}</div><button class="btn secondary small" id="play" type="button">Replay</button></div>
       <div id="out"></div></div>
@@ -103,7 +110,7 @@ export async function render(el, r, ctx) {
       bindSelector(); return;
     }
     const tables = Object.entries(st.tables);
-    det.querySelector("#src").innerHTML = selector + `<h3 style="margin-bottom:12px">${esc(label(CONDITION, st.condition))}</h3><dl class="kv"><dt>Source replay policy</dt><dd>${esc(st.policy.policy_id)} · primary ${st.policy.weights.primary}, recurrence ${st.policy.weights.recurrence}, relationship ${st.policy.weights.graph}, internal ${st.policy.weights.internal}, independent ${st.policy.weights.independent}</dd><dt>Reference specification policy</dt><dd>${esc(spec.policy.policy_id||spec.id)} · weights shown above apply only to the reference conditions.</dd><dt>Measure and tolerance</dt><dd>${esc(st.policy.unit)} · ${esc(st.policy.tolerance)}</dd></dl>
+    det.querySelector("#src").innerHTML = selector + `<h3 style="margin-bottom:12px">${esc(label(CONDITION, st.condition))}</h3><dl class="kv"><dt>Source replay policy</dt><dd>${esc(st.policy.policy_id)} · content ${esc(sourceRevisions[sourceCondition].slice(0,12))} · primary ${st.policy.weights.primary}, recurrence ${st.policy.weights.recurrence}, relationship ${st.policy.weights.graph}, internal ${st.policy.weights.internal}, independent ${st.policy.weights.independent}</dd><dt>Reference specification policy</dt><dd>${esc(spec.policy.policy_id||spec.id)} · content ${esc(referenceRevision.slice(0,12))} · weights shown above apply only to the reference conditions.</dd><dt>Exact source policy fingerprint</dt><dd class="revision">${esc(sourceRevisions[sourceCondition])}</dd><dt>Measure and tolerance</dt><dd>${esc(st.policy.unit)} · ${esc(st.policy.tolerance)}</dd></dl>
       <div class="grid g2"><div><ol class="small" style="padding-left:18px">${st.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
         <div class="route" style="margin-top:12px"><b>${esc(label(REC, st.result.recommendation))}</b>${prioChip(st.result.intervention_priority)}<span class="small">Review-support points ${riskText(st.result.fraud_risk)} · ${esc(st.result.materiality)} (${money(st.result.exposure_zar)})</span></div>
         <div style="margin-top:12px">${contributions(st.result, lib.reasons)}</div></div>
