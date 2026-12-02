@@ -32,7 +32,7 @@ export function priority(rec, mat, impact) {
 
 // Evaluate a policy over a labelled synthetic population (history + current alerts).
 export function simulate(items, policy) {
-  const out = { total: items.length, urgent: 0, standard: 0, gather: 0, none: 0, routed: 0, hours: 0, confirmedRouted: 0, outcomesRouted: 0, missedConfirmed: 0, legitRouted: 0 };
+  const out = { total: items.length, urgent: 0, standard: 0, gather: 0, none: 0, routed: 0, hours: 0, gatheringHours: 0, totalWorkHours: 0, confirmedRouted: 0, outcomesRouted: 0, missedConfirmed: 0, legitRouted: 0 };
   for (const it of items) {
     const r = route(it.families, policy);
     if (r === "URGENT_HUMAN_REVIEW") out.urgent++;
@@ -41,6 +41,8 @@ export function simulate(items, policy) {
     else out.none++;
     const reviewed = r === "URGENT_HUMAN_REVIEW" || r === "STANDARD_HUMAN_REVIEW";
     if (reviewed) { out.routed++; out.hours += it.review_hours || 0; }
+    if(r === "GATHER_EVIDENCE")out.gatheringHours += it.review_hours || 0;
+    if(reviewed||r === "GATHER_EVIDENCE")out.totalWorkHours += it.review_hours || 0;
     if (it.disposition) {
       if (reviewed) {
         out.outcomesRouted++;
@@ -51,5 +53,6 @@ export function simulate(items, policy) {
   }
   out.confirmedShare = out.outcomesRouted ? out.confirmedRouted / out.outcomesRouted : null;
   out.hours = Math.round(out.hours * 10) / 10;
+  out.gatheringHours=Math.round(out.gatheringHours*10)/10;out.totalWorkHours=Math.round(out.totalWorkHours*10)/10;
   return out;
 }

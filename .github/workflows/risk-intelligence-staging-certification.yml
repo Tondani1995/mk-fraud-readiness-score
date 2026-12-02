@@ -1,7 +1,7 @@
 name: Risk Intelligence staging certification
 on:
   push:
-    branches: [mk-fraud-intelligence-integration]
+    branches: [mk-fraud-intelligence-integration, fix/risk-intelligence-36-review]
     paths:
       - 'package.json'
       - 'package-lock.json'
@@ -10,10 +10,12 @@ on:
       - 'scripts/*intelligence*'
       - 'scripts/*enterprise-methodology*'
       - '.github/workflows/risk-intelligence-staging-certification.yml'
+  pull_request:
+    paths: ['public/fi-demo/**', 'src/components/website/FraudIntelligence/**', 'scripts/*intelligence*', 'docs/risk-intelligence/**', '.github/workflows/risk-intelligence-staging-certification.yml']
 permissions:
   contents: read
 concurrency:
-  group: risk-intelligence-staging-certification
+  group: risk-intelligence-staging-certification-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   source:
@@ -24,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test scripts/fraud-intelligence-integration-tests.mjs scripts/risk-intelligence-northvale-regression.mjs scripts/meridian-retail-regression.mjs scripts/asterline-insurance-regression.mjs scripts/risk-catalogue-regression.mjs scripts/enterprise-methodology-regression.mjs scripts/risk-intelligence-release-regression.mjs
+      - run: node --test scripts/fraud-intelligence-integration-tests.mjs scripts/risk-intelligence-northvale-regression.mjs scripts/meridian-retail-regression.mjs scripts/asterline-insurance-regression.mjs scripts/risk-catalogue-regression.mjs scripts/enterprise-methodology-regression.mjs scripts/risk-intelligence-release-regression.mjs scripts/risk-intelligence-remediation-regression.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 12

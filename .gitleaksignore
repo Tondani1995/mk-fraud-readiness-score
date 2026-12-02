@@ -112,3 +112,9 @@ f257126a9f02feb4b895d67c4ba0bd5f53646ef0:.github/workflows/customer-1-acceptance
 0472502a058909ef1ac2684f1bffe9660405a3e2:.github/workflows/customer-1-acceptance-runner.yml:generic-api-key:19
 8cd9ec6adc0ecb6088891fcba9bea5ac6acf5e7e:.github/workflows/essential-v9-rendered-certification.yml:generic-api-key:129
 cb84b72a27b621eaa4280740f4ecec5dfa690a39:.github/workflows/v10-final-acceptance-generation.yml:generic-api-key:23
+
+# Fixed fictional Places session UUID in regression test, not an API credential.
+0bf0294275961ebdf9b6cc5107dc19f748cf6a07:scripts/mk-address-clock-discovery-tests.mjs:generic-api-key:7
+
+# Fixed fictional Places session UUID in regression test, not an API credential.
+e209b3eff83cf0ee3e36f2c64c72abe6642d82d1:scripts/mk-address-clock-discovery-tests.mjs:generic-api-key:7

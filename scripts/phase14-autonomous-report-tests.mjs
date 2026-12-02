@@ -31,7 +31,7 @@ assert.equal(pkg.engines.node, '24.x');
 // must not invalidate the behavioural tests; the isolated v5 trial supplies its own exact versions.
 const approvedVersions = process.env.MK_WORKFLOW_V5_PROBE === '1'
   ? { workflow: '5.8.0', ai: '6.0.336', zod: '4.6.7' }
-  : { workflow: '4.8.18', ai: '6.0.83', zod: '4.6.7' };
+  : { workflow: '4.8.18', ai: '6.0.341', zod: '4.6.7' };
 for (const [name, version] of Object.entries(approvedVersions)) {
   assert.equal(pkg.dependencies[name], version, name + ' exact dependency pin');
   assert.equal(lock.packages['node_modules/' + name]?.version, version, name + ' lock parity');

@@ -1,3 +1,5 @@
+import {curatedCase} from "./curated-cases.js";
+import {indexBy,uniqueRecords,issuesFor,numeric,nonempty,amountEqual,excess,assessment} from "./data-integrity.js";
 import { LABS, calculate, explain } from "./industry.js";
 export const RETAIL_RULES = Object.freeze({
  refunds:{title:"Refund integrity",measure:"Refund above permitted entitlement",unit:"ZAR",threshold:1000,max:12000,step:500,reference:"RTL-001"},
@@ -15,14 +17,14 @@ export function assessRetail(key,base,extension,threshold=RETAIL_RULES[key].thre
  const t=base.tables;const events=new Map(t[key==="refunds"?"refunds":"redemptions"].map(r=>[r.id,r]));
  rows=calculate(key,t,threshold,true).rows.map(r=>({...r,period:events.get(r.id)?.period||"Unspecified",entities:explain(key,t,r.id)?.entities||[]}));
  }else{
- const t=extension.tables,baseline=new Map(t[d.expected].map(r=>[r.event,r])),independent=new Map(t[d.corroboration].map(r=>[r.event,r]));
- rows=t[d.actual].map(r=>{const b=baseline.get(r.id),x=independent.get(r.id),observed=r[d.actualField],expected=b?.[d.expectedField]??null;return {id:r.id,party:r.party,period:r.period,observed,expected,delta:expected===null?null:Math.max(0,d.reverse?expected-observed:observed-expected),external:x?x[d.corroborationField]===observed:null,externalRef:x?d.corroboration+":"+x.id:null,refs:[d.actual+":"+r.id,b&&d.expected+":"+b.id].filter(Boolean),entities:[{token:r.party,role:"Recorded party",table:d.actual},{token:r.related,role:"Related entity",table:d.actual},{token:r.site,role:"Operating site",table:d.actual}].filter((e,i,a)=>a.findIndex(x=>x.token===e.token)===i)};});
+ const t=extension.tables,baseline=indexBy(t[d.expected],"event"),independent=indexBy(t[d.corroboration],"event"),actual=indexBy(t[d.actual],"id");
+ rows=uniqueRecords(t[d.actual]).map(r=>{const b=baseline.get(r.id),x=independent.get(r.id),observed=r[d.actualField],expected=b?.[d.expectedField]??null,qualityIssues=[...issuesFor(baseline,r.id,"baseline"),...issuesFor(actual,r.id,"event")];if(!numeric(observed)||!numeric(expected)||!nonempty(r.party))qualityIssues.push("Invalid operating measure or party identifier");return {id:r.id,party:r.party,period:r.period,observed,expected,delta:qualityIssues.length?null:excess(observed,expected,d.unit,d.reverse),qualityIssues,external:x&&!independent.conflicts.has(r.id)?amountEqual(x[d.corroborationField],observed,d.unit):null,externalRef:x?d.corroboration+":"+x.id:null,refs:[d.actual+":"+r.id,b&&d.expected+":"+b.id].filter(Boolean),entities:[{token:r.party,role:"Recorded party",table:d.actual},{token:r.related,role:"Related entity",table:d.actual},{token:r.site,role:"Operating site",table:d.actual}].filter((e,i,a)=>a.findIndex(x=>x.token===e.token)===i)};});
  }
- return {key,threshold,rows,candidates:rows.filter(r=>r.delta!==null&&r.delta>threshold),missing:rows.filter(r=>r.delta===null)};
+ return assessment(key,threshold,rows);
 }
 export function retailPortfolio(base,extension){
  const assessments=Object.keys(RETAIL_RULES).map(key=>assessRetail(key,base,extension));
- const alerts=assessments.flatMap(a=>a.candidates.map(r=>({...r,key:a.key,id:a.key+":"+r.id,eventId:r.id,caseId:RETAIL_CASES.find(c=>c.rules.includes(a.key)).id})));
+ const alerts=assessments.flatMap(a=>a.candidates.map(r=>({...r,key:a.key,id:a.key+":"+r.id,eventId:r.id,caseId:curatedCase("retail",a.key+":"+r.id)})));
  const cases=RETAIL_CASES.map(c=>({...c,alerts:alerts.filter(a=>a.caseId===c.id)}));
  return {assessments,alerts,cases,labels:{...base.labels,...extension.labels}};
 }
@@ -41,12 +43,4 @@ export function retailGraph(portfolio){
  }
  return {nodes:[...nodes.values()],edges};
 }
-export function retailDecision(state,action,role,rationale){
- if(!["AN-01","AN-03","SV-01"].includes(role)||String(rationale||"").trim().length<20||state.status==="Closed")return null;
- const supervisor=role==="SV-01";
- if(action==="review"&&!state.pending)return {...state,status:"In review"};
- if(action==="propose"&&!supervisor&&!state.pending)return {...state,status:"Pending supervisory review",pending:{by:role,rationale}};
- if(action==="approve"&&supervisor&&state.pending&&state.pending.by!==role)return {...state,status:"Closed",pending:null};
- if(action==="return"&&supervisor&&state.pending&&state.pending.by!==role)return {...state,status:"In review",pending:null};
- return null;
-}
+export {reviewDecision as retailDecision} from "./review-workflow.js";

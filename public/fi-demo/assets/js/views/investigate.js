@@ -4,6 +4,7 @@ import { syncRange } from "../lib/controls.js";
 import { zoomViewport } from "../lib/graph-presentation.js";
 import { evidenceNeighbourhood,evidenceSummary,leadSummary,canvasAdmission } from "../lib/network-intelligence.js";
 
+function relationshipProvenance(e){return `<details class="relationship-provenance"><summary>Inspect source references and timing</summary><dl class="kv"><dt>Relationship identifier</dt><dd>${esc(e.id)}</dd><dt>Source references</dt><dd>${esc((e.records||[]).join(', '))}</dd><dt>Valid from / recorded event</dt><dd>${esc(e.event_at||e.valid_from||'Not supplied')}</dd><dt>Available time</dt><dd>${esc(e.available_at||'Not supplied')}</dd><dt>Ingested time</dt><dd>${esc(e.ingested_at||'Not supplied')}</dd></dl><p class="small muted">A relationship reference is not a source connector. Missing timestamps remain unspecified. Compact transaction rows, where supplied, are included in the record below.</p><pre>${esc(JSON.stringify(e,null,2))}</pre></details>`;}
 let IX = null;
 const EXPAND_LIMIT = 24;
 
@@ -90,7 +91,7 @@ export async function render(el, r, ctx) {
     const hidden = [...st.visible].reduce((s, id) => s + neighbours(IX, id, st.f).filter((e) => !st.visible.has(other(e, id))).length, 0);
     el.querySelector("#count").textContent = `${st.visible.size} entities · ${st.visibleEdges.length} relationships · ${hidden} further links`;
     el.querySelector("#networkEvidence").innerHTML=evidenceSummary(st.visibleEdges,st.openAlertIds);
-    el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}</td></tr>`).join("")}</tbody></table>`;
+    el.querySelector("#graphTable").innerHTML = `<table><thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Source</th></tr></thead><tbody>${st.visibleEdges.map(e=>`<tr><td>${esc(IX.nodes.get(e.from)?.label||e.from)}</td><td>${esc(e.type)}</td><td>${esc(IX.nodes.get(e.to)?.label||e.to)}</td><td>${esc(sentence(e.source))}${relationshipProvenance(e)}</td></tr>`).join("")}</tbody></table>`;
   }
   svg.addEventListener("click",e=>{const n=e.target.closest(".node");if(n)select(n.dataset.id);});
   svg.addEventListener("dblclick",e=>{const n=e.target.closest(".node");if(n){e.preventDefault();expand(n.dataset.id);}});
@@ -104,7 +105,7 @@ export async function render(el, r, ctx) {
     add.forEach((n) => { st.visible.add(n); st.parent.set(n, id); });
     recompute();
     ctx.announce(add.length ? `Added ${add.length} related entities${uniq.length > add.length ? `; ${uniq.length - add.length} more remain` : ""}.` : "No further relationships under the current filters.");
-    select(id); if(add.length){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}
+    select(id); if(add.length){fit(st,svg.clientWidth,svg.clientHeight);updateViewport();} el.querySelector("#exp")?.focus();
   }
   function select(id) {
     st.selected = id;
@@ -119,7 +120,7 @@ export async function render(el, r, ctx) {
     rels.forEach((e) => { (groups[e.category] = groups[e.category] || []).push(e); });
     const linked = (n.alerts || []).map((aid) => alertById[aid]).filter(a=>a && (ctx.override("alert",a.id).status || a.status)!=="Closed");
     el.querySelector("#profile").innerHTML = `
-      <div><span class="badge">${esc(TYPE_LABEL[n.type] || n.type)}</span>${n.role ? ` <span class="badge">${esc(n.role.replace("_", " "))}</span>` : ""}${n.shared_infrastructure ? ' <span class="badge">Shared infrastructure</span>' : ""}<h2 style="margin-top:6px">${esc(n.label)}</h2>${n.reg || n.site ? `<p class="small muted">${n.reg ? `Registration ${esc(n.reg.replace(/^REG-/, ""))}` : ""}${n.reg && n.site ? " · " : ""}${n.site ? esc(IX.nodes.get(n.site)?.label || "") : ""}</p>` : ""}</div>
+      <div><span class="badge">${esc(TYPE_LABEL[n.type] || n.type)}</span>${n.role ? ` <span class="badge">${esc(n.role.replace("_", " "))}</span>` : ""}${n.shared_infrastructure ? ' <span class="badge">Shared infrastructure</span>' : ""}<h2 style="margin-top:6px">${esc(n.label)}</h2><p class="small">Entity reference: ${esc(n.id)}</p>${n.reg || n.site ? `<p class="small muted">${n.reg ? `Registration ${esc(n.reg.replace(/^REG-/, ""))}` : ""}${n.reg && n.site ? " · " : ""}${n.site ? esc(IX.nodes.get(n.site)?.label || "") : ""}</p>` : ""}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="exp">Expand relationships</button><button class="btn secondary small" id="focus">Centre here</button></div>
       ${leadSummary(g,id,neighbours(IX,id,st.f).filter(e=>!scoped||st.visible.has(other(e,id))),st.openAlertIds)}
       ${linked.length ? `<div><h3>Current open alerts (not historical)</h3>${linked.map((a) => `<p class="small"><a href="#/alerts/${encodeURIComponent(a.id)}">${esc(a.title)}</a> <span class="muted">${a.result.intervention_priority ? prioWord(a.result.intervention_priority) + " priority" : ""}</span></p>`).join("")}</div>` : ""}
@@ -127,7 +128,7 @@ export async function render(el, r, ctx) {
       <div><h3>Relationships (${rels.length})</h3>${Object.entries(groups).map(([cat, es]) => `<details class="relgroup" ${cat !== "transaction" ? "open" : ""}><summary>${CATEGORY_LABEL[cat]} (${es.length})</summary>${es.slice(0, 30).map((e) => {
         const o = IX.nodes.get(other(e, id));
         const dir = e.from === id ? `${esc(e.type)} → ${esc(o.label)}` : `${esc(o.label)} → ${esc(e.type)}`;
-        return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span></div>`;
+        return `<div class="rel"><span>${dir}${e.count ? ` · ${e.count} × ${money(e.value)}` : ""}</span><span class="prov" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${e.verified ? "verified" : "unverified"}${e.method === "probabilistic" ? ` · match ${Math.round(100 * e.confidence)}%` : ""} · ${esc(sourceRecords(e.records.slice(0, 50)))}${(e.record_count || e.records.length) > 50 ? "…" : ""}</span>${relationshipProvenance(e)}</div>`;
       }).join("")}${es.length > 30 ? `<p class="small muted">${es.length - 30} more not listed</p>` : ""}</details>`).join("")}</div>`;
     el.querySelector("#profile").querySelectorAll("[data-network-lead]").forEach(b=>b.onclick=()=>{const next=b.dataset.networkLead;if(st.visible.size>=72&&!st.visible.has(next)){ctx.announce("Canvas limit reached. Reset or open a new entity.");return;}if(!st.visible.has(next)){st.visible.add(next);st.parent.set(next,id);recompute();fit(st,svg.clientWidth,svg.clientHeight);updateViewport();}select(next);});
     el.querySelector("#exp").onclick = () => expand(id);
@@ -151,15 +152,15 @@ export async function render(el, r, ctx) {
     if(!canvasAdmission(st.visible,p.flatMap(e=>[e.from,e.to])).ok){st.pathEdges=null;draw();out.textContent="The complete path exceeds the 72-entity canvas limit. Reset or start a smaller investigation; no partial path was added.";return;}
     p.forEach((e) => [e.from, e.to].forEach((n) => { if (!st.visible.has(n)) { st.visible.add(n); st.parent.set(n, a); } }));
     st.pathEdges = p; recompute(); fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
-    out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span></li>`).join("")}</ol>`;
+    out.innerHTML = `<b>${p.length} relationships across ${new Set(p.map((e) => e.source)).size} sources · lowest link confidence ${Math.round(100*Math.min(...p.map(e=>e.confidence ?? 0)))}%</b><p class="muted">A shortest eligible path is a lead, not proof of collusion. Review each link and source.</p><ol style="padding-left:18px;margin:8px 0 0">${p.map((e) => `<li>${esc(IX.nodes.get(e.from).label)} <i>${esc(e.type)}</i> ${esc(IX.nodes.get(e.to).label)}<br><span class="muted" title="${esc(e.records.slice(0, 6).join(", "))}">${esc(sentence(e.source))} · since ${date(e.valid_from)} · ${esc(sourceRecords(e.records.slice(0, 50)))}</span>${relationshipProvenance(e)}</li>`).join("")}</ol>`;
     ctx.announce(`Path found with ${p.length} relationships.`);
   };
   const erq = g.entity_resolution.queue;
   const drawEr = () => {
     el.querySelector("#erq").innerHTML = erq.length ? erq.map((x) => {
       const o = ctx.override("er", x.record);
-      return `<div class="rel"><span>Supplier record <b>“${esc(x.name || "unnamed")}”</b> may be ${esc(IX.nodes.get(x.org)?.label || "an existing supplier")} · match ${Math.round(100 * x.confidence)}%</span><span class="prov">${esc(x.reasons.join("; "))}. Below the 90% match floor: not merged and not used as evidence.</span>
-      ${o.decision ? `<span class="chip ok">${esc(o.decision)} by ${esc(ctx.analysts[o.by])}</span>` : `<div class="field" style="margin-top:8px"><label for="er-${esc(x.record)}">Reason for your decision</label><textarea id="er-${esc(x.record)}" rows="2" aria-describedby="erh-${esc(x.record)}"></textarea><span class="hint" id="erh-${esc(x.record)}">At least 20 characters.</span></div><span style="display:flex;gap:6px;margin-top:6px"><button class="btn small" data-er="Merged" data-rec="${esc(x.record)}">Confirm same party</button><button class="btn secondary small" data-er="Kept separate" data-rec="${esc(x.record)}">Keep separate</button></span>`}</div>`;
+      return `<div class="rel"><span>Supplier record <b>“${esc(x.name || "unnamed")}”</b> may be ${esc(IX.nodes.get(x.org)?.label || "an existing supplier")} · match ${Math.round(100 * x.confidence)}%</span><span class="prov">${esc(x.reasons.join("; "))}. Below the 90% automated match floor. Review decisions are recorded for mapping review; this demonstration does not merge entities or recalculate evidence.</span>
+      ${o.decision ? `<span class="chip ok">${esc(o.decision)} by ${esc(ctx.analysts[o.by])}</span><p class="small">Mapping application remains pending. Recorded review does not alter the source graph.</p>` : `<div class="field" style="margin-top:8px"><label for="er-${esc(x.record)}">Reason for your decision</label><textarea id="er-${esc(x.record)}" rows="2" aria-describedby="erh-${esc(x.record)}"></textarea><span class="hint" id="erh-${esc(x.record)}">At least 20 characters.</span></div><span style="display:flex;gap:6px;margin-top:6px"><button class="btn small" data-er="Confirmed for mapping review" data-rec="${esc(x.record)}">Record same-party review</button><button class="btn secondary small" data-er="Keep separate" data-rec="${esc(x.record)}">Keep separate</button></span>`}</div>`;
     }).join("") : '<p class="small muted">No matches awaiting review.</p>';
     el.querySelectorAll("[data-er]").forEach((b) => b.onclick = () => {
       const box = el.querySelector(`#er-${CSS.escape(b.dataset.rec)}`), why = box.value;
@@ -191,16 +192,18 @@ export async function render(el, r, ctx) {
 
   const list = el.querySelector("#entityList");
   list.innerHTML = [...IX.nodes.values()].filter((n) => ["organisation", "person", "bank_account"].includes(n.type)).slice(0, 900).map((n) => `<option value="${esc(n.label)}">${esc(TYPE_LABEL[n.type] || n.type)}</option>`).join("");
-  el.querySelector("#search").onsubmit = (e) => {
-    e.preventDefault();
-    const q = el.querySelector("#q").value.trim().toLowerCase();
-    if(!q){ctx.toast("Enter an entity name or reference.");return;}
-    const hit = [...IX.nodes.values()].find((n) => n.id.toLowerCase() === q || n.label.toLowerCase() === q) || [...IX.nodes.values()].find((n) => n.label.toLowerCase().includes(q));
-    if (!hit) { ctx.toast("No entity matches that search."); return; }
-    scoped=false;
-    if (!st.visible.has(hit.id)) { st.visible=new Set([hit.id]);st.parent=new Map();st.pos=new Map([[hit.id,{x:0,y:0}]]);st.focal=hit.id;st.selected=hit.id; }
-    st.pathEdges = null; el.querySelector("#pathOut").textContent="";recompute(); select(hit.id);fit(st,svg.clientWidth,svg.clientHeight);updateViewport();
-    ctx.announce(`${hit.label} added to the canvas. Use Expand relationships, or find a path to it.`);
+  const searchResults=document.createElement("section");searchResults.className="panel entity-search-results";searchResults.hidden=true;searchResults.setAttribute("aria-label","Entity search results");el.querySelector("#search").after(searchResults);
+  function openSearchHit(hit){
+    searchResults.hidden=true;scoped=false;
+    if(!st.visible.has(hit.id)){st.visible=new Set([hit.id]);st.parent=new Map();st.pos=new Map([[hit.id,{x:0,y:0}]]);st.focal=hit.id;st.selected=hit.id;}
+    st.pathEdges=null;el.querySelector("#pathOut").textContent="";recompute();select(hit.id);fit(st,svg.clientWidth,svg.clientHeight);updateViewport();el.querySelector("#exp")?.focus();ctx.announce(`${hit.label} opened. Review the stable entity reference before investigating.`);
+  }
+  el.querySelector("#search").onsubmit=e=>{
+    e.preventDefault();const query=el.querySelector("#q").value.trim().toLowerCase();if(!query){ctx.toast("Enter an entity name or reference.");return;}
+    const exact=[...IX.nodes.values()].filter(n=>n.id.toLowerCase()===query||n.label.toLowerCase()===query),hits=exact.length?exact:[...IX.nodes.values()].filter(n=>n.label.toLowerCase().includes(query));
+    if(hits.length===1){openSearchHit(hits[0]);return;}
+    searchResults.hidden=false;searchResults.innerHTML=`<h2>${hits.length} matching entities</h2><p>Choose the intended entity using its reference and context.${hits.length>50?" Showing the first 50; narrow the search for further matches.":""}</p>`+hits.slice(0,50).map(n=>`<button class="network-lead" type="button" data-search-entity="${esc(n.id)}"><span><b>${esc(n.label)}</b><small>${esc(n.id)} · ${esc(TYPE_LABEL[n.type]||n.type)}${n.site?" · "+esc(IX.nodes.get(n.site)?.label||n.site):""}</small></span></button>`).join("");
+    searchResults.querySelectorAll("[data-search-entity]").forEach(b=>b.onclick=()=>openSearchHit(IX.nodes.get(b.dataset.searchEntity)));searchResults.querySelector("button")?.focus();ctx.announce(`${hits.length} entities match. Choose a result; none was selected automatically.`);
   };
 
   recompute();

@@ -8,7 +8,7 @@ export function organisation(id){return Object.hasOwn(ORGANISATIONS,id)?ORGANISA
 export function labOrganisation(lab){return Object.values(ORGANISATIONS).find(o=>o.labs.includes(lab))?.id||null;}
 export function resolveOrganisation(explicit,route,lab){return organisation(explicit||(route==="industry"?(labOrganisation(lab)||"meridian"):"northvale"));}
 export function workspaceHref(id,route="overview",lab=null){const org=organisation(id);return "/fi-demo/workspace.html?org="+org.id+"#/"+route+(lab?"?lab="+encodeURIComponent(lab):"");}
-export function availableRoute(org,route){return org.id==="northvale"?["overview","alerts","investigate","cases","strategy","library"].includes(route):["overview","alerts","investigate","cases","strategy","industry","library"].includes(route);}
+export function availableRoute(org,route){return org.id==="northvale"?["walkthrough","overview","alerts","investigate","cases","strategy","library"].includes(route):["walkthrough","overview","alerts","investigate","cases","strategy","industry","library"].includes(route);}
 export function datasetAllowed(org,path){
   if(/^library\/[A-Za-z0-9_-]+\.json$/.test(path))return true;
   if(org.id==="northvale")return /^org\/(alerts|cases|graph|history)\.json$/.test(path);

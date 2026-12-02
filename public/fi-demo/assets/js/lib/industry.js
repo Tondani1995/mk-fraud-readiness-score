@@ -1,4 +1,5 @@
 import { money } from "./format.js";
+import {indexBy,issuesFor,nonempty,numeric,minor,amountEqual,excess,assessment,monetarySum} from "./data-integrity.js";
 // Feature-level calculations over raw tables; independent observations are never reused as score points.
 // No fraud probability or operational hold is inferred. Threshold tuning changes the candidate set.
 export const LABS = {
@@ -8,24 +9,46 @@ export const LABS = {
   indemnity:{sector:'insurance',title:'Payments above the indemnity limit',unit:'ZAR',threshold:10000,max:60000,step:5000,desc:'Aggregate payments by incident before comparing them with total indemnity entitlement.',source:'INS-002'}
 };
 export function calculate(kind,T,threshold,external=true){
- const by=(xs,k)=>new Map(xs.map(x=>[x[k],x]));
- const rows=[];
- if(kind==='refunds'){
-  const sales=by(T.sales,'sale'),auth=by(T.authorisation,'refund'),settle=by(T.processor,'refund');
-  for(const r of T.refunds){const s=sales.get(r.sale),a=auth.get(r.id),x=settle.get(r.id);const diff=s&&a?Math.max(0,r.amount-s.amount-a.approved_extra):null;
-   rows.push({id:r.id,party:r.customer,observed:r.amount,expected:s&&a?s.amount+a.approved_extra:null,delta:diff,links:[r.customer,r.cashier,r.destination],refs:[`refunds:${r.id}`,s&&`sales:${s.id}`,a&&`authorisation:${a.id}`].filter(Boolean),external:external&&x?x.settled_amount===r.amount&&x.destination===r.destination:null,externalRef:external&&x?`processor:${x.id}`:null});}
- }else if(kind==='loyalty'){
-  const bal=by(T.loyalty_balance,'customer'),dev=by(T.device_registry,'customer'),settle=by(T.reward_settlements,'redemption');
-  for(const r of T.redemptions){const b=bal.get(r.customer),d=dev.get(r.customer),x=settle.get(r.id);rows.push({id:r.id,party:r.customer,observed:r.points,expected:b?.entitled_points??null,delta:b?Math.max(0,r.points-b.entitled_points):null,links:[r.customer,d?.device].filter(Boolean),refs:[`redemptions:${r.id}`,b&&`loyalty_balance:${b.id}`,d&&`device_registry:${d.id}`].filter(Boolean),external:external&&x?x.points===r.points:null,externalRef:external&&x?`reward_settlements:${x.id}`:null});}
+ const rows=[],by=indexBy;
+ if(kind==='refunds'||kind==='loyalty'){
+  const isRefund=kind==='refunds',events=T[isRefund?'refunds':'redemptions']||[],primary=by(events,'id');
+  const baselines=by(T[isRefund?'sales':'loyalty_balance'],isRefund?'sale':'customer'),auth=by(T.authorisation||[],'refund');
+  const checks=by(T[isRefund?'processor':'reward_settlements'],isRefund?'refund':'redemption'),devices=by(T.device_registry||[],'customer');
+  const groups=new Map();for(const r of events){const key=isRefund?r.sale:r.customer;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+  for(const [key,group] of groups){
+   const b=baselines.get(key),ordered=[...new Map(group.map(r=>[r.id,r])).values()].sort((a,b)=>String(a.event_at||a.id).localeCompare(String(b.event_at||b.id))||a.id.localeCompare(b.id));
+   let consumed=0;const earlier=[],reversed=new Set();
+   for(const r of ordered){
+    const unit=isRefund?'ZAR':'points',raw=isRefund?r.amount:r.points,value=isRefund?minor(raw):numeric(raw)?raw:null,opening=isRefund?minor(b?.amount):numeric(b?.entitled_points)?b.entitled_points:null;
+    const a=isRefund?auth.get(r.id):null,x=checks.get(r.id),d=devices.get(r.customer),extra=isRefund?minor(a?.approved_extra):numeric(r.earned_points??0)?(r.earned_points??0):null;
+    const qualityIssues=[...issuesFor(baselines,key,'entitlement'),...issuesFor(primary,r.id,'event'),...(isRefund?issuesFor(auth,r.id,'authorisation'):[])];
+    if(!Number.isFinite(consumed))qualityIssues.push('Prior ledger event is unassessable');
+    if(value===null||opening===null||extra===null)qualityIssues.push('Invalid amount, balance or entitlement');
+    if(!nonempty(r.id)||!nonempty(r.customer)||!nonempty(key))qualityIssues.push('Required event or party identifier is missing');
+    const prior=r.reversal_of?earlier.find(e=>e.id===r.reversal_of):null;
+    if(r.reversal_of&&(!prior||reversed.has(r.reversal_of)||value!== (isRefund?minor(prior.amount):prior.points)))qualityIssues.push('Invalid or repeated reversal reference');
+    const expected=qualityIssues.length?null:Math.max(0,opening-consumed+extra)/(isRefund?100:1);
+    const delta=qualityIssues.length?null:r.reversal_of?0:excess(raw,expected,unit);
+    const refs=[...(earlier.map(e=>(isRefund?'refunds:':'redemptions:')+e.id)),(isRefund?'refunds:':'redemptions:')+r.id,b&&(isRefund?'sales:':'loyalty_balance:')+b.id,...(isRefund?[...earlier,r].map(e=>auth.get(e.id)).filter(Boolean).map(e=>'authorisation:'+e.id):[d&&'device_registry:'+d.id])].filter(Boolean);
+    const checkValid=x&&!checks.conflicts.has(r.id),agrees=checkValid?(isRefund?amountEqual(x.settled_amount,r.amount)&&x.destination===r.destination:amountEqual(x.points,r.points,'points')):null;
+    rows.push({id:r.id,party:r.customer,observed:raw,expected,delta,qualityIssues,links:isRefund?[r.customer,r.cashier,r.destination]:[r.customer,d?.device].filter(Boolean),refs:[...new Set(refs)],external:external?agrees:null,externalRef:external&&checkValid?(isRefund?'processor:':'reward_settlements:')+x.id:null,ledgerScope:'Cumulative consumption within the supplied entitlement window; stable event ordering, not a historical availability assertion'});
+    if(!qualityIssues.length){if(r.reversal_of){consumed=Math.max(0,consumed-value);reversed.add(r.reversal_of);}else consumed+=value-extra;}else consumed=NaN;
+    earlier.push(r);
+   }
+  }
  }else if(kind==='claims'){
-  const incidents=by(T.incident_internal,'incident'),pay=by(T.payout_profiles,'claimant'),ext=by(T.independent_incident,'incident');
-  for(const c of T.claims){const i=incidents.get(c.incident),p=pay.get(c.claimant),x=ext.get(c.incident);rows.push({id:c.id,party:c.claimant,observed:c.asset,expected:i?.verified_asset??null,delta:i?Number(c.asset!==i.verified_asset):null,amount:c.amount,links:[c.claimant,c.repairer,p?.account,c.asset,i?.verified_asset].filter(Boolean),refs:[`claims:${c.id}`,i&&`incident_internal:${i.id}`,p&&`payout_profiles:${p.id}`].filter(Boolean),external:external&&x&&i?x.asset===i.verified_asset&&x.asset!==c.asset:null,externalRef:external&&x?`independent_incident:${x.id}`:null});}
+  const incidents=by(T.incident_internal,'incident'),pay=by(T.payout_profiles,'claimant'),ext=by(T.independent_incident,'incident'),claims=by(T.claims,'id');
+  for(const c of T.claims){const i=incidents.get(c.incident),p=pay.get(c.claimant),x=ext.get(c.incident),qualityIssues=[...issuesFor(incidents,c.incident,'incident'),...issuesFor(claims,c.id,'claim')];
+   if(!nonempty(c.asset)||!nonempty(i?.verified_asset)||!numeric(c.amount))qualityIssues.push('Invalid asset identifier or claim amount');
+   rows.push({id:c.id,party:c.claimant,observed:c.asset,expected:i?.verified_asset??null,delta:qualityIssues.length?null:Number(c.asset!==i.verified_asset),amount:c.amount,qualityIssues,links:[c.claimant,c.repairer,p?.account,c.asset,i?.verified_asset].filter(Boolean),refs:[`claims:${c.id}`,i&&`incident_internal:${i.id}`,p&&`payout_profiles:${p.id}`].filter(Boolean),external:external&&x&&i&&!ext.conflicts.has(c.incident)?x.asset===i.verified_asset&&x.asset!==c.asset:null,externalRef:external&&x&&!ext.conflicts.has(c.incident)?`independent_incident:${x.id}`:null});}
  }else if(kind==='indemnity'){
-  const limits=by(T.indemnity_limits,'incident'),settle=by(T.bank_settlements,'payment'),claims=by(T.claims,'incident');const groups=new Map();
+  const limits=by(T.indemnity_limits,'incident'),settle=by(T.bank_settlements,'payment'),claims=by(T.claims,'incident'),payments=by(T.indemnity_payments,'id'),groups=new Map();
   for(const p of T.indemnity_payments){if(!groups.has(p.incident))groups.set(p.incident,[]);groups.get(p.incident).push(p);}
-  for(const [id,ps] of groups){const l=limits.get(id),c=claims.get(id);const unique=[...by(ps,'id').values()];const amount=unique.reduce((s,p)=>s+p.amount,0);const xs=unique.map(p=>settle.get(p.id));rows.push({id,party:c?.claimant??id,observed:amount,expected:l?.entitlement??null,delta:l?Math.max(0,amount-l.entitlement):null,links:[c?.claimant,id,c?.repairer].filter(Boolean),refs:[...unique.map(p=>`indemnity_payments:${p.id}`),l&&`indemnity_limits:${l.id}`].filter(Boolean),external:external&&xs.every(Boolean)?xs.every((x,i)=>x.amount===unique[i].amount):null,externalRef:external&&xs.every(Boolean)?xs.map(x=>`bank_settlements:${x.id}`).join(', '):null});}
+  for(const [id,ps] of groups){const l=limits.get(id),c=claims.get(id),unique=[...new Map(ps.map(p=>[p.id,p])).values()],amount=monetarySum(unique.map(p=>p.amount)),xs=unique.map(p=>settle.get(p.id));
+   const qualityIssues=[...issuesFor(limits,id,'indemnity limit'),...unique.flatMap(p=>issuesFor(payments,p.id,'payment'))];if(amount===null||!numeric(l?.entitlement))qualityIssues.push('Invalid settlement or entitlement');
+   rows.push({id,party:c?.claimant??id,observed:amount,expected:l?.entitlement??null,delta:qualityIssues.length?null:excess(amount,l.entitlement),qualityIssues,links:[c?.claimant,id,c?.repairer].filter(Boolean),refs:[...unique.map(p=>`indemnity_payments:${p.id}`),l&&`indemnity_limits:${l.id}`].filter(Boolean),external:external&&xs.every(Boolean)?xs.every((x,i)=>!settle.conflicts.has(unique[i].id)&&amountEqual(x.amount,unique[i].amount)):null,externalRef:external&&xs.every(Boolean)?xs.map(x=>`bank_settlements:${x.id}`).join(', '):null});}
  }
- const candidates=rows.filter(r=>r.delta!==null&&r.delta>threshold);const missing=rows.filter(r=>r.delta===null);return {rows,candidates,missing,externalIncluded:external,total:candidates.reduce((s,r)=>s+(kind==='claims'?r.amount:r.delta),0)};
+ const result=assessment(kind,threshold,rows);return {...result,externalIncluded:external,total:monetarySum(result.candidates.map(r=>kind==='claims'?r.amount:r.delta))??0};
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -61,18 +84,18 @@ export function explain(kind, T, id) {
   const add = (token, role, table) => { if (token) e.push({ token, role, table }); };
   if (kind === "refunds") {
     const r = T.refunds.find((x) => x.id === id); if (!r) return null;
-    const s = by(T.sales, "sale").get(r.sale), a = by(T.authorisation, "refund").get(r.id), x = by(T.processor, "refund").get(r.id);
+    const s = by(T.sales, "sale").get(r.sale), a = by(T.authorisation, "refund").get(r.id), x = by(T.processor, "refund").get(r.id), ledger=calculate("refunds",T,0).rows.find(x=>x.id===id);
     add(r.customer, "Customer", "refunds"); add(r.cashier, "Processed by", "refunds"); add(r.destination, "Refund paid to", "refunds");
     if (s && s.tender !== r.destination) add(s.tender, "Card used at purchase", "sales");
-    return { entities: e, observed: r.amount, expected: s && a ? s.amount + a.approved_extra : null, base: s?.amount ?? null, extra: a?.approved_extra ?? 0,
-      tables: ["refunds", s && "sales", a && "authorisation"].filter(Boolean), check: x ? { table: "processor", agrees: x.settled_amount === r.amount && x.destination === r.destination } : null,
+    return { entities: e, observed: r.amount, expected: ledger?.expected??null, base: s?.amount ?? null, extra: a?.approved_extra ?? 0,
+      tables: ["refunds", s && "sales", a && "authorisation"].filter(Boolean), check: x ? { table: "processor", agrees: amountEqual(x.settled_amount,r.amount) && x.destination === r.destination } : null,
       sameCard: s ? s.tender === r.destination : null };
   }
   if (kind === "loyalty") {
     const r = T.redemptions.find((x) => x.id === id); if (!r) return null;
     const b = by(T.loyalty_balance, "customer").get(r.customer), d = by(T.device_registry, "customer").get(r.customer), x = by(T.reward_settlements, "redemption").get(r.id);
     add(r.customer, "Member", "redemptions"); add(d?.device, "Registered handset", "device_registry");
-    return { entities: e, observed: r.points, expected: b?.entitled_points ?? null, tables: ["redemptions", b && "loyalty_balance", d && "device_registry"].filter(Boolean),
+    return { entities: e, observed: r.points, expected: calculate("loyalty",T,0).rows.find(x=>x.id===id)?.expected??null, tables: ["redemptions", b && "loyalty_balance", d && "device_registry"].filter(Boolean),
       check: x ? { table: "reward_settlements", agrees: x.points === r.points } : null };
   }
   if (kind === "claims") {
@@ -91,7 +114,7 @@ export function explain(kind, T, id) {
     const xs = unique.map((u) => settle.get(u.id));
     return { entities: e, observed: unique.reduce((s, u) => s + u.amount, 0), expected: l?.entitlement ?? null, payments: unique.map((u) => u.amount),
       tables: ["indemnity_payments", l && "indemnity_limits", c && "claims"].filter(Boolean),
-      check: xs.every(Boolean) ? { table: "bank_settlements", agrees: xs.every((x, k) => x.amount === unique[k].amount) } : null };
+      check: xs.every(Boolean) ? { table: "bank_settlements", agrees: xs.every((x, k) => amountEqual(x.amount,unique[k].amount)) } : null };
   }
   return null;
 }

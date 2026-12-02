@@ -338,7 +338,6 @@ check('the evidence bucket is private and no public object is ever produced', ()
   for (const file of [
     'src/lib/comprehensive/evidence-service.ts',
     'src/app/score/api/assessments/[assessmentRef]/comprehensive-evidence/route.ts',
-    'src/app/score/api/admin/comprehensive/[orderReference]/evidence/[evidenceId]/route.ts'
   ]) {
     const source = read(file);
     assert.doesNotMatch(source, /getPublicUrl/, `${file} must not produce a public evidence URL`);
@@ -377,11 +376,8 @@ check('evidence cannot be read or reviewed across orders', () => {
   assert.match(service, /existing\.engagement_id !== input\.engagementId/);
   assert.match(service, /\.eq\('engagement_id', input\.engagementId\)/);
 
-  const route = read('src/app/score/api/admin/comprehensive/[orderReference]/evidence/[evidenceId]/route.ts');
-  // The engagement comes from the path's order reference, never from the request body.
-  assert.match(route, /getEngagementByOrderReference\(params\.orderReference\)/);
-  assert.match(route, /engagementId: engagement\.id/);
-  assert.doesNotMatch(route, /engagementId: body\./);
+  // Retired during unified fulfilment migration (131fe8d3). No exposed legacy admin endpoint.
+  assert.equal(fs.existsSync(path.join(root, 'src/app/score/api/admin/comprehensive/[orderReference]/evidence/[evidenceId]/route.ts')), false);
 
   // The database independently rejects a mismatched order/assessment binding.
   const migration = read('supabase/migrations/20260810122000_joint_launch_comprehensive_evidence.sql');
@@ -430,28 +426,19 @@ check('no Supabase service credential can reach the client', () => {
   }
 });
 
-check('every admin Comprehensive route authenticates and authorises before acting', () => {
-  for (const file of [
-    'src/app/score/api/admin/comprehensive/[orderReference]/route.ts',
-    'src/app/score/api/admin/comprehensive/[orderReference]/reviewer/route.ts',
-    'src/app/score/api/admin/comprehensive/[orderReference]/transition/route.ts',
-    'src/app/score/api/admin/comprehensive/[orderReference]/evidence/[evidenceId]/route.ts'
-  ]) {
-    const source = read(file);
-    assert.match(source, /getAdminSession\(\)/, `${file} must require an admin session`);
-    assert.match(source, /status: 403/, `${file} must deny unauthenticated callers`);
-    assert.match(source, /'Cache-Control': 'no-store'/, `${file} must not cache engagement state`);
+check('retired admin routes stay absent and synthetic generation remains admin-only', () => {
+  for (const suffix of ['route.ts', 'reviewer/route.ts', 'transition/route.ts', 'evidence/[evidenceId]/route.ts']) {
+    assert.equal(fs.existsSync(path.join(root, 'src/app/score/api/admin/comprehensive/[orderReference]', suffix)), false);
   }
-  // Every mutating route respects the RC1 operation freeze.
+  const fixture=read('src/app/score/api/admin/comprehensive/synthetic/route.ts');
+  assert.match(fixture, /requireAuthenticatedAdmin\(\['platform_admin'\]\)/);
+  assert.match(fixture, /status: 403/);
+  assert.match(fixture, /'Cache-Control': 'private, no-store'/);
+  assert.match(fixture, /getRc1OperationFreezeResponse/);
   for (const file of [
-    'src/app/score/api/admin/comprehensive/[orderReference]/reviewer/route.ts',
-    'src/app/score/api/admin/comprehensive/[orderReference]/transition/route.ts',
-    'src/app/score/api/admin/comprehensive/[orderReference]/evidence/[evidenceId]/route.ts',
     'src/app/score/api/assessments/[assessmentRef]/paid-order/route.ts',
     'src/app/score/api/assessments/[assessmentRef]/comprehensive-evidence/route.ts'
-  ]) {
-    assert.match(read(file), /getRc1OperationFreezeResponse/, `${file} must honour the RC1 freeze`);
-  }
+  ]) assert.match(read(file), /getRc1OperationFreezeResponse/);
 });
 
 check('payment state changes stay a finance concern and delivery stays an approver concern', () => {

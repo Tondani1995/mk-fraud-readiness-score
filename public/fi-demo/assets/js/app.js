@@ -1,3 +1,4 @@
+import {mergeCaseDefinitions,canReceiveReferral} from "./lib/review-workflow.js";
 // Workspace shell: hash router, role, session audit trail and shared helpers.
 import { load } from "./lib/data.js";
 import { viewingDecisionTime } from "./lib/decision-time.js";
@@ -30,13 +31,20 @@ if(!Object.hasOwn(ANALYSTS,role))role="AN-03";
 const audit=readSession("audit",[]),overrides=readSession("overrides",{});
 export const ctx = {
   organisation:org,
-  load(path){if(!datasetAllowed(org,path))return Promise.reject(Error("Dataset outside this demonstration organisation"));return load(path);},
+  load(path){if(!datasetAllowed(org,path))return Promise.reject(Error("Dataset outside this demonstration organisation"));return load(path).then(data=>path==="org/cases.json"?{...data,cases:mergeCaseDefinitions(data.cases,ctx)}:data);},
   role,analysts:ANALYSTS,audit:Array.isArray(audit)?audit:[],overrides:overrides&&typeof overrides==="object"&&!Array.isArray(overrides)?overrides:{},
   announce(msg){announcer.textContent="";setTimeout(()=>{announcer.textContent=msg;},30);},
   toast(msg){const t=Object.assign(document.createElement("div"),{className:"toast",textContent:msg});t.setAttribute("role","status");document.body.appendChild(t);setTimeout(()=>t.remove(),3200);},
   record(entry){const e={at:new Date().toISOString(),by:ctx.role,...entry};ctx.audit.push(e);writeSession("audit",ctx.audit);return e;},
   setOverride(kind,id,patch){const key=`${kind}:${id}`;ctx.overrides[key]={...(ctx.overrides[key]||{}),...patch};writeSession("overrides",ctx.overrides);},
   override(kind,id){return ctx.overrides[`${kind}:${id}`]||{};},
+  referAlert(alertId,{caseId,title,owner,due,rationale}){
+    const id=caseId||"MKRI-"+org.id.toUpperCase()+"-"+alertId.replace(/[^A-Za-z0-9-]/g,"-");
+    const previous=ctx.override("case",id);if(!canReceiveReferral(previous))return null;
+    if(!caseId&&!previous.definition){ctx.setOverride("case",id,{status:"New",owner,due,definition:{id,title:"Review: "+(title||alertId),owner,supervisor:"SV-01",opened:new Date().toISOString().slice(0,10),alerts:[alertId],hypothesis:rationale,history:[],proposed_action:{text:"Review the linked evidence and establish next steps.",status:"No proposal",proposed_by:owner,requires:"Independent review for consequential decisions"}}});}
+    else ctx.setOverride("case",id,{owner,due});
+    ctx.record({object:id,action:"Alert referred to case",rationale,alertId,owner,due});return id;
+  },
   isSupervisor(){return ctx.role.startsWith("SV");},
   go(hash){location.hash=hash;},
 };
@@ -62,16 +70,21 @@ toggle.addEventListener("click", () => {
 });
 // Viewing clock only; historical evidence dates and scenario/SLA calculations are unchanged.
 const decisionTime=document.getElementById("asOf");
-function updateDecisionTime(){decisionTime.textContent=viewingDecisionTime();decisionTime.title="Current South African viewing time. Historical evidence and demonstration data retain their source dates.";}
+function updateDecisionTime(){decisionTime.textContent=viewingDecisionTime();decisionTime.title="Current South African viewing time. Evidence assessed as at 01 Dec 2026 for Northvale; sector views identify their reporting cohorts. The clock does not recalculate evidence.";}
 updateDecisionTime();
 setInterval(updateDecisionTime,1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDecisionTime();});
 
+document.getElementById("evidenceAsOf").textContent=org.id==="northvale"?"Evidence assessed as at 01 Dec 2026, 10:00 SAST":"Evidence scope: supplied 2026 reporting cohorts; no live refresh";
+document.getElementById("resetConfirm").onchange=e=>document.getElementById("resetDemo").disabled=!e.target.checked;
+document.getElementById("resetDemo").onclick=()=>{if(!document.getElementById("resetConfirm").checked)return;try{for(const organisation of Object.values(ORGANISATIONS))for(const kind of ["role","audit","overrides"])sessionStorage.removeItem(sessionKey(organisation,kind));localStorage.removeItem(preferenceKey);}catch{}location.assign(workspaceHref("northvale","walkthrough"));};
+
 const VIEWS = {
+  walkthrough:()=>import("./views/walkthrough.js"),
   overview: () => org.id==="northvale"?import("./views/overview.js"):org.id==="meridian"?import("./views/retail-enterprise.js"):import("./views/insurance-enterprise.js"), alerts: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/alerts.js"), investigate: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/investigate.js"),
   industry: () => import("./views/industry.js"), cases: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/cases.js"), strategy: () => org.id==="meridian"?import("./views/retail-enterprise.js"):org.id==="asterline"?import("./views/insurance-enterprise.js"):import("./views/strategy.js"), library: () => import("./views/library.js"),
 };
-const TITLES = { industry: "Industry investigations", overview: "Executive view", alerts: "Alert queue", investigate: "Investigate", cases: "Cases", strategy: "Strategy and policy", library: "Scenario library" };
+const TITLES = { walkthrough:"Guided evidence review", industry: "Industry investigations", overview: "Executive view", alerts: "Alert queue", investigate: "Investigate", cases: "Cases", strategy: "Strategy and policy", library: "Scenario library" };
 
 function parse() {
   const raw = location.hash.replace(/^#\/?/, "") || "overview";

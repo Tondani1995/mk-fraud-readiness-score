@@ -157,7 +157,7 @@ export function renderSVG(svg, state, ix) {
     html += `<g class="${cls.join(" ")}" data-id="${esc(id)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})" ${state.interactive === false ? 'role="img"' : `tabindex="0" role="button" aria-pressed="${id===selected}"`} aria-label="${esc(TYPE_LABEL[n.type] || n.type)}: ${esc(n.label)}${alerted ? `, linked to ${alertCount} open alert(s)` : ""}"><title>${esc(n.label)} · ${esc(TYPE_LABEL[n.type] || n.type)}</title>`;
     if (alerted) html += `<circle r="${r + 6}" fill="none" stroke="#83B6AA" stroke-width="2.4" class="alert-ring"/>`;
     html += `<circle r="${r}" class="ring" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/><path class="entity-glyph" d="${entityIcon(n.employee && n.type === "person" ? "employee" : n.type)}" transform="translate(-12 -12)" aria-hidden="true"/>`;
-    if(alertCount>0)html+=`<g class="node-alert-count" aria-hidden="true" transform="translate(21 -22)"><circle r="10" fill="#356760" stroke="#fff" stroke-width="1.5"/><text text-anchor="middle" y="3.5" fill="#fff" font-size="9" font-weight="600">${Math.min(alertCount,99)}${alertCount>99?"+":""}</text></g>`;
+    if(alertCount>0)html+=`<g class="node-alert-count" aria-hidden="true" transform="translate(21 -22)"><circle r="10" fill="#1D3658" stroke="#fff" stroke-width="1.5"/><text text-anchor="middle" y="3.5" fill="#fff" font-size="9" font-weight="600">${Math.min(alertCount,99)}${alertCount>99?"+":""}</text></g>`;
     html += `<text class="node-label" y="${r+15}" text-anchor="middle">${lines.map((line,i)=>`<tspan x="0" dy="${i?14:0}">${esc(line)}</tspan>`).join("")}</text></g>`;
   }
   html += "</g>";
