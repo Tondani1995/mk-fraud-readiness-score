@@ -6,7 +6,7 @@ import { esc, moneyShort, prioWord, recordWord, sentence } from "./lib/format.js
 const NS = "http://www.w3.org/2000/svg";
 const TYPE = { organisation: "Organisation", bank_account: "Bank account", phone: "Contact number", person: "Person", address: "Address", tender: "Tender" };
 const STAGES = [
-  ["Fragments", (h) => `${h.path.length + 1} records in ${h.systems.length + 1} systems. Each looks ordinary in the system that holds it.`],
+  ["Fragments", (h) => `${h.path.length + 1} entities across ${h.systems.length} source systems. Each looks ordinary in the system that holds it.`],
   ["Resolve", (h) => `The records resolve to ${h.nodes.length} real-world entities: organisations, an account, a contact number, people and an address.`],
   ["Connect", (h) => `${h.hops} verified relationships, each traceable to a source record, connect a diverted supplier payment to the household of a tender evaluator.`],
   ["Decide", (h) => `${h.alerts.length} alerts route to named reviewers. ${moneyShort(h.exposure.deduplicated_zar)} at stake across ${h.exposure.transactions} transactions, each counted once. No automatic action.`],
@@ -75,7 +75,7 @@ function draw(h, L, reduce) {
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "disc-svg", role: "img", "aria-labelledby": "exhibitTitle discCaption", focusable: "false" });
   const defs = el("defs");
   const grad = el("radialGradient", { id: "discGlow" });
-  grad.append(el("stop", { offset: "0", "stop-color": "#A9D4CE", "stop-opacity": ".35" }), el("stop", { offset: "1", "stop-color": "#A9D4CE", "stop-opacity": "0" }));
+  grad.append(el("stop", { offset: "0", "stop-color": "#1D3658", "stop-opacity": ".35" }), el("stop", { offset: "1", "stop-color": "#1D3658", "stop-opacity": "0" }));
   defs.append(grad);
   svg.append(defs);
 
@@ -191,10 +191,7 @@ export function mountHero(root, h) {
   buttons.forEach((b) => b.addEventListener("click", () => { userTook = true; clearTimeout(timer); set(+b.dataset.stage); }, listenerOptions));
   root.querySelector("#discReplay").addEventListener("click", () => {userTook=true;clearTimeout(startTimer);play();}, listenerOptions);
   set(reduce ? 3 : 0, false);
-  if (!reduce) {
-    io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); startTimer = setTimeout(() => { if (!userTook) play(); }, 400); } }, { threshold: 0.35 });
-    io.observe(root);
-  }
+  // The discovery sequence runs only when a visitor requests Replay.
   // Switch composition when the exhibit crosses the phone threshold (rotation, resized window).
   const resize = new ResizeObserver(() => {
     if (narrowNow() === view.L.narrow) return;
@@ -211,7 +208,7 @@ export function heroList(h) {
   return h.nodes.map((n, i) => {
     const s = h.path[i];
     const f = s && fragment(s);
-    const edge = s ? ` — <i>${esc(s.type)}</i> → <span class="muted">${esc(f.what)} in ${esc(f.where.toLowerCase())}, ${esc(f.when)}</span>` : "";
+    const edge = s ? `; <i>${esc(s.type)}</i> → <span class="muted">${esc(f.what)} in ${esc(f.where.toLowerCase())}, ${esc(f.when)}</span>` : "";
     void byId;
     return `<li><b>${esc(n.label)}</b> (${esc(TYPE[n.type] || n.type)}${n.role ? ", " + esc(n.role.replace("_", " ")) : ""})${edge}</li>`;
   }).join("");

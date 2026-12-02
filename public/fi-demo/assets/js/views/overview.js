@@ -1,3 +1,4 @@
+import {bindManagementPack} from "../lib/evidence-pack.js";
 import { esc, money, moneyShort, date, REC, label, prioChip, prioWord } from "../lib/format.js";
 import { dedupedExposure, byPriority, concentration, sharedEntities, outcomesByMonth, slaStatus } from "../lib/reconcile.js";
 
@@ -53,5 +54,6 @@ export async function render(el, r, ctx) {
       <p class="small muted" style="margin-top:8px">${confirmed} of ${history.length} closed alerts confirmed (${history.length?Math.round(100 * confirmed / history.length):0}%). Use <a href="#/strategy">Strategy and policy</a> to test how thresholds change workload and outcomes.</p>
     </div>
   </div>`;
+  bindManagementPack(el,ctx,{alerts:open});
   el.querySelectorAll("tr[data-href]").forEach((tr) => tr.addEventListener("click", (e) => { if (e.target.tagName !== "A") ctx.go(tr.dataset.href); }));
 }

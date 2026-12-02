@@ -1,3 +1,5 @@
+import {curatedCase} from "./curated-cases.js";
+import {indexBy,issuesFor,numeric,nonempty,validDate,excess,amountEqual,monetarySum,assessment} from "./data-integrity.js";
 import {LABS,calculate,explain} from "./industry.js";
 export const INSURANCE_RULES=Object.freeze({
  claims:{title:"Claimed asset integrity",measure:"Claim value under review",unit:"ZAR",threshold:0,max:1,step:1,mode:"asset",reference:"INS-001",owner:"Special investigations",next:"Obtain the incident report and assessor inspection; do not decline on an asset mismatch alone."},
@@ -17,26 +19,31 @@ export function assessInsurance(key,base,ext,threshold=INSURANCE_RULES[key].thre
   const t=base.tables,events=new Map(t.claims.map(r=>[key==="claims"?r.id:r.incident,r]));
   rows=calculate(key,t,threshold,true).rows.map(r=>{const claim=events.get(r.id),payout=claim&&t.payout_profiles.find(x=>x.claimant===claim.claimant);return {...r,period:claim?.period||"Unspecified",measureValue:key==="claims"?r.amount:r.delta,entities:explain(key,t,r.id)?.entities||[],refs:[...new Set([...r.refs,...(key==="indemnity"?[claim&&"claims:"+claim.id,payout&&"payout_profiles:"+payout.id].filter(Boolean):[])])],externalRefs:r.externalRef?r.externalRef.split(", "):[],owner:d.owner};});
  }else{
-  const t=ext.tables,B=new Map(t[d.baseline].map(r=>[r.event,r])),X=new Map(t[d.external].map(r=>[r.event,r])),groups=new Map();
+  const t=ext.tables,B=indexBy(t[d.baseline],"event"),X=indexBy(t[d.external],"event"),A=indexBy(t[d.actual],"id"),groups=new Map();
   for(const a of t[d.actual]){const id=d.mode==="aggregate"?a.group:a.id;if(!groups.has(id))groups.set(id,[]);groups.get(id).push(a);}
-  const bank=new Map(t[d.external].map(r=>[r.payment,r]));
+  const bank=indexBy(t[d.external],"payment");
   rows=[...groups].map(([id,group])=>{
-   const a=group[0],b=B.get(id),x=X.get(id);let observed,expected,delta,external=null,value,externalRefs=[];
-   if(d.mode==="amount"){observed=a[d.field];expected=b?.[d.expected]??null;delta=expected===null?null:Math.max(0,observed-expected);value=delta;external=x?x[d.check]===observed:null;}
+   const a=group[0],b=B.get(id),x=X.get(id);let observed,expected,delta,external=null,value,externalRefs=[],qualityIssues=[...issuesFor(B,id,"baseline"),...group.flatMap(r=>issuesFor(A,r.id,"event"))];
+   if(d.mode==="amount"){observed=a[d.field];expected=b?.[d.expected]??null;delta=expected===null?null:excess(observed,expected);value=delta;external=x?amountEqual(x[d.check],observed):null;}
    if(d.mode==="coverage"){observed=a.loss_date;expected=b?b.cover_start+" to "+b.cover_end:null;delta=b?Number(!within(observed,b.cover_start,b.cover_end)):null;value=delta===null?null:delta*a.claimed_amount;external=x&&b?x.cover_start===b.cover_start&&x.cover_end===b.cover_end:null;}
-   if(d.mode==="identity"){observed=a.destination;expected=b?.authorised_account??null;delta=b?Number(observed!==expected):null;value=delta===null?null:delta*a.paid_amount;external=x?x.received_account===observed&&x.received_amount===a.paid_amount:null;}
+   if(d.mode==="identity"){observed=a.destination;expected=b?.authorised_account??null;delta=b?Number(observed!==expected):null;value=delta===null?null:delta*a.paid_amount;external=x?x.received_account===observed&&amountEqual(x.received_amount,a.paid_amount):null;}
    if(d.mode==="credential"){observed=a.service_date;expected=b?b.approved_from+" to "+b.approved_until:null;delta=b?Number(!within(observed,b.approved_from,b.approved_until)):null;value=delta===null?null:delta*a.paid_amount;external=x&&b?x.approved_from===b.approved_from&&x.approved_until===b.approved_until:null;}
-   if(d.mode==="aggregate"){const unique=[...new Map(group.map(r=>[r.id,r])).values()];observed=unique.reduce((s,r)=>s+r.payment_amount,0);expected=b?.invoice_entitlement??null;delta=b?Math.max(0,observed-expected):null;value=delta;const xs=unique.map(r=>bank.get(r.id));external=xs.every(Boolean)?xs.every((v,i)=>v.settled_amount===unique[i].payment_amount):null;externalRefs=xs.filter(Boolean).map(r=>d.external+":"+r.id);}
+   if(d.mode==="aggregate"){const unique=[...new Map(group.map(r=>[r.id,r])).values()];observed=monetarySum(unique.map(r=>r.payment_amount));expected=b?.invoice_entitlement??null;delta=b?excess(observed,expected):null;value=delta;const xs=unique.map(r=>bank.get(r.id));external=xs.every(Boolean)?xs.every((v,i)=>!bank.conflicts.has(unique[i].id)&&amountEqual(v.settled_amount,unique[i].payment_amount)):null;externalRefs=xs.filter(Boolean).map(r=>d.external+":"+r.id);}
+   if(X.conflicts.has(id)){external=null;x&&qualityIssues.push("Conflicting separate source records");}
+   if(d.mode==="amount"||d.mode==="aggregate"){if(!numeric(observed)||!numeric(expected))qualityIssues.push("Invalid financial amount or entitlement");}
+   if(d.mode==="coverage"||d.mode==="credential"){const from=d.mode==="coverage"?b?.cover_start:b?.approved_from,to=d.mode==="coverage"?b?.cover_end:b?.approved_until;if(!validDate(observed)||!validDate(from)||!validDate(to)||from>to||!numeric(a.claimed_amount??a.paid_amount))qualityIssues.push("Invalid date range or financial measure");}
+   if(d.mode==="identity"&&(!nonempty(observed)||!nonempty(expected)||!numeric(a.paid_amount)))qualityIssues.push("Invalid beneficiary account or payment amount");
+   if(!nonempty(a.claimant))qualityIssues.push("Missing claimant identifier");if(qualityIssues.length){delta=null;value=null;}
    if(x)externalRefs=[d.external+":"+x.id];
    const entities=[{token:a.claimant,role:"Policyholder",table:d.actual},{token:a.policy,role:"Policy reference",table:d.actual},{token:a.repairer,role:key==="commission"?"Commission recipient":"Recorded provider",table:d.actual},{token:a.intermediary,role:"Recorded intermediary",table:d.actual},{token:a.branch,role:"Claims branch",table:d.actual},...(a.destination?[{token:a.destination,role:"Payment destination",table:d.actual}]:[]),...(b?.authorised_account?[{token:b.authorised_account,role:"Authorised account",table:d.baseline}]:[])].filter((e,i,v)=>e.token&&v.findIndex(n=>n.token===e.token)===i);
-   return {id,party:a.claimant,period:a.period,observed,expected,delta,measureValue:value,external,externalRef:externalRefs.join(", ")||null,externalRefs,refs:[...group.map(r=>d.actual+":"+r.id),b&&d.baseline+":"+b.id].filter(Boolean),entities,owner:d.owner};
+   return {id,party:a.claimant,period:a.period,observed,expected,delta,measureValue:value,qualityIssues,external,externalRef:externalRefs.join(", ")||null,externalRefs,refs:[...group.map(r=>d.actual+":"+r.id),b&&d.baseline+":"+b.id].filter(Boolean),entities,owner:d.owner};
   });
  }
- return {key,threshold,rows,candidates:rows.filter(r=>r.delta!==null&&r.delta>threshold),missing:rows.filter(r=>r.delta===null)};
+ return assessment(key,threshold,rows);
 }
 export function insurancePortfolio(base,ext){
  const assessments=Object.keys(INSURANCE_RULES).map(key=>assessInsurance(key,base,ext));
- const alerts=assessments.flatMap(a=>a.candidates.map(r=>({...r,key:a.key,id:a.key+":"+r.id,eventId:r.id,caseId:INSURANCE_CASES.find(c=>c.rules.includes(a.key)).id,priority:r.external!==true?"Evidence review":r.measureValue>=50000?"Priority review":"Standard review"})));
+ const alerts=assessments.flatMap(a=>a.candidates.map(r=>({...r,key:a.key,id:a.key+":"+r.id,eventId:r.id,caseId:curatedCase("insurance",a.key+":"+r.id),priority:r.external!==true?"Evidence review":r.measureValue>=50000?"Priority review":"Standard review"})));
  const cases=INSURANCE_CASES.map(c=>({...c,alerts:alerts.filter(a=>a.caseId===c.id)}));
  return {assessments,alerts,cases,labels:{...base.labels,...ext.labels}};
 }
@@ -51,12 +58,4 @@ export function insuranceGraph(p){
  }
  return {nodes:[...nodes.values()],edges:[...new Map(edges.map(e=>[e.id,e])).values()]};
 }
-export function insuranceDecision(state,action,role,rationale){
- if(!["AN-01","AN-03","SV-01"].includes(role)||String(rationale||"").trim().length<20||state.status==="Closed")return null;
- const supervisor=role==="SV-01";
- if(action==="review"&&!state.pending)return {...state,status:"In review"};
- if(action==="propose"&&!supervisor&&!state.pending)return {...state,status:"Pending supervisory review",pending:{by:role,rationale}};
- if(action==="approve"&&supervisor&&state.pending&&state.pending.by!==role)return {...state,status:"Closed",pending:null};
- if(action==="return"&&supervisor&&state.pending&&state.pending.by!==role)return {...state,status:"In review",pending:null};
- return null;
-}
+export {reviewDecision as insuranceDecision} from "./review-workflow.js";

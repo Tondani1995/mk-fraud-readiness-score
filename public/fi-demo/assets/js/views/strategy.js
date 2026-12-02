@@ -60,8 +60,8 @@ export async function render(el, r, ctx) {
       const col = (t, m, cls) => `<div class="col ${cls}"><b>${t}</b>
         <div class="metric"><span>Routed for review</span><b>${m.routed}</b></div><div class="metric"><span>of which urgent</span><b>${m.urgent}</b></div>
         <div class="metric"><span>Confirmed share of reviewed outcomes</span><b>${pct(m.confirmedShare)}</b></div><div class="metric"><span>Legitimate exceptions reviewed</span><b>${m.legitRouted}</b></div>
-        <div class="metric"><span>Confirmed concerns not routed</span><b>${m.missedConfirmed}</b></div><div class="metric"><span>Analyst hours</span><b>${m.hours}</b></div></div>`;
-      el.querySelector("#cmp").innerHTML = col("Champion (current)", a, "") + (b ? col("Challenger", b, "chal") : '<div class="col chal invalid"><b>Challenger</b><p>Complete a valid policy to compare outcomes. Weights must total 100, and standard review cannot exceed urgent review.</p></div>');
+        <div class="metric"><span>Confirmed concerns not routed</span><b>${m.missedConfirmed}</b></div><div class="metric"><span>Standard and urgent review hours</span><b>${m.hours}</b></div><div class="metric"><span>Evidence gathering (${m.gather} events)</span><b>${m.gatheringHours} hours</b></div><div class="metric"><span>Total selected work hours</span><b>${m.totalWorkHours}</b></div></div>`;
+      el.querySelector("#cmp").innerHTML = col("Champion (simulation)", a, "") + (b ? col("Challenger", b, "chal") : '<div class="col chal invalid"><b>Challenger</b><p>Complete a valid policy to compare outcomes. Weights must total 100, and standard review cannot exceed urgent review.</p></div>');
       return total;
     };
     el.querySelectorAll("input[type=range]").forEach((i) => i.addEventListener("input", read));
@@ -89,7 +89,7 @@ export async function render(el, r, ctx) {
       if (!approved) { msg.textContent="A valid pending proposal and a different supervisor are required."; return; }
       ctx.setOverride("policy", sid, { pending: null, champion: approved });
       ctx.record({ object: champ.policy_id, action: "Challenger approved and promoted (demonstration session only)", code: "POLICY-APPROVE", rationale: `Approved proposal by ${p.by}` });
-      ctx.toast("Approved. The challenger is now the champion for this session."); draw();
+      ctx.toast("Approved. The challenger is now the simulation champion. Published queues retain their original policy."); draw();
     };
     el.querySelector("#reset").onclick = () => { if (!pending()) draw(); };
     el.querySelector("#withdraw").onclick = () => {

@@ -13,6 +13,7 @@ export async function render(el, r, ctx) {
   const lib = await ctx.load("library/index.json");
   const envs = [...new Set(lib.scenarios.map((s) => s.sector))];
   const id = r.arg && lib.scenarios.find((s) => s.id === r.arg) ? r.arg : ctx.organisation.defaultScenario;
+  if(r.arg&&!lib.scenarios.some(s=>s.id===r.arg)){el.innerHTML=`<div class="panel"><h1>Scenario not found</h1><p>No specification matches ${esc(r.arg)}. No substitute scenario has been opened.</p><a href="#/library">Return to scenario library</a></div>`;return;}
   const spec = lib.scenarios.find((s) => s.id === id);
   const tiers=Object.fromEntries(VALIDATION_TIERS.map(t=>[t.id,t.name]));
   const orgNames={meridian:"Meridian Consumer Group",asterline:"Asterline Assurance"};
@@ -59,7 +60,9 @@ export async function render(el, r, ctx) {
   const conds = doc.conditions;
   let ci = conds.findIndex((c) => c.condition === (r.query.get("condition") || "corroborated"));
   if (ci < 0) ci = 0;
-  let stage = 3;
+  let stage=Math.min(3,Math.max(0,Number(r.query.get("stage")??3)||0));
+  let sourceSelection=r.query.get("exercise")??sourceReplayCondition(conds[ci].condition)??"";
+  function persistView(){const q=new URLSearchParams(r.query);q.set("condition",conds[ci].condition);q.set("stage",String(stage));q.set("exercise",sourceSelection);history.replaceState(null,"",location.pathname+location.search+"#/library/"+id+"?"+q.toString());}
   det.innerHTML = head + `
     <div class="panel"><div class="filters" style="margin-bottom:12px"><div class="field" style="min-width:300px"><label for="cond">Evidence condition</label><select id="cond">${conds.map((c, i) => `<option value="${i}" ${i === ci ? "selected" : ""}>${esc(label(CONDITION, c.condition))}</option>`).join("")}</select></div>
       <div class="stages" role="group" aria-label="Replay stage">${STAGES.map((s, i) => `<button type="button" data-stage="${i}">${i + 1} · ${s}</button>`).join("")}</div><button class="btn secondary small" id="play" type="button">Replay</button></div>
@@ -67,16 +70,16 @@ export async function render(el, r, ctx) {
     <div class="grid g2"><div class="canvas replay-canvas"><svg id="lg" style="height:360px" role="img" aria-label="Entities and relationships for this condition"></svg><div id="replayLinks" class="replay-links"></div></div><div class="panel" id="ev"></div></div>
     ${doc.source_table ? `<div class="panel" id="src"></div>` : ""}`;
   const drawCond = () => {
-    const c = conds[ci], res = c.result;
+    const c = conds[ci], res = c.result;persistView();
     el.querySelectorAll("[data-stage]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.stage === stage)));
     const shown = new Set(STAGE_FAMILIES.slice(0, stage + 1).flat());
     const partial = { ...res, contributions: res.contributions.filter(x => shown.has(x.family) || stage === 3) };
     det.querySelector("#out").innerHTML = (stage === 3
-      ? `<div class="route"><b>${esc(label(REC, res.recommendation))}</b>${prioChip(res.intervention_priority)}<span class="small">Fraud risk ${riskText(res.fraud_risk)} · evidence confidence ${esc(res.evidence_confidence_band)} · materiality ${esc(res.materiality)} (${money(res.exposure_zar)})${res.entity_resolution_confidence !== null ? ` · entity match ${Math.round(100 * res.entity_resolution_confidence)}%` : ""}</span></div>`
-      : `<p class="small muted">Stage ${stage + 1} of 4: ${STAGES[stage]}. Later evidence has not yet been considered.</p>`) + `<div style="margin-top:12px">${contributions(partial, lib.reasons)}</div>`;
+      ? `<div class="route"><b>${esc(label(REC, res.recommendation))}</b>${prioChip(res.intervention_priority)}<span class="small">Review-support points ${riskText(res.fraud_risk)} · evidence sufficiency ${esc(res.evidence_confidence_band)} · materiality ${esc(res.materiality)} (${money(res.exposure_zar)})${res.entity_resolution_confidence !== null ? ` · entity match ${Math.round(100 * res.entity_resolution_confidence)}%` : ""}</span></div>`
+      : `<p class="small muted">Stage ${stage + 1} of 4: ${STAGES[stage]}. Later evidence has not yet been considered.</p>`) + `<div style="margin-top:12px">${contributions(partial, lib.reasons)}</div>${!res.signals.primary?`<p class="callout">Primary comparison not established. Supporting evidence contributes ${res.supporting_points??0} points, but cannot by itself create an eligible scenario alert. The gate determines the decision.</p>`:""}`;
     const counted = new Set(Object.entries(res.signals).filter(([k, v]) => v && shown.has(k)).flatMap(([k]) => res.trace[k]));
     const supp = Object.fromEntries(res.suppressed.map((s) => [s.id, s.code]));
-    det.querySelector("#ev").innerHTML = `<h2>Evidence trail</h2><div class="tablewrap"><table><thead><tr><th scope="col">#</th><th scope="col">Evidence</th><th scope="col">Source</th><th scope="col">Value</th><th scope="col">Status</th></tr></thead><tbody>${c.records.filter((x) => x.kind !== "context" && recordVisibleAtStage(x.kind,stage)).map((x, i) => `<tr><td>${i + 1}</td><td>${esc(label(KIND, x.kind))}</td><td>${esc(sentence(x.source))}</td><td>${esc(x.value ?? (x.finding ? label(FINDING, x.finding) : plain(x.relation ?? "")))}</td><td>${counted.has(x.id) ? '<span class="chip ok">Counted</span>' : supp[x.id] ? `<span class="chip p1" title="${esc(lib.reasons[supp[x.id]])}">Excluded</span>` : '<span class="chip">Not used</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+    det.querySelector("#ev").innerHTML = `<h2>Evidence trail</h2><div class="tablewrap"><table><thead><tr><th scope="col">#</th><th scope="col">Evidence</th><th scope="col">Source</th><th scope="col">Value</th><th scope="col">Status and source trace</th></tr></thead><tbody>${c.records.filter((x) => x.kind !== "context" && recordVisibleAtStage(x.kind,stage)).map((x, i) => `<tr><td>${i + 1}</td><td>${esc(label(KIND, x.kind))}</td><td>${esc(sentence(x.source))}</td><td>${esc(x.value ?? (x.finding ? label(FINDING, x.finding) : plain(x.relation ?? "")))}</td><td>${counted.has(x.id) ? '<span class="chip ok">Counted</span>' : supp[x.id] ? `<span class="chip p1" title="${esc(lib.reasons[supp[x.id]])}">Excluded</span>` : '<span class="chip">Not used</span>'}<details><summary>Source identifiers and timing</summary><p>${esc(x.id)} · ${esc((x.lineage||[]).join(', '))}</p><p>Event: ${esc(x.event_at||'Not supplied')}<br>Available: ${esc(x.available_at||'Not supplied')}<br>Ingested: ${esc(x.ingested_at||'Not supplied')}</p></details></td></tr>`).join("")}</tbody></table></div>`;
     // Entity-only graph for this condition.
     const nodes = c.graph.nodes.map((n) => ({ id: n.id, label: n.id.endsWith("-TOKEN") ? `Shared ${plain(n.type)}` : n.label, type: scenarioNodeType(n) }));
     const edges = c.graph.edges.map((e, i) => ({ ...e, id: `e${i}`, type: plain(e.relation), source: e.source || "", valid_from: (e.observed_at || "").slice(0, 10), method: e.match_confidence < 0.9 ? "probabilistic" : "deterministic", shared_infrastructure: e.token_class === "known_shared_infrastructure" }));
@@ -88,9 +91,10 @@ export async function render(el, r, ctx) {
     const svg = det.querySelector("#lg");
     fit(st, svg.clientWidth || 520, 360); renderSVG(svg, st, ix);
     det.querySelector("#replayLinks").innerHTML = `<details><summary>Relationships in this stage (${showEdges.length})</summary><ul class="small">${showEdges.map(e=>`<li>${esc(ix.nodes.get(e.from)?.label)} · ${esc(e.type)} · ${esc(ix.nodes.get(e.to)?.label)} <span class="muted">(${esc(e.source)})</span></li>`).join("") || "<li>No relationships displayed.</li>"}</ul></details>`;
-    if (doc.source_table) { if (stage === 3) drawSource(); else det.querySelector("#src").innerHTML = '<p class="muted small">Source-table replay is available after the decision stage.</p>'; }
+    if (doc.source_table) { if (stage === 3) drawSource(sourceSelection); else det.querySelector("#src").innerHTML = '<p class="muted small">Source-table replay is available after the decision stage.</p>'; }
   };
-  const drawSource = (sourceCondition = sourceReplayCondition(conds[ci].condition) || "") => {
+  const drawSource = (sourceCondition = sourceSelection) => {
+    sourceSelection=sourceCondition;persistView();
     const st = doc.source_table.find(s=>s.condition===sourceCondition);
     const selector = `<h2>Source-table replay</h2><p class="sub">A separate, worked calculation from source records. Its evidence and outcome are specific to the exercise selected here.</p><div class="field" style="margin-bottom:18px"><label for="sourceExercise">Source-table exercise</label><select id="sourceExercise"><option value="">Choose an exercise</option>${doc.source_table.map(s=>`<option value="${esc(s.condition)}" ${s.condition===sourceCondition?"selected":""}>${esc(label(CONDITION,s.condition))}</option>`).join("")}</select></div>`;
     const bindSelector = () => { det.querySelector("#sourceExercise").onchange = e=>{drawSource(e.target.value);det.querySelector("#sourceExercise").focus();}; };
@@ -99,20 +103,20 @@ export async function render(el, r, ctx) {
       bindSelector(); return;
     }
     const tables = Object.entries(st.tables);
-    det.querySelector("#src").innerHTML = selector + `<h3 style="margin-bottom:12px">${esc(label(CONDITION, st.condition))}</h3>
+    det.querySelector("#src").innerHTML = selector + `<h3 style="margin-bottom:12px">${esc(label(CONDITION, st.condition))}</h3><dl class="kv"><dt>Source replay policy</dt><dd>${esc(st.policy.policy_id)} · primary ${st.policy.weights.primary}, recurrence ${st.policy.weights.recurrence}, relationship ${st.policy.weights.graph}, internal ${st.policy.weights.internal}, independent ${st.policy.weights.independent}</dd><dt>Reference specification policy</dt><dd>${esc(spec.policy.policy_id||spec.id)} · weights shown above apply only to the reference conditions.</dd><dt>Measure and tolerance</dt><dd>${esc(st.policy.unit)} · ${esc(st.policy.tolerance)}</dd></dl>
       <div class="grid g2"><div><ol class="small" style="padding-left:18px">${st.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
-        <div class="route" style="margin-top:12px"><b>${esc(label(REC, st.result.recommendation))}</b>${prioChip(st.result.intervention_priority)}<span class="small">Fraud risk ${riskText(st.result.fraud_risk)} · ${esc(st.result.materiality)} (${money(st.result.exposure_zar)})</span></div>
+        <div class="route" style="margin-top:12px"><b>${esc(label(REC, st.result.recommendation))}</b>${prioChip(st.result.intervention_priority)}<span class="small">Review-support points ${riskText(st.result.fraud_risk)} · ${esc(st.result.materiality)} (${money(st.result.exposure_zar)})</span></div>
         <div style="margin-top:12px">${contributions(st.result, lib.reasons)}</div></div>
       <div><div class="field"><label for="tsel">Source table</label><select id="tsel">${tables.map(([k, v]) => `<option value="${esc(k)}">${esc(sentence(k.replace(/_/g, " ")))} (${v.length})</option>`).join("")}</select></div><div class="tablewrap" id="tbody" style="margin-top:8px"></div></div></div>`;
     const showT = () => {
       const rows = st.tables[det.querySelector("#tsel").value] || [];
-      const cols = [...new Set(rows.flatMap((x) => Object.keys(x)))].filter((k) => !["ingested_at"].includes(k));
-      det.querySelector("#tbody").innerHTML = rows.length ? `<table><thead><tr>${cols.map((k) => `<th>${esc(k.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((x) => `<tr>${cols.map((k) => `<td>${esc(k.endsWith("_at") ? date(x[k]) : tokenWord(x[k]))}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<p class="empty">This table was not supplied for this condition.</p>';
+      const cols = [...new Set(rows.flatMap((x) => Object.keys(x)))];
+      det.querySelector("#tbody").innerHTML = rows.length ? `<table><thead><tr>${cols.map((k) => `<th>${esc(k.replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map((x) => `<tr>${cols.map((k) => `<td>${esc(k.endsWith("_at") ? String(x[k]??"Not supplied") : tokenWord(x[k]))}</td>`).join("")}</tr>`).join("")}</tbody></table>` : '<p class="empty">This table was not supplied for this condition.</p>';
     };
     det.querySelector("#tsel").onchange = showT; showT(); bindSelector();
   };
   let timer = null;
-  det.querySelector("#cond").onchange = (e) => { clearInterval(timer); ci = +e.target.value; stage = 3; drawCond(); };
+  det.querySelector("#cond").onchange = (e) => { clearInterval(timer); ci = +e.target.value; stage = 3; sourceSelection=sourceReplayCondition(conds[ci].condition)||"";drawCond(); };
   det.querySelectorAll("[data-stage]").forEach((b) => b.onclick = () => { clearInterval(timer); stage = +b.dataset.stage; drawCond(); });
   det.querySelector("#play").onclick = () => {
     clearInterval(timer); if (matchMedia("(prefers-reduced-motion: reduce)").matches) { stage = 3; drawCond(); return; } stage = 0; drawCond();

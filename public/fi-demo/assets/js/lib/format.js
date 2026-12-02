@@ -1,6 +1,6 @@
 // Formatting and labelling shared by the site and the workspace. Pure functions (unit-tested in Node).
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const zar = new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 0 });
+const zar = new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 2 });
 export const money = (n) => (n === null || n === undefined ? "Not assessed" : "R" + zar.format(n).replace(/[\u00a0\u202f ]/g, "\u00a0"));
 export const moneyShort = (n) => {
   if (n === null || n === undefined) return "—";

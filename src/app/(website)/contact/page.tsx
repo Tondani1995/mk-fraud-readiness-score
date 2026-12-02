@@ -63,7 +63,8 @@ function ContactUsForm() {
     });
   };
 
-  const benefits = [
+  const riskIntelligenceEnquiry=["risk-intelligence","fraud-intelligence"].includes(searchParams.get("topic")||"");
+  const benefits = riskIntelligenceEnquiry ? ["Initial scoping conversation", "Business decision and data feasibility", "A separately quoted proof of value", "No obligation to proceed"] : [
     "Free 30-minute consultation",
     "Custom fraud risk assessment",
     "No obligation quote",
@@ -146,8 +147,7 @@ function ContactUsForm() {
               Tell us what you need to understand or fix.
             </h1>
             <p className="mt-5 text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Share a little about your organisation and the fraud risk question in front of you. MK will reply to
-              arrange an initial conversation.
+              {riskIntelligenceEnquiry ? "Describe the operational risk concern, the records available and the decision your organisation needs to support. The initial conversation establishes scope; analytical work is separately commissioned." : "Share a little about your organisation and the fraud risk question in front of you. MK will reply to arrange an initial conversation."}
             </p>
           </div>
 

@@ -1,14 +1,17 @@
+import {minor,monetarySum} from "./data-integrity.js";
 // Management information computed from the same alerts, cases and history the queues display.
 // Tested in tests/js/reconcile.test.mjs: every dashboard figure must re-derive from row-level data.
 export function dedupedExposure(alerts) {
   const rows = new Map(), conflicts = new Set();
-  for (const a of alerts) for (const i of a.exposure_items || []) {
+  for (const a of alerts) {
+   if(!Array.isArray(a.exposure_items)||!a.exposure_items.length){conflicts.add("Missing financial lineage: "+a.id);continue;}
+   for (const i of a.exposure_items) {
     if (!i.row || !Number.isFinite(i.amount) || i.amount < 0) { conflicts.add(i.row || "missing event ID"); continue; }
-    if (rows.has(i.row) && rows.get(i.row) !== i.amount) conflicts.add(i.row);
+    if (rows.has(i.row) && minor(rows.get(i.row)) !== minor(i.amount)) conflicts.add(i.row);
     else rows.set(i.row, i.amount);
   }
-  let total = 0;
-  for (const v of rows.values()) total += v;
+  }
+  const total = monetarySum([...rows.values()]);
   return { total: conflicts.size ? null : total, conflicts: [...conflicts].sort(), rows: rows.size, naive: alerts.reduce((s, a) => s + (a.result.exposure_zar || 0), 0) };
 }
 
@@ -46,7 +49,7 @@ export function outcomesByMonth(history) {
   return [...m.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 
-export function slaStatus(alert, today = "2026-12-01") {
+export function slaStatus(alert, today = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Johannesburg",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())) {
   if (!alert.sla_due) return "—";
   if (alert.sla_due < today) return "Overdue";
   if (alert.sla_due === today) return "Due today";
