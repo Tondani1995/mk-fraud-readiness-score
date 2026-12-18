@@ -9,7 +9,7 @@ export const dynamicParams = false;
 export function generateStaticParams() { return SCOPED_OFFERS.map(offer => ({ id: offer.id })); }
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const offer = findScopedOffer((await params).id);
-  return offer ? {title: offer.name, description: offer.description, robots:{index:false,follow:false}, alternates:{canonical: scopedOfferPath(offer)}} : {robots:{index:false,follow:false}};
+  return offer ? {title: offer.name, description: offer.description, robots:{index:process.env.VERCEL_ENV === 'production',follow:process.env.VERCEL_ENV === 'production'}, alternates:{canonical: scopedOfferPath(offer)}} : {robots:{index:false,follow:false}};
 }
 export default async function ScopedOfferingPage({params}: Props) {
   const offer = findScopedOffer((await params).id);
