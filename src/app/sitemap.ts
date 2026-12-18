@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl, SITE_URL } from "@/lib/website/site";
+import { SCOPED_OFFERS, scopedOfferPath } from "@/lib/commercial/scoped-offer-catalogue";
 import { loadPublishedInsights } from "@/lib/website/insights/repository";
 
 export const revalidate = 3600;
@@ -47,5 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-  return [...staticRoutes, ...insightRoutes];
+  const offeringRoutes: MetadataRoute.Sitemap = [
+    { url: absoluteUrl("/offerings"), changeFrequency: "monthly", priority: 0.9 },
+    ...SCOPED_OFFERS.map(offer => ({ url: absoluteUrl(scopedOfferPath(offer)), changeFrequency: "monthly" as const, priority: 0.75 }))
+  ];
+  return [...staticRoutes, ...offeringRoutes, ...insightRoutes];
 }
