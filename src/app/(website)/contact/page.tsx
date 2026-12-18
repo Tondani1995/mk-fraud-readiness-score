@@ -3,6 +3,7 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { findScopedOffer } from "@/lib/commercial/scoped-offer-catalogue";
 import { getFraudIntelligencePrefill } from "@/lib/website/fraud-intelligence-enquiry";
 import { Button } from "@/components/website/ui/button";
 import Wrapper from "@/components/website/Wrapper";
@@ -48,6 +49,11 @@ function ContactUsForm() {
   useEffect(() => {
     if (searchParams.get("enquiry") === "mk-advisory") {
       setFormData((current) => (current.service ? current : { ...current, service: "mk-advisory" }));
+      return;
+    }
+    const offering = findScopedOffer(searchParams.get("offering"));
+    if (offering) {
+      setFormData((current) => ({ ...current, message: current.message || `I would like to discuss ${offering.name} (${offering.itemId}).` }));
       return;
     }
     const prefill = getFraudIntelligencePrefill(searchParams);
