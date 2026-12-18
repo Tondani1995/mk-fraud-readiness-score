@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Wrapper from '@/components/website/Wrapper';
 import { COMMERCIAL_CATALOGUE } from '@/lib/commercial/product-catalogue';
 import { SCOPED_OFFERS, displayScopedFee, scopedOfferPath } from '@/lib/commercial/scoped-offer-catalogue';
-export const metadata: Metadata = {title:'Offerings and starting fees',description:'Explore MK Fraud Insights services, defined scopes and indicative fees.',robots:{index:false,follow:false},alternates:{canonical:'/offerings'}};
+export const metadata: Metadata = {title:'Offerings and starting fees',description:'Explore MK Fraud Insights services, defined scopes and indicative fees.',robots:{index:process.env.VERCEL_ENV === 'production',follow:process.env.VERCEL_ENV === 'production'},alternates:{canonical:'/offerings'}};
 const families = Array.from(new Set(SCOPED_OFFERS.map(offer => offer.family)));
 export default function OfferingsPage() {
   return <Wrapper><main className="bg-white">
