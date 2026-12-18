@@ -13,6 +13,9 @@ export default function ServicesPage() {
     <Wrapper>
       <main className="bg-white">
         <ServicesHero />
+        <div className="mk-frame border-b border-slate-200 py-6">
+          <Link href="/offerings" className="font-semibold text-mk-navy underline underline-offset-4">View MK offerings and starting fees</Link>
+        </div>
         <CapabilityDirectory>{CAPABILITIES.map((capability, index) => (
           <CapabilityDetail key={capability.id} capability={capability} tone={index % 2 === 1 ? 'grey' : 'white'} />
         ))}</CapabilityDirectory>
