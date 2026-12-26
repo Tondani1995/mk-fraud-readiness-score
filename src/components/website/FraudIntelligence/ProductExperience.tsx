@@ -1,6 +1,17 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { productMarkup } from "./markup";
+import { HowItWorks } from "./HowItWorks";
+import { PageOpening } from "@/components/website/primitives/PageOpening";
+import { RelationshipScene } from "./RelationshipScene";
+
+// The markup holds the ways into the workspace (shown in the page opening; the picker they open is further down),
+// then the worked example, then everything after "How it works", which HowItWorks.tsx draws.
+const WORKED_EXAMPLE_AT = productMarkup.indexOf("<link rel");
+const HOW_IT_WORKS_AT = WORKED_EXAMPLE_AT + 1704;
+const entryMarkup = productMarkup.slice(0, WORKED_EXAMPLE_AT);
+const workedExampleMarkup = productMarkup.slice(WORKED_EXAMPLE_AT, HOW_IT_WORKS_AT);
+const lowerMarkup = productMarkup.slice(HOW_IT_WORKS_AT);
 
 declare global {
   interface Window { mkFiMountProduct?: (root: HTMLElement) => () => void }
@@ -34,5 +45,18 @@ export default function ProductExperience() {
     });
     return () => { active = false; cleanup?.(); };
   }, []);
-  return <main ref={root} className="mk-fi-product" dangerouslySetInnerHTML={{ __html: productMarkup }} />;
+  return (
+    <main ref={root}>
+      <PageOpening id="risk-intelligence-heading" label="MK Risk Intelligence" icon="network"
+        title="Investigate operational risk with connected evidence."
+        intro="Examine supplier relationships, payment discrepancies and operating exceptions using authorised records. Start with a scoped paid proof of value that establishes the evidence, limitations and accountable decisions."
+        aside={<RelationshipScene arrive />}>
+        <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3" dangerouslySetInnerHTML={{ __html: entryMarkup }} />
+        <p className="mt-5 text-sm leading-relaxed text-white/75">Explore fictional industrial, retail and insurance organisations. The demonstrations use synthetic records.</p>
+      </PageOpening>
+      <div className="mk-fi-product" dangerouslySetInnerHTML={{ __html: workedExampleMarkup }} />
+      <HowItWorks />
+      <div className="mk-fi-product" dangerouslySetInnerHTML={{ __html: lowerMarkup }} />
+    </main>
+  );
 }

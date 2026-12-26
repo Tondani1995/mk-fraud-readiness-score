@@ -202,18 +202,21 @@ export function ProductChoice({
 
   return (
     <>
-      <section ref={optionSectionRef} id="next-step" className="scroll-mt-28 border-b border-mk-line bg-mk-paper">
-        <div className="mx-auto max-w-[1120px] px-[18px] py-12 md:px-6 md:py-16">
-          <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">Your next step</p>
-          <h2 className="mt-2.5 text-[22px] font-semibold tracking-normal text-mk-navy md:text-[28px]">How far do you want to take this?</h2>
+      <section ref={optionSectionRef} id="next-step" className="scroll-mt-14 bg-mk-field">
+        <div className="mk-frame py-12 md:py-20">
+          <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p className="mk-label">Your next step</p>
+            <h2 className="mk-heading mt-2 max-w-[16ch]">How far do you want to take this?</h2>
+          </div>
 
-          <div className="mt-5 border border-mk-accent/25 bg-mk-accent/[.06] px-4 py-3.5">
-            <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">
+          <div className="border-l-[3px] border-mk-navy pl-6">
+            <p className="text-lg font-medium">
               {recommendation.speakToMkFirst ? 'Before choosing a report' : 'Choose by the management need'}
             </p>
-            <p className="mt-1.5 max-w-[72ch] text-[13.5px] leading-6 text-mk-navy">
+            <p className="mt-2 max-w-[62ch] text-base leading-relaxed text-mk-muted">
               {recommendation.speakToMkFirst ? 'Visibility is insufficient to issue a readiness position. Clarify uncertain responses before commissioning detailed analysis.' : 'Essential supports diagnosis and immediate management priorities. Comprehensive adds target-state control design and an implementation programme. The recorded score alone does not establish that a higher-priced report is necessary.'}{' '}
-              <span className="font-semibold">You can choose either report. Neither independently tests your controls.</span>
+              <span className="text-mk-navy">You can choose either report. Neither independently tests your controls.</span>
             </p>
             {/* The certified MK Advisory route, not the generic contact form. This customer has a
                 Snapshot and a private token, so their assessment context travels with the enquiry
@@ -225,14 +228,15 @@ export function ProductChoice({
                 type="button"
                 onClick={chooseAdvisory}
                 disabled={Boolean(navigatingOption)}
-                className="mt-3.5 inline-flex min-h-12 items-center justify-center rounded-brand bg-mk-navy px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-mk-slate focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className="mk-action mt-5 disabled:cursor-wait disabled:opacity-60"
               >
                 {navigatingOption === 'advisory' ? 'Opening…' : 'Talk to MK first'}
               </button>
             ) : null}
           </div>
+          </div>
 
-          <div className="mt-4 grid gap-3.5 md:grid-cols-3">
+          <div className="mt-10 grid gap-5 md:grid-cols-3 lg:mt-14">
             {paidTiers.map((tier) => (
               <div key={tier} className={`min-w-0 ${desktopOrderClass[tier]}`}>
                 <ProductCard
@@ -258,7 +262,6 @@ function ProductCard({ tier, isEarlierSelection, isNavigating, onChoose }: { tie
   const card = CARDS[tier];
   const price = formatCataloguePrice(product.priceCents);
   const featuredLabel = isEarlierSelection ? 'You selected this earlier' : undefined;
-  const actionClass = 'bg-mk-navy text-white hover:bg-mk-accent';
 
   return (
     <ProductTierCard
@@ -281,7 +284,7 @@ function ProductCard({ tier, isEarlierSelection, isNavigating, onChoose }: { tie
           type="button"
           onClick={onChoose}
           disabled={isNavigating}
-          className={`flex min-h-12 w-full items-center justify-center rounded-brand px-5 py-3 text-[13px] font-semibold transition focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2 ${actionClass} disabled:cursor-wait disabled:opacity-70`}
+          className="mk-action w-full disabled:cursor-wait disabled:opacity-60"
         >
           {isNavigating ? 'Opening…' : `Choose ${product.label}`}
         </button>
@@ -309,7 +312,7 @@ function AdvisoryCard({ isNavigating, onChoose }: { isNavigating: boolean; onCho
           type="button"
           onClick={onChoose}
           disabled={isNavigating}
-          className="flex min-h-12 w-full items-center justify-center rounded-brand bg-mk-navy px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-mk-slate focus:outline-none focus:ring-2 focus:ring-mk-navy focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+          className="mk-action w-full disabled:cursor-wait disabled:opacity-60"
         >
           {isNavigating ? 'Opening…' : 'Talk to MK'}
         </button>

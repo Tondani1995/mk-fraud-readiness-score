@@ -105,7 +105,7 @@ const ordinaryEvidence = buildPremiumReportEvidencePack(ordinaryData, ordinaryMo
 assert.equal(ordinaryEvidence.items.some((item) => item.kind === 'visibility_gap'), false, 'ordinary exposure-assessed reports remain free of visibility-gap items');
 
 const ui = readFileSync(new URL('../src/components/adaptive/AdaptiveAssessmentExperience.tsx', import.meta.url), 'utf8');
-assert.match(ui, /onChange=\{\(\) => void chooseControl/);
+assert.match(ui, /onChange=\{\(\) => \{ setDirection\('forward'\); void chooseControl/);
 assert.doesNotMatch(ui, />Continue<\/Button>/, 'routine continuation control is removed');
 assert.match(ui, /chooseGateway[\s\S]*persist\(next, controlResponses, 'gateway', node\.nodeId, false\)/);
 assert.match(ui, /chooseControl[\s\S]*persist\(gatewayAnswers, next, 'question', node\.nodeId, false\)/);

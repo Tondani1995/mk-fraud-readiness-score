@@ -15,7 +15,7 @@ async function route(source,release){
     b.onResolve({filter:/^@\/lib\/website\/readiness-release$/},()=>({path:'release',namespace:'test'}));
     b.onResolve({filter:/^@\/components\//},args=>({path:args.path,namespace:'ui'}));
     b.onLoad({filter:/.*/,namespace:'test'},args=>({contents:args.path==='nav'?`export function redirect(url){throw Object.assign(new Error('redirect'),{location:url});}`:`export function revisedReleaseEffective(){return ${release};}`}));
-    b.onLoad({filter:/.*/,namespace:'ui'},()=>({contents:'export const AdaptiveStartForm=()=>null; export const FraudReadinessTermsGate=()=>null; export const Card=()=>null; export const CardContent=()=>null; export const CardHeader=()=>null; export const CardTitle=()=>null; export const SectionShell=()=>null;'}));
+    b.onLoad({filter:/.*/,namespace:'ui'},()=>({contents:'export const MkIcon=()=>null; export const ModelStage=()=>null; export const AdaptiveStartForm=()=>null; export const FraudReadinessTermsGate=()=>null; export const Card=()=>null; export const CardContent=()=>null; export const CardHeader=()=>null; export const CardTitle=()=>null; export const SectionShell=()=>null;'}));
   }}]});
   return (await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`)).default;
 }

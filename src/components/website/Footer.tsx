@@ -23,24 +23,24 @@ const readinessLinks = [
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/50 sm:tracking-[0.12em]">{title}</h2>
+      <h2 className="text-[13px] font-medium text-white/65">{title}</h2>
       <ul className="mt-4 space-y-1">{children}</ul>
     </div>
   );
 }
 
-const linkClass = "inline-flex min-h-10 items-center text-[15px] text-white/80 transition-colors hover:text-white";
+const linkClass = "inline-flex min-h-10 items-center text-[15px] text-white underline-offset-4 hover:underline";
 
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="clarity-footer bg-mk-navy text-white">
+    <footer className="on-navy bg-mk-navy text-white">
       <div className="mk-frame pb-8 pt-14 lg:pt-20">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-12">
+        <div className="grid gap-12 border-t border-white/25 pt-10 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-16">
           <div className="max-w-sm">
-            <Link href="/" aria-label="MK Fraud Insights home" className="inline-flex rounded-brand bg-white p-2.5">
-              <Image src="/logoicon.png" width={47} height={40} alt="MK Fraud Insights" loading="eager" className="h-10 w-auto" />
+            <Link href="/" aria-label="MK Fraud Insights home" className="inline-flex">
+              <Image src="/logo.png" width={944} height={264} alt="MK Fraud Insights" loading="eager" className="h-11 w-auto brightness-0 invert" />
             </Link>
             <p className="mt-5 text-[15px] leading-7 text-white/70">
               Independent fraud risk advisory for South African organisations. We help leadership see where fraud
@@ -53,19 +53,19 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 eventName="social_click"
                 eventParams={{ platform: "linkedin", placement: "footer_social" }}
-                className="flex h-11 w-11 items-center justify-center rounded-brand border border-white/15 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center rounded-brand border border-white/30 text-white transition-colors hover:bg-white/10 hover:text-white"
                 aria-label="MK Fraud Insights on LinkedIn"
               >
-                <Linkedin className="h-5 w-5" />
+                <Linkedin className="h-5 w-5" strokeWidth={1.5} />
               </TrackedLink>
               <TrackedLink
                 href="mailto:hello@mkfraud.co.za"
                 eventName="contact_click"
                 eventParams={{ contact_type: "email", placement: "footer_social" }}
-                className="flex h-11 w-11 items-center justify-center rounded-brand border border-white/15 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+                className="flex h-11 w-11 items-center justify-center rounded-brand border border-white/30 text-white transition-colors hover:bg-white/10 hover:text-white"
                 aria-label="Email MK Fraud Insights"
               >
-                <Mail className="h-5 w-5" />
+                <Mail className="h-5 w-5" strokeWidth={1.5} />
               </TrackedLink>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-white/55 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/25 pt-6 text-sm text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <p>&copy; {year} Stonda (Pty) Ltd. MK Fraud Insights is a trading name of Stonda (Pty) Ltd.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-1">
             <TrackedLink href="mailto:hello@mkfraud.co.za" eventName="contact_click" eventParams={{ contact_type: "email", placement: "footer_contact_card" }} className="inline-flex min-h-10 items-center hover:text-white">hello@mkfraud.co.za</TrackedLink>

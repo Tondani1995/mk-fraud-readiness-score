@@ -19,6 +19,7 @@ const publicLanding = await read('src/app/(website)/fraud-readiness/page.tsx');
 const homeHero = await read('src/components/website/Home/HeroSection.tsx');
 const snapshotPreview = await read('src/components/website/SnapshotPreview.tsx');
 const startPage = await read('src/app/score/start/page.tsx');
+const assessmentIntro = await read('src/components/adaptive/AssessmentIntro.tsx');
 const adaptivePage = await read('src/app/score/adaptive/[assessmentRef]/page.tsx');
 const adaptiveExperience = await read('src/components/adaptive/AdaptiveAssessmentExperience.tsx');
 const button = await read('src/components/ui/Button.tsx');
@@ -33,6 +34,7 @@ const publicAdvisory = await read('src/app/(website)/fraud-readiness/advisory/pa
 const publicAdvisoryForm = await read('src/components/website/FraudReadiness/PublicAdvisoryEnquiryForm.tsx');
 const wrapper = await read('src/components/website/Wrapper.tsx');
 const globalCss = await read('src/app/globals.css');
+const foundationCss = await read('src/app/foundation.css');
 const ownerBrief = await read('docs/product/v12-premium-experience-recovery-owner-brief.md');
 const routeMap = await read('docs/product/v12-premium-experience-recovery-route-map.md');
 const visualReviewRoute = await read('src/app/score/visual-review/[[...scenario]]/page.tsx');
@@ -78,7 +80,8 @@ check('start and resume surfaces preserve the private, accepted adaptive journey
   assert.doesNotMatch(startPage, /StartAssessmentForm|data-native-assessment-start|\/score\/assessment\//);
   assert.doesNotMatch(adaptivePage, /FraudReadinessTermsGate|AdaptiveStartForm/);
   assert.match(adaptivePage, /getAdaptiveAssessmentState/);
-  assert.match(adaptivePage, /server confirmation/);
+  assert.match(adaptivePage, /<AssessmentIntro/);
+  assert.match(assessmentIntro, /Your answers are saved as you go\./);
   assert.match(adaptiveExperience, /expectedSaveSequence/);
   assert.match(adaptiveExperience, /customerExplanationForNode/);
   assert.match(adaptiveExperience, /Areas included in your review/);
@@ -123,7 +126,7 @@ check('Snapshot conversion preserves catalogue pricing, immediate navigation and
 check('the narrow layout has width containment and no horizontal overflow escape', () => {
   assert.match(wrapper, /w-full overflow-x-(?:hidden|clip)/);
   assert.match(globalCss, /overflow-x:\s*(?:hidden|clip)/);
-  assert.match(storefront, /grid gap-5 lg:grid-cols-3/);
+  assert.match(storefront, /grid gap-5 [^\"']*xl:grid-cols-3/);
   // mk-frame (globals.css) is the shared width-contained frame: width 100% with a fluid max-width.
   assert.match(storefront, /w-full max-w-7xl|\bmk-frame\b/);
   assert.match(globalCss, /\.mk-frame\s*\{[^}]*width:\s*100%[^}]*max-width:/);
@@ -173,7 +176,10 @@ check('bounded owner corrections preserve accessibility and responsive commercia
   assert.match(adaptiveExperience, /text-xl[^\n]*md:text-2xl/, 'active question is smaller on narrow mobile and restored at md');
   assert.match(adaptiveExperience, /<Button/, 'interactive assessment actions remain real controls');
   assert.match(adaptiveExperience, /<input type="radio"/, 'interactive assessment answers remain real controls');
-  assert.match(button, /focus:ring-2/, 'shared interactive controls retain visible keyboard focus styling');
+  assert.match(button, /'mk-link' : 'mk-action'/, 'shared interactive controls use the shared action styles');
+  for (const surface of ['mk-product', 'mk-site']) {
+    assert.match(foundationCss, new RegExp(`\\.${surface} :is\\(a, button[^)]*\\):focus-visible[^{]*\\{[^}]*outline: 2px solid`), `keyboard focus stays visible on .${surface}`);
+  }
   // Brand pass (neutral product guidance): the previous-method product choice keeps one fixed order and never ranks.
   assert.match(productChoice, /const paidTiers: SelfServicePaidTier\[\] = \['essential', 'comprehensive'\];/, 'one fixed, neutral product order');
   assert.match(productChoice, /const paidTiers/, 'paid tiers retain both options while changing mobile order');

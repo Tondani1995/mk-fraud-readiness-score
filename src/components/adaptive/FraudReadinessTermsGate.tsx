@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { MkMark } from '@/components/website/marks/MkMark';
+import styles from './TermsGate.module.css';
 import {
   FRAUD_READINESS_TERMS_PATH,
   FRAUD_READINESS_TERMS_VERSION,
@@ -38,6 +40,8 @@ export function FraudReadinessTermsGate({ children }: { children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const gatedRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
+  const summaryEndRef = useRef<HTMLDivElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
   const headingId = useId();
   const descriptionId = useId();
   const validationId = useId();
@@ -59,6 +63,16 @@ export function FraudReadinessTermsGate({ children }: { children: ReactNode }) {
     const cancel = (event: Event) => event.preventDefault();
     dialog.addEventListener('cancel', cancel);
     return () => dialog.removeEventListener('cancel', cancel);
+  }, [accepted]);
+
+  // Presentation only: shows the cue until the end of the summary has been in view. It never
+  // affects the acknowledgements or whether they can be given.
+  useEffect(() => {
+    const end = summaryEndRef.current;
+    if (accepted || !end || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setMoreBelow(!entry.isIntersecting));
+    observer.observe(end);
+    return () => observer.disconnect();
   }, [accepted]);
 
   /**
@@ -90,22 +104,43 @@ export function FraudReadinessTermsGate({ children }: { children: ReactNode }) {
         aria-labelledby={headingId}
         aria-describedby={descriptionId}
         data-fraud-readiness-terms-gate="true"
-        className="w-[min(46rem,calc(100vw-2rem))] rounded-2xl border border-mk-line bg-white p-0 text-mk-navy shadow-soft focus:outline-none backdrop:bg-mk-navy/60 backdrop:backdrop-blur-sm"
+        className="m-auto w-[min(48rem,calc(100vw-2rem))] overflow-hidden rounded-panel border-0 bg-white p-0 text-mk-navy focus:outline-none backdrop:bg-mk-navy/85"
       >
-        {/* The acknowledgements and the actions stay out of the scroll area: on a phone the summary
-            is taller than the viewport, and a click-wrap gate whose accept control is off-screen
-            reads as a dead end. Only the summary scrolls. */}
-        <div className="flex max-h-[min(88vh,48rem)] flex-col">
-          <div ref={headingRef} tabIndex={-1} className="shrink-0 border-b border-mk-line px-6 py-6 focus:outline-none sm:px-8">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-mk-accent">
+        {/* Where there is room, the acknowledgements stay in view and only the summary scrolls. On a
+            phone or a short window that would leave the summary a line or two, so the whole dialog
+            becomes one scroll: documents, summary, then acknowledgements, in reading order. The
+            summary region stays focusable in both, and its cue says when there is more to read. */}
+        <div className={styles.scroller}>
+          <div ref={headingRef} tabIndex={-1} className="shrink-0 border-b border-mk-rule px-6 py-6 focus:outline-none sm:px-10 sm:pt-9">
+            <p className="mk-label">
               Before you begin
             </p>
-            <h2 id={headingId} className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">
+            <h2 id={headingId} className="mt-2 text-2xl !font-normal leading-tight sm:text-[2rem]">
               Fraud Readiness Terms
             </h2>
-            <p id={descriptionId} className="mt-3 text-sm leading-6 text-mk-slate">
+            <p id={descriptionId} className="mt-3 text-[0.9375rem] leading-relaxed text-mk-muted">
               These terms govern the Fraud Readiness Assessment and any report prepared from it.
               This is a summary. Please read the full documents before accepting.
+            </p>
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-mk-muted">
+              <Link
+                href={FRAUD_READINESS_TERMS_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-1 font-medium text-mk-navy underline underline-offset-4"
+              >
+                Fraud Readiness Assessment Terms
+              </Link>{' '}
+              and{' '}
+              <Link
+                href={PRIVACY_NOTICE_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block py-1 font-medium text-mk-navy underline underline-offset-4"
+              >
+                Privacy Notice
+              </Link>{' '}
+              open in a new tab, so you do not lose this page.
             </p>
           </div>
 
@@ -116,68 +151,51 @@ export function FraudReadinessTermsGate({ children }: { children: ReactNode }) {
             tabIndex={0}
             role="region"
             aria-label="Summary of the Fraud Readiness Terms"
-            className="min-h-0 flex-1 overflow-y-auto px-6 py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mk-accent/60 sm:px-8"
+            className={`${styles.summary} px-6 pt-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mk-navy sm:px-10`}
           >
             <ul className="space-y-3">
               {TERMS_SUMMARY_POINTS.map((point) => (
-                <li key={point} className="flex gap-3 text-sm leading-6 text-mk-slate">
-                  <span aria-hidden="true" className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-mk-accent" />
+                <li key={point} className="flex gap-4 text-base leading-relaxed">
+                  <span aria-hidden="true" className="mt-[0.65rem] h-1.5 w-1.5 shrink-0 rounded-full bg-mk-navy" />
                   <span>{point}</span>
                 </li>
               ))}
             </ul>
-
-            <p className="mt-6 text-sm leading-6 text-mk-slate">
-              Read the full{' '}
-              <Link
-                href={FRAUD_READINESS_TERMS_PATH}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-mk-navy underline decoration-mk-accent underline-offset-4 hover:text-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2"
-              >
-                Fraud Readiness Assessment Terms
-              </Link>{' '}
-              and{' '}
-              <Link
-                href={PRIVACY_NOTICE_PATH}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-mk-navy underline decoration-mk-accent underline-offset-4 hover:text-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2"
-              >
-                Privacy Notice
-              </Link>
-              . Each opens in a new tab so you do not lose this page.
+            <div ref={summaryEndRef} aria-hidden="true" className="h-px" />
+            <p aria-hidden="true" data-more={moreBelow ? 'true' : undefined} className={styles.cue}>
+              Summary continues below
+              <MkMark name="arrow" className="h-4 w-4 rotate-90" />
             </p>
           </div>
 
-          <div className="shrink-0 border-t border-mk-line bg-white px-6 py-6 sm:px-8">
+          <div className="shrink-0 border-t border-mk-rule bg-mk-field px-6 py-6 sm:px-10 sm:pb-8">
             <div className="space-y-3.5">
-              <label className="flex items-start gap-3 text-sm leading-6 text-mk-navy">
+              <label className="flex cursor-pointer items-start gap-4 text-[0.9375rem] leading-relaxed">
                 <input
                   type="checkbox"
                   name="acceptTerms"
                   checked={termsChecked}
                   onChange={(event) => setTermsChecked(event.target.checked)}
                   aria-describedby={showValidation && !bothChecked ? validationId : undefined}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[#1D3658]"
+                  className="mt-0.5 h-5 w-5 shrink-0"
                 />
                 <span>{REQUIRED_ACKNOWLEDGEMENTS[0].label}</span>
               </label>
-              <label className="flex items-start gap-3 text-sm leading-6 text-mk-navy">
+              <label className="flex cursor-pointer items-start gap-4 text-[0.9375rem] leading-relaxed">
                 <input
                   type="checkbox"
                   name="acceptPrivacy"
                   checked={privacyChecked}
                   onChange={(event) => setPrivacyChecked(event.target.checked)}
                   aria-describedby={showValidation && !bothChecked ? validationId : undefined}
-                  className="mt-1 h-4 w-4 shrink-0 accent-[#1D3658]"
+                  className="mt-0.5 h-5 w-5 shrink-0"
                 />
                 <span>{REQUIRED_ACKNOWLEDGEMENTS[1].label}</span>
               </label>
             </div>
 
             {showValidation && !bothChecked ? (
-              <p id={validationId} role="alert" className="mt-4 text-sm leading-6 text-mk-danger">
+              <p id={validationId} role="alert" className="mt-4 text-[0.9375rem] font-medium leading-relaxed text-mk-danger">
                 Please confirm both acknowledgements to continue.
               </p>
             ) : null}
@@ -187,19 +205,19 @@ export function FraudReadinessTermsGate({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={acceptAndContinue}
                 aria-disabled={!bothChecked}
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-mk-navy px-6 py-3 text-sm font-semibold text-white transition hover:bg-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-mk-navy sm:w-auto"
+                className="mk-action w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 sm:w-auto"
               >
                 Accept and continue
               </button>
               <Link
                 href="/"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl px-6 py-3 text-sm font-semibold text-mk-slate transition hover:text-mk-navy focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2 sm:w-auto"
+                className="mk-link justify-center sm:px-4"
               >
                 Return to MK Fraud Insights
               </Link>
             </div>
 
-            <p className="mt-4 text-[11px] leading-5 text-mk-muted">
+            <p className="mt-4 text-[0.8125rem] leading-relaxed text-mk-muted">
               Terms version {FRAUD_READINESS_TERMS_VERSION} · Privacy Notice version{' '}
               {PRIVACY_NOTICE_VERSION}
             </p>

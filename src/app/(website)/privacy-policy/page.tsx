@@ -1,5 +1,6 @@
 "use client";
 
+import { LegalScene } from "@/components/website/primitives/LegalScene";
 import Wrapper from "@/components/website/Wrapper";
 import {
     Accordion,
@@ -152,18 +153,18 @@ export default function PrivacyPolicy() {
         <Wrapper>
             <div className="bg-white">
                 {/* HERO */}
-                <section className="bg-mk-navy text-white">
+                <section className="on-navy bg-mk-navy text-white">
 
 
-                    <div className="mk-frame relative py-20 lg:py-28">
+                    <div className="mk-frame grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
                         <div>
                             <div className="mb-5">
-                                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white/70">
+                                <span className="mk-label">
                                     Privacy & Data Protection
                                 </span>
                             </div>
 
-                            <h1 className="mk-display mb-6 max-w-[16ch] font-medium text-white">
+                            <h1 className="mk-display mb-6 max-w-[16ch]">
                                 Privacy{" "}
                                 <span className="relative inline-block">
                                     <span className="relative">
@@ -172,7 +173,7 @@ export default function PrivacyPolicy() {
                                 </span>
                             </h1>
 
-                            <p className="mk-measure text-base leading-relaxed text-white/80 sm:text-lg">
+                            <p className="mk-lede">
                                 MK Fraud Insights is committed to protecting your privacy and handling
                                 your personal information responsibly in accordance with the Protection
                                 of Personal Information Act (POPIA).
@@ -184,6 +185,7 @@ export default function PrivacyPolicy() {
                                 </span>
                             </div>
                         </div>
+                        <LegalScene />
                     </div>
 
                 </section>
@@ -193,14 +195,14 @@ export default function PrivacyPolicy() {
 
                     <div className="mk-frame grid gap-12 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-[var(--mk-split-gap)] lg:py-24">
                         {/* commitment card */}
-                        <div className="border-t-2 border-mk-navy pt-6 lg:sticky lg:top-28 lg:row-span-2 lg:self-start">
+                        <div className="border-t border-mk-navy pt-6 lg:sticky lg:top-28 lg:row-span-2 lg:self-start">
                             <div>
                                 <div className="flex items-start gap-4">
                                     <div>
-                                        <h2 className="mb-3 text-2xl font-medium leading-snug text-mk-navy">
+                                        <h2 className="mb-3 mk-heading">
                                             Our Commitment to Your Privacy
                                         </h2>
-                                        <p className="leading-relaxed text-mk-muted">
+                                        <p className="text-base leading-[1.75] text-mk-muted">
                                             This privacy policy explains how MK Fraud Insights collects, uses,
                                             protects, and manages your personal information when you interact
                                             with our website or engage our services. We handle all personal
@@ -214,11 +216,11 @@ export default function PrivacyPolicy() {
 
                         {/* accordion */}
                         <div className="lg:col-start-2">
-                            <div className="border-b border-mk-line pb-4">
-                                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mk-muted">
+                            <div className="border-b border-mk-navy pb-4">
+                                <p className="mk-label">
                                     Policy sections
                                 </p>
-                                <p className="mt-1 text-sm text-slate-600">
+                                <p className="mt-1 text-sm text-mk-muted">
                                     Tap a section to expand.
                                 </p>
                             </div>
@@ -231,9 +233,9 @@ export default function PrivacyPolicy() {
                                             value={section.id}
                                             className="border-b border-mk-line"
                                         >
-                                            <AccordionTrigger className="py-5 text-left no-underline hover:no-underline">
+                                            <AccordionTrigger className="min-h-16 items-center py-5 text-left no-underline hover:no-underline">
                                                 <div className="flex w-full items-center gap-4">
-                                                    <span className="text-base font-semibold text-mk-navy sm:text-lg">
+                                                    <span className="text-lg sm:text-xl">
                                                         {section.title}
                                                     </span>
                                                 </div>
@@ -244,10 +246,10 @@ export default function PrivacyPolicy() {
                                                     <div className="space-y-6">
                                                         {section.content.map((item, idx) => (
                                                             <div key={idx}>
-                                                                <h4 className="mb-2 text-base font-semibold leading-tight text-mk-navy">
+                                                                <h4 className="mb-2 text-base font-medium">
                                                                     {item.subtitle}
                                                                 </h4>
-                                                                <p className="leading-relaxed text-mk-muted">
+                                                                <p className="text-base leading-[1.75] text-mk-muted">
                                                                     {item.text}
                                                                 </p>
                                                             </div>
@@ -264,10 +266,10 @@ export default function PrivacyPolicy() {
                         {/* changes + contact */}
                         <div className="border-t border-mk-line pt-8 lg:col-start-2">
                             <div className="mb-8">
-                                <h2 className="mb-3 text-2xl font-semibold leading-tight text-mk-navy">
+                                <h2 className="mb-3 mk-heading">
                                     Changes to This Privacy Policy
                                 </h2>
-                                <p className="leading-relaxed text-mk-muted">
+                                <p className="text-base leading-[1.75] text-mk-muted">
                                     We may update this privacy policy from time to time to reflect changes
                                     in our practices, legal requirements, or service offerings. Any changes
                                     will be posted on this page with an updated revision date. We encourage
@@ -276,23 +278,23 @@ export default function PrivacyPolicy() {
                                 </p>
                             </div>
 
-                            <div className="mt-2 border-l-2 border-mk-sage pl-6">
+                            <div className="mt-2 border-l-4 border-mk-navy pl-6">
                                 <div className="flex items-start gap-4">
                                     <div>
-                                        <p className="mb-2 font-semibold text-mk-navy">
+                                        <p className="mb-2 text-lg font-medium">
                                             Questions or Concerns?
                                         </p>
-                                        <p className="mb-4 text-sm leading-relaxed text-mk-muted">
+                                        <p className="mb-4 text-base leading-[1.75] text-mk-muted">
                                             If you have any questions about this privacy policy or how we handle
                                             your personal information, please contact us:
                                         </p>
                                         <a
                                             href="mailto:hello@mkfraud.co.za"
-                                            className="inline-flex items-center gap-2 rounded-brand bg-mk-navy px-5 py-3 font-semibold text-white transition-all hover:opacity-95"
+                                            className="mk-action"
                                         >
                                             hello@mkfraud.co.za
                                         </a>
-                                        <p className="mt-3 text-xs text-slate-600">
+                                        <p className="mt-3 text-xs text-mk-muted">
                                             We aim to respond within a reasonable timeframe.
                                         </p>
                                     </div>

@@ -53,16 +53,16 @@ export function PaymentStatePanel({
   return (
     <div
       data-payment-state={state}
-      className="clarity-payment rounded-brand border border-mk-line bg-white p-6 shadow-soft"
+      className="clarity-payment border border-mk-rule bg-white p-6"
       aria-live="polite"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mk-brassDark">
+      <p className="mk-label">
         Verified payment state
       </p>
-      <h1 className="mt-3 text-2xl font-semibold text-mk-ink">
+      <h1 className="mt-3 text-[1.625rem] !font-normal leading-tight">
         {content.title}
       </h1>
-      <p className="mt-3 text-sm leading-6 text-mk-muted">
+      <p className="mt-3 text-base leading-relaxed text-mk-muted">
         {error ?? content.detail}
       </p>
       <p className="mt-4 text-xs text-mk-muted">

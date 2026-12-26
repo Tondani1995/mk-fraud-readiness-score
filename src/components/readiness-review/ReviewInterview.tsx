@@ -6,25 +6,16 @@ import type { RespondentView } from '@/lib/readiness-review/view-model';
 import { ReviewQuestion } from './ReviewQuestion';
 import { useReviewAction, type ReviewActionInput } from './useReviewAction';
 import { overallProgress } from '@/lib/readiness-review/progress';
+import { MkIcon, areaIcon } from '@/components/ui/MkIcon';
+import { AreaBoard } from '@/components/assessment/instrument/AreaBoard';
+import styles from '@/components/assessment/instrument/Instrument.module.css';
 
 type HistoryItem = RespondentView['history'][number];
-
-function ProgressRing({ pct }: { pct: number }) {
-  const r = 30;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox="0 0 72 72" className="h-[72px] w-[72px] shrink-0" aria-hidden>
-      <circle cx="36" cy="36" r={r} fill="none" stroke="#E2E8F0" strokeWidth="6" />
-      <circle cx="36" cy="36" r={r} fill="none" stroke="#001030" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(pct / 100) * c} ${c}`} transform="rotate(-90 36 36)" className="transition-[stroke-dasharray] duration-500 ease-out" />
-      <text x="36" y="41" textAnchor="middle" className="fill-[#001030] text-[15px] font-semibold tabular-nums">{pct}%</text>
-    </svg>
-  );
-}
 
 /**
  * The readiness interview: one person, one question at a time, from start to finish (owner direction, 15 November 2026).
  * On large screens the page uses its width: a left panel with overall progress and the areas, and the question with
- * numbered answers (keys 1 to 9). Choosing an answer saves it; the question leaves at once and the next one slides in as
+ * numbered answers (keys 1 to 9 while focus is on the question). Choosing an answer saves it; the question leaves at once and the next one slides in as
  * soon as it arrives. No hand-offs, no optional detail, no free text.
  */
 export function ReviewInterview({ token, initial, faultOnce = false }: { token: string; initial: RespondentView; faultOnce?: boolean }) {
@@ -37,6 +28,16 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
   const best = useRef(0);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const topRef = useRef<HTMLDivElement | null>(null);
+  const messageRef = useRef<HTMLDivElement | null>(null);
+  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
+  // Choose again starts the answers afresh, so a discarded answer is not left looking selected.
+  const [round, setRound] = useState(0);
+
+  // A failed save gives focus to its message, so Try again is the next stop. Focus elsewhere on the page is left alone.
+  useEffect(() => {
+    const at = document.activeElement;
+    if (message && (!at || at === document.body || at.closest('[data-question-scope]'))) messageRef.current?.focus();
+  }, [message]);
 
   const step = view.step;
   const reviewing: HistoryItem | null = reviewIndex !== null ? view.history[reviewIndex] ?? null : null;
@@ -74,43 +75,42 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
   if (!step && !reviewing) {
     return (
       <section className="review-completion assessment-session-entry" aria-labelledby="done-title" data-review-complete>
-        <div className="question-instrument review-rise">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-mk-success/10 text-mk-success" aria-hidden>
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+        <div className="question-instrument mk-paper">
+          <div className={`flex items-center gap-4 ${styles.opening}`}>
+            <MkIcon name={view.canResume ? 'recorded' : 'snapshot'} className="!h-10 !w-10" />
+            <p className="mk-label">Fraud Readiness Assessment</p>
           </div>
-          <p className="clarity-eyebrow mt-6">Fraud Readiness Assessment</p>
-          <h1 id="done-title" tabIndex={-1} className="mt-3 text-3xl font-semibold text-mk-ink outline-none sm:text-4xl">
+          <h1 id="done-title" tabIndex={-1} className="mk-heading mt-6 max-w-[18ch] outline-none">
             {view.canResume ? 'Your answers so far are saved' : 'Thank you. Your answers are complete'}
           </h1>
-          <p className="mt-4 text-lg leading-8 text-mk-ink">
+          <p className="mk-lede mt-5 max-w-[58ch]">
             {view.canResume
               ? 'You can continue where you stopped, or open your Snapshot on the answers so far.'
               : 'Your Fraud Readiness Snapshot is ready: your MK Fraud Readiness score, where your exposure sits, and which report suits your result.'}
           </p>
-          {message && <p role="status" className="mt-4 text-sm text-mk-ink">{message}</p>}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href={`/review/s/${token}/snapshot`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-mk-navy px-7 text-base font-semibold text-white transition-transform hover:-translate-y-0.5">
-              View your Snapshot <span aria-hidden>→</span>
-            </Link>
+          <AreaBoard areas={view.areas.filter((a) => a.name).map((a) => ({ id: a.id, name: a.name, done: a.answered > 0 ? (view.canResume ? 0.5 : 1) : 0 }))} className="mx-auto mt-8 max-w-[34rem]" />
+          {message && <p role="status" className="mt-5 text-base">{message}</p>}
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href={`/review/s/${token}/snapshot`} className="mk-action">View your Snapshot</Link>
             {view.canResume && (
-              <button type="button" disabled={saving} onClick={() => run({ type: 'respondent.resume' })} className="inline-flex min-h-12 items-center justify-center rounded-md border border-mk-line bg-white px-6 text-base font-semibold text-mk-ink">
+              <button type="button" disabled={saving} onClick={() => run({ type: 'respondent.resume' })} className="mk-action" data-tone="secondary">
                 Continue the assessment
               </button>
             )}
           </div>
         </div>
         {changeable.length > 0 && (
-          <details className="question-instrument review-answer-history" data-review-answers>
-            <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-mk-navy">Change an answer</summary>
-            <ul className="mt-2 divide-y divide-mk-line">
+          <details className="review-answer-history mk-disclosure border-y border-mk-rule" data-review-answers>
+            <summary className="text-base">Change an answer</summary>
+            <ul className="pb-2">
               {changeable.map(({ h, i }) => (
-                <li key={h.q} className="flex items-start justify-between gap-4 py-3 text-sm">
+                <li key={h.q} className="flex items-start justify-between gap-5 border-t border-mk-rule py-4 text-base">
                   <span className="min-w-0">
-                    <span className="block text-mk-ink">{h.text}</span>
-                    <span className="mt-0.5 block text-mk-muted">{h.label}</span>
+                    <span className="block leading-relaxed">{h.text}</span>
+                    <span className="mt-1 block text-mk-muted">{h.label}</span>
                   </span>
-                  <button type="button" data-review-change={h.q} onClick={() => { setMessage(null); setReviewIndex(i); }} className="min-h-11 shrink-0 font-medium text-mk-navy underline underline-offset-4">
-                    Change
+                  <button type="button" data-review-change={h.q} onClick={() => { setMessage(null); setDirection('back'); setReviewIndex(i); }} className="mk-link shrink-0">
+                    Change<span className="sr-only"> your answer to: {h.text}</span>
                   </button>
                 </li>
               ))}
@@ -128,6 +128,9 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
   const areas = view.areas.filter((a) => a.name);
   const currentArea = Math.max(0, areas.findIndex((a) => a.current));
 
+  // How far each area has been reached, as the list beside it says. Nothing here comes from the answers.
+  const board = areas.map((a, i) => ({ id: a.id, name: a.name, done: a.current ? 0.5 : a.answered > 0 && i < currentArea ? 1 : 0 }));
+
   function previousChangeable(from: number | null): number | null {
     const limit = from === null ? view.history.length : from;
     const prev = [...changeable].reverse().find((x) => x.i < limit);
@@ -139,6 +142,7 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
   }
 
   function submitAnswer(value: string | string[]) {
+    setDirection('forward');
     if (reviewing) {
       if (JSON.stringify(value) === JSON.stringify(reviewing.value)) {
         setReviewIndex(nextChangeable(reviewIndex!));
@@ -153,120 +157,129 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
     void run({ type: 'respondent.answer', q: step!.q, value });
   }
 
+  const lastAnswer = reviewing ? null : changeable.at(-1) ?? null;
+  const openEarlier = (index: number | null) => { setMessage(null); setDirection('back'); setReviewIndex(index); };
+  const timeLeft = `About ${progress.minutesLeft} ${progress.minutesLeft === 1 ? 'minute' : 'minutes'} left`;
+
   return (
     <div className="assessment-session-entry review-spatial-entry">
-      <div ref={topRef} className="assessment-instrument" data-adaptive-assessment="true" data-review-interview data-save-state={saving ? 'saving' : 'ready'}>
+      <div ref={topRef} data-adaptive-assessment="true" data-review-interview data-save-state={saving ? 'saving' : 'ready'}>
         <header className="instrument-progress">
-          <div>
-            <p className="clarity-eyebrow">Fraud Readiness / Assessment</p>
-            <span className="tabular-nums">{best.current}% complete</span>
-            <span className="tabular-nums">About {progress.minutesLeft} {progress.minutesLeft === 1 ? 'minute' : 'minutes'} left</span>
-          </div>
+          <p className="text-[0.9375rem]">
+            <span className="font-medium">Assessment progress</span>{' '}
+            <span className="tabular-nums text-mk-muted max-sm:block">{best.current}% complete. {timeLeft}.</span>
+          </p>
           <p role="status" aria-live="polite" aria-atomic="true" className="instrument-save" data-save-state={message ? 'error' : saving ? 'saving' : 'ready'}>
-            {saving ? 'Selected · Saving…' : message ? 'Save needs attention' : 'Answers saved as you go'}
+            {saving ? 'Selected, saving…' : message ? 'Save needs attention' : <><MkIcon name="recorded" className="!h-5 !w-5 max-sm:hidden" />Your answers are saved as you go</>}
           </p>
           <div className="instrument-progress-track" role="progressbar" aria-label="Assessment progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={best.current} aria-valuetext={`About ${best.current}% complete, about ${progress.minutesLeft} minutes left`}>
             <i style={{ width: `${best.current}%` }} />
           </div>
         </header>
         <div className="instrument-layout">
-          <aside className="domain-completion" aria-label="Assessment areas" data-review-areas>
-            <div className="domain-completion-title"><p className="clarity-eyebrow">Assessment areas</p></div>
+          <aside className="review-areas" aria-label="Assessment areas" data-review-areas>
+            <AreaBoard areas={board} current={areas[currentArea]?.id ?? null} />
+            <p className="mk-label pb-3 max-md:sr-only md:mt-4">Assessment areas</p>
             {areas.length > 0 && (
               <ol aria-label="Areas">
                 {areas.map((a, i) => {
                   const done = !a.current && a.answered > 0 && i < currentArea;
                   return (
-                    <li key={a.id} data-current={a.current ? 'true' : undefined} aria-current={a.current ? 'step' : undefined}>
-                      <span className="completion-node" aria-hidden>{done ? '✓' : a.current ? '•' : '○'}</span>
-                      <div><span>{a.name}</span>{a.current && <small>Current area</small>}</div>
+                    <li key={a.id} data-reached={done || a.current ? '' : undefined} aria-current={a.current ? 'step' : undefined}>
+                      <MkIcon name={areaIcon(a.name)} />
+                      <span>{a.name}{done && <span className="sr-only">, answered</span>}</span>
                     </li>
                   );
                 })}
               </ol>
             )}
           </aside>
-          <section className="question-instrument relative" aria-label="Current question">
-            <div className="question-topline">
-              <p className="clarity-eyebrow">{reviewing ? 'Your earlier answer' : shown.areaName}</p>
-              <span className="question-confirmation">SELF-REPORTED ASSESSMENT</span>
+          <section className="question-instrument" aria-label="Current question">
+            <div key={reviewing ? 'earlier' : shown.areaName} className={`flex items-center gap-3 ${styles.opening}`}>
+              <MkIcon name={areaIcon(shown.areaName)} />
+              <p className="mk-label">{reviewing ? `Your earlier answer, ${shown.areaName}` : shown.areaName}</p>
             </div>
-        {/* A thin line runs while the answer is being recorded, so a slower save never looks stuck. */}
-        <div aria-hidden className={`absolute inset-x-0 top-0 h-0.5 overflow-hidden transition-opacity duration-200 ${saving ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="review-saving h-full w-1/3 bg-mk-navy" />
-        </div>
-        <div
-          className={`review-question-stage ${leaving ? 'review-leave' : 'review-enter'}`}
-          key={`${shown.q}-${reviewIndex ?? 'now'}`}
-          data-question-stage
-          data-question-id={shown.q}
-        >
-          <h1 ref={headingRef} tabIndex={-1}>
-            {shown.text}
-          </h1>
-          {shown.help && <p className="question-context">{shown.help}</p>}
-          <ReviewQuestion spatial step={questionStep} initialValue={reviewing ? reviewing.value : null} saving={saving} onSubmit={submitAnswer} />
-          {shown.why && (
-            <details className="question-evidence review-inline-evidence">
-              <summary className="min-h-11 cursor-pointer py-2 font-medium text-mk-navy">Why we ask this</summary>
-              <p className="mt-1 max-w-2xl leading-6">{shown.why}</p>
-            </details>
-          )}
-        </div>
+            <div
+              className={leaving ? 'review-leave' : `review-enter ${styles.stage}`}
+              data-direction={direction}
+              key={`${shown.q}-${reviewIndex ?? 'now'}`}
+              data-question-stage
+              data-question-scope
+              data-question-id={shown.q}
+            >
+              <h1 ref={headingRef} tabIndex={-1} className="mt-4 text-xl !font-normal leading-snug outline-none md:text-2xl lg:text-[2rem] lg:leading-[1.28]">
+                {shown.text}
+              </h1>
+              {shown.help && <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-mk-muted">{shown.help}</p>}
+              <ReviewQuestion key={round} spatial step={questionStep} initialValue={reviewing ? reviewing.value : null} saving={saving} onSubmit={submitAnswer} />
+            </div>
 
-        {message && (
-          <div role="alert" className="instrument-recovery" data-review-message>
-            <p>{message}</p>
-            {retryable && (
-              <div className="mt-3 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  className="min-h-11 rounded-md bg-mk-navy px-4 font-semibold text-white"
-                  onClick={async () => {
-                    setSaving(true);
-                    setMessage(null);
-                    const outcome = await retry();
-                    setSaving(false);
-                    if (outcome && !outcome.ok) {
-                      setRetryable(outcome.retryable);
-                      setMessage(outcome.message);
-                    }
-                  }}
-                >
-                  Try again
-                </button>
-                <button type="button" className="min-h-11 px-2 font-medium text-mk-navy underline underline-offset-4" onClick={() => { discardPending(); setMessage(null); setRetryable(false); }}>
-                  Choose again
-                </button>
+            {message && (
+              <div ref={messageRef} tabIndex={-1} role="alert" className="instrument-recovery" data-review-message>
+                <MkIcon name="attention" />
+                <div className="min-w-0 flex-1">
+                  <p>{message}</p>
+                  {retryable && (
+                    <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <button
+                        type="button"
+                        className="mk-action"
+                        onClick={async () => {
+                          setSaving(true);
+                          setMessage(null);
+                          setRetryable(false);
+                          const outcome = await retry();
+                          setSaving(false);
+                          if (outcome && !outcome.ok) {
+                            setRetryable(outcome.retryable);
+                            setMessage(outcome.message);
+                          }
+                          // As after any correction: once it is recorded, or can no longer be made, the open question returns.
+                          if (outcome && (outcome.ok || !outcome.retryable)) setReviewIndex(null);
+                        }}
+                      >
+                        Try again
+                      </button>
+                      <button type="button" className="mk-link" onClick={() => { discardPending(); setMessage(null); setRetryable(false); setRound((n) => n + 1); headingRef.current?.focus(); }}>
+                        Choose again
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
-          </div>
-        )}
 
-        <footer className="instrument-navigation">
-          <button
-            type="button"
-            disabled={saving || retryable || previousChangeable(reviewIndex) === null}
-            onClick={() => { setMessage(null); setReviewIndex(previousChangeable(reviewIndex)); }}
-            className="min-h-11 font-medium text-mk-navy disabled:text-mk-line"
-          >
-            ← Back
-          </button>
-          {reviewing ? (
-            <button type="button" disabled={saving} onClick={() => setReviewIndex(nextChangeable(reviewIndex!))} className="min-h-11 font-medium text-mk-navy">
-              Keep this answer →
-            </button>
-          ) : (
-            <span className="hidden sm:inline">Press 1 to 9 to choose an answer</span>
-          )}
-        </footer>
+            {shown.why && (
+              <details className="review-inline-evidence mk-disclosure mt-6 border-y border-mk-rule">
+                <summary className="text-base">Why we ask this</summary>
+                <p className="max-w-[62ch] pb-5 text-base leading-relaxed text-mk-muted">{shown.why}</p>
+              </details>
+            )}
+
+            <footer className="instrument-navigation">
+              <button type="button" disabled={saving || retryable || previousChangeable(reviewIndex) === null} onClick={() => openEarlier(previousChangeable(reviewIndex))} className="mk-action" data-tone="secondary">
+                Back
+              </button>
+              {reviewing ? (
+                <button type="button" disabled={saving || retryable} onClick={() => { setDirection('forward'); setReviewIndex(nextChangeable(reviewIndex!)); }} className="mk-link">
+                  Keep this answer
+                </button>
+              ) : (
+                <p className="text-[0.9375rem] text-mk-muted">{shown.format === 'multi' ? 'Choose every answer that applies, then continue.' : 'Choosing an answer saves it and opens the next question.'}<span className="hidden lg:inline"> While you are on the question, number keys choose an answer.</span></p>
+              )}
+            </footer>
           </section>
-          <aside className="assessment-contextual review-context" aria-label="Assessment context" data-review-context>
-            <p className="clarity-eyebrow">Your progress</p>
-            <div className="review-context-progress"><ProgressRing pct={best.current} /><div><p className="font-semibold text-mk-ink">{best.current}% complete</p><p className="text-xs leading-5 text-mk-muted">About {progress.minutesLeft} {progress.minutesLeft === 1 ? 'minute' : 'minutes'} left</p></div></div>
-            <div className="review-context-area"><p className="clarity-eyebrow">Current area</p><p className="mt-2 text-sm font-medium text-mk-ink">{shown.areaName}</p></div>
-            {shown.why && <details className="question-evidence"><summary>Why we ask this</summary><p>{shown.why}</p></details>}
-            <p className="domain-completion-boundary">Your answers are saved as you go. You can close this page and return with the same link.</p>
+          <aside className="review-context" aria-label="Assessment context" data-review-context>
+            {lastAnswer && (
+              <div key={lastAnswer.h.q} className={`review-last ${styles.complete}`}>
+                <p className="mk-label">Last recorded answer</p>
+                <p className="mt-2 text-[0.9375rem] leading-relaxed text-mk-muted">{lastAnswer.h.text}</p>
+                <p className="mt-2 text-base font-medium">{lastAnswer.h.label}</p>
+                <button type="button" disabled={saving || retryable} onClick={() => openEarlier(lastAnswer.i)} className="mk-link mt-2">Change<span className="sr-only"> the last recorded answer</span></button>
+              </div>
+            )}
+            {shown.why && <div className="review-why"><p className="mk-label">Why we ask this</p><p className="mt-2 text-[0.9375rem] leading-relaxed text-mk-muted">{shown.why}</p></div>}
+            <p className="review-return">You can close this page and return with the same link.</p>
           </aside>
         </div>
       </div>

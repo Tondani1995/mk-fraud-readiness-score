@@ -1,6 +1,10 @@
 import Wrapper from "@/components/website/Wrapper";
 import { CtaLink } from "@/components/website/primitives/CtaLink";
-import { Eyebrow } from "@/components/website/primitives/Eyebrow";
+import { ClosingPanel } from "@/components/website/primitives/ClosingPanel";
+import { PageOpening } from "@/components/website/primitives/PageOpening";
+import { Sheet } from "@/components/website/primitives/Sheet";
+import { Scene } from "@/components/website/scenes/Scene";
+import { MkIcon, type MkIconName } from "@/components/ui/MkIcon";
 
 const commitments = [
   {
@@ -23,31 +27,28 @@ const scope = [
   "We do not promise zero fraud. We help organisations understand and reduce their exposure in a deliberate, prioritised way.",
 ];
 
+const commitmentScenes = ["assess", "papers", "build"] as const;
+const scopeIcons: readonly MkIconName[] = ["organisation", "recorded", "improvement"];
+
 export default function About() {
   return (
     <Wrapper>
       <main className="bg-white">
-        <section className="bg-mk-navy text-white" aria-labelledby="about-heading">
-          <div className="mk-frame pb-12 pt-10 sm:pb-16 sm:pt-14 lg:py-24">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-paper">About MK Fraud Insights</p>
-            <h1 id="about-heading" className="mt-4 max-w-[18ch] text-[2.1rem] font-semibold leading-[1.08] tracking-normal sm:text-5xl lg:text-[3.5rem]">
-              Specialist fraud risk advice for organisations beyond the banks.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-white/78 sm:text-lg sm:leading-8">
-              MK Fraud Insights is an independent South African fraud strategy and risk advisory practice. We help leadership teams understand where fraud exposure sits, whether their controls genuinely address it and what to prioritise.
-            </p>
-          </div>
-        </section>
+        <PageOpening
+          id="about-heading"
+          label="About MK Fraud Insights"
+          icon="organisation"
+          scene="meeting"
+          title="Specialist fraud risk advice for organisations beyond the banks."
+          intro="MK Fraud Insights is an independent South African fraud strategy and risk advisory practice. We help leadership teams understand where fraud exposure sits, whether their controls genuinely address it and what to prioritise."
+        />
 
-        <section className="bg-white" aria-labelledby="about-origin-heading">
-          <div className="mk-frame grid gap-8 py-14 sm:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:py-24">
-            <div>
-              <Eyebrow>Why MK exists</Eyebrow>
-              <h2 id="about-origin-heading" className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl">
-                Fraud risk does not stop at financial services.
-              </h2>
-            </div>
-            <div className="space-y-4 text-base leading-7 text-slate-600">
+        <Sheet label="Why MK exists" icon="people" labelledBy="about-origin-heading">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+            <h2 id="about-origin-heading" className="mk-heading max-w-[15ch]">
+              Fraud risk does not stop at financial services.
+            </h2>
+            <div className="space-y-5 text-lg leading-relaxed text-mk-muted">
               <p>
                 Banks and insurers have spent decades building dedicated fraud functions. Retailers, logistics
                 operators, public bodies, manufacturers and fast-growing digital businesses face many of the same
@@ -63,62 +64,52 @@ export default function About() {
               </p>
             </div>
           </div>
-        </section>
+        </Sheet>
 
-        <section className="border-t border-slate-200 bg-mk-paper" aria-labelledby="about-how-heading">
-          <div className="mk-frame py-14 sm:py-20 lg:py-24">
-            <Eyebrow>How we work</Eyebrow>
-            <h2 id="about-how-heading" className="mt-4 max-w-2xl text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl">
-              Three commitments that shape every engagement.
-            </h2>
-            <div className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-12">
-              {commitments.map((item) => (
-                <article key={item.title} className="border-t-2 border-mk-accent pt-5">
-                  <h3 className="text-lg font-semibold leading-snug text-mk-navy">{item.title}</h3>
-                  <p className="mt-3 text-[15px] leading-7 text-slate-600">{item.body}</p>
-                </article>
-              ))}
-            </div>
+        <Sheet label="How we work" icon="governance" tone="field" labelledBy="about-how-heading">
+          <h2 id="about-how-heading" className="mk-heading max-w-[18ch]">
+            Three commitments that shape every engagement.
+          </h2>
+          <div className="mt-10 grid gap-5 lg:mt-16">
+            {commitments.map((item, index) => (
+              <article key={item.title} className="grid items-center gap-6 border border-mk-rule bg-white p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] md:gap-12 lg:p-10">
+                <Scene name={commitmentScenes[index] ?? "papers"} className="h-52 lg:h-64" />
+                <div>
+                  <h3 className="max-w-[22ch] text-2xl leading-snug lg:text-[1.75rem]">{item.title}</h3>
+                  <p className="mt-4 max-w-[56ch] text-base leading-relaxed text-mk-muted">{item.body}</p>
+                </div>
+              </article>
+            ))}
           </div>
-        </section>
+        </Sheet>
 
-        <section className="border-t border-slate-200 bg-white" aria-labelledby="about-scope-heading">
-          <div className="mk-frame grid gap-8 py-14 sm:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16 lg:py-24">
-            <div>
-              <Eyebrow>Scope and independence</Eyebrow>
-              <h2 id="about-scope-heading" className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl">
-                The limits of our work are stated upfront.
-              </h2>
-            </div>
-            <ul className="divide-y divide-slate-200 border-y border-slate-200">
-              {scope.map((line) => (
-                <li key={line} className="flex gap-4 py-4 text-base leading-7 text-mk-navy">
-                  <span aria-hidden="true" className="mt-[0.7rem] h-1.5 w-1.5 shrink-0 rounded-brand bg-mk-accent" />
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <Sheet label="Scope and independence" icon="controls" labelledBy="about-scope-heading">
+          <h2 id="about-scope-heading" className="mk-heading max-w-[18ch]">
+            The limits of our work are stated upfront.
+          </h2>
+          <ul className="mt-10 border-b border-mk-rule">
+            {scope.map((line, index) => (
+              <li key={line} className="grid gap-5 border-t border-mk-rule py-7 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-8">
+                <MkIcon name={scopeIcons[index] ?? "document"} className="mk-icon-lg" />
+                <p className="max-w-[68ch] text-lg leading-relaxed">{line}</p>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
 
-          <div className="mk-frame pb-14 sm:pb-20">
-            <div className="rounded-panel bg-mk-navy px-4 py-8 text-white min-[360px]:px-5 sm:px-10 sm:py-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14 lg:py-12">
-              <div className="max-w-xl">
-                <h2 className="text-2xl font-semibold leading-tight tracking-normal sm:text-3xl">Talk to MK about your organisation.</h2>
-                <p className="mt-3 text-base leading-7 text-white/75">
-                  Tell us what you are trying to understand or fix, and we will suggest a sensible place to start.
-                </p>
-              </div>
-              <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap lg:mt-0 lg:shrink-0">
-                <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk" placement="about_closing">
-                  Speak to MK
-                </CtaLink>
-                <CtaLink href="/services" variant="secondaryOnDark" ctaName="view_services" placement="about_closing">
-                  View services
-                </CtaLink>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ClosingPanel
+          id="about-closing-heading"
+          title="Talk to MK about your organisation."
+          body="Tell us what you are trying to understand or fix, and we will suggest a sensible place to start."
+          placement="about_closing"
+        >
+          <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk" placement="about_closing">
+            Speak to MK
+          </CtaLink>
+          <CtaLink href="/services" variant="secondaryOnDark" ctaName="view_services" placement="about_closing">
+            View services
+          </CtaLink>
+        </ClosingPanel>
       </main>
     </Wrapper>
   );

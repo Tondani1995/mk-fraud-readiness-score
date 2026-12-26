@@ -70,8 +70,8 @@ export function BillingAddressField({ value, onChange, assessmentReference, snap
   }
   return (
     <div className="relative min-w-0 sm:col-span-2" data-billing-address-search>
-      <label htmlFor="billingAddress" className="block text-sm font-medium text-mk-navy">Billing address</label>
-      <p id="billingAddressHelp" className="mt-1 text-xs leading-5 text-mk-muted">
+      <label htmlFor="billingAddress" className="block text-[0.9375rem] font-medium">Billing address</label>
+      <p id="billingAddressHelp" className="mt-1 text-sm leading-relaxed text-mk-muted">
         {searchAvailable ? 'Search South African street addresses with Google Maps, or enter the full address manually. Only the address search is shared with Google.' : 'Enter your full billing address, including suburb, city and postal code.'}
       </p>
       <div className="relative mt-2">
@@ -81,21 +81,21 @@ export function BillingAddressField({ value, onChange, assessmentReference, snap
           aria-activedescendant={open && active >= 0 ? 'billingAddressOption-' + active : undefined} aria-describedby="billingAddressHelp billingAddressStatus"
           onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); dismiss(); }}
           onChange={event => edit(event.target.value)} onKeyDown={onKeyDown}
-          className="block min-h-12 w-full rounded-xl border border-mk-line bg-mk-paper px-3.5 py-2.5 text-base text-mk-navy outline-none transition-colors hover:border-mk-navy/40 focus:border-mk-navy focus:ring-2 focus:ring-mk-navy/15" />
-        {open && <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-mk-line bg-white shadow-lg">
+          className="block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base text-mk-navy hover:border-mk-navy" />
+        {open && <div className="absolute z-30 mt-2 w-full border border-mk-navy bg-white">
           <ul id="billingAddressOptions" role="listbox" aria-label="Suggested billing addresses">
             {suggestions.map((item, i) => <li key={item.id} id={'billingAddressOption-' + i} role="option" aria-selected={active === i}
-              className={'cursor-pointer border-b border-mk-line px-4 py-3 text-sm leading-6 text-mk-navy last:border-0 ' + (active === i ? 'bg-[#e9f0ec]' : 'hover:bg-[#f2f6f4]')}
+              className={'cursor-pointer border-b border-mk-rule px-4 py-3 text-sm leading-6 text-mk-navy last:border-0 ' + (active === i ? 'bg-[var(--mk-mark-wash)]' : 'hover:bg-mk-field')}
               onPointerDown={event => event.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => void choose(item)}>{item.label}</li>)}
           </ul>
-          <div className="border-t border-mk-line px-4 py-2 text-xs font-medium text-mk-muted">Google Maps</div>
+          <div className="border-t border-mk-rule px-4 py-2 text-xs font-medium text-mk-muted">Google Maps</div>
         </div>}
       </div>
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-xs text-mk-muted">
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-sm text-mk-muted">
         <span id="billingAddressStatus" role="status">{searching ? 'Searching addresses…' : unavailable ? 'Address search unavailable. Enter your address manually.' : 'Add unit, building or postal details if needed.'}</span>
         {searchAvailable && <button type="button" className="font-medium text-mk-navy underline underline-offset-2" onClick={() => { selection.current?.abort(); dismiss(); session.current = ''; setUnavailable(false); setEnabled(v => !v); inputRef.current?.focus(); }}>{enabled ? 'Enter manually' : 'Use address search'}</button>}
       </div>
-      {enabled && <p className="mt-1 text-[11px] text-mk-muted"><a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer" className="underline">Google Maps terms</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline">Google privacy policy</a></p>}
+      {enabled && <p className="mt-1 text-[0.8125rem] text-mk-muted"><a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noreferrer" className="underline">Google Maps terms</a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline">Google privacy policy</a></p>}
     </div>
   );
 }

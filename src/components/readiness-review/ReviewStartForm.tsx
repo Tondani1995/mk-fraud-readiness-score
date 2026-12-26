@@ -12,7 +12,7 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="review-start-form"
+      className="mt-7"
       data-review-start-form
       onSubmit={async (event) => {
         event.preventDefault();
@@ -44,23 +44,23 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
       }}
     >
       {production && (
-        <div className="mb-4 grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-mk-ink">
+        <div className="mb-5 grid gap-5 sm:grid-cols-2">
+          <label className="block text-[0.9375rem] font-medium">
             Full name
-            <input name="fullName" autoComplete="name" required maxLength={120} className="mt-2 block w-full rounded-md border border-mk-line px-3 py-3 text-base text-mk-ink" value={contact.fullName} onChange={(e) => setContact({ ...contact, fullName: e.target.value })} />
+            <input name="fullName" autoComplete="name" required maxLength={120} className="mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base font-normal text-mk-navy hover:border-mk-navy" value={contact.fullName} onChange={(e) => setContact({ ...contact, fullName: e.target.value })} />
           </label>
-          <label className="block text-sm font-medium text-mk-ink">
+          <label className="block text-[0.9375rem] font-medium">
             Work email
-            <input name="email" type="email" autoComplete="email" required maxLength={254} className="mt-2 block w-full rounded-md border border-mk-line px-3 py-3 text-base text-mk-ink" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
+            <input name="email" type="email" autoComplete="email" required maxLength={254} className="mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base font-normal text-mk-navy hover:border-mk-navy" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} />
           </label>
         </div>
       )}
-      <label className="block text-sm font-medium text-mk-ink" htmlFor="review-org">
+      <label className="block text-[0.9375rem] font-medium" htmlFor="review-org">
         {production ? 'Organisation name' : 'Name for the fictional organisation'}
       </label>
       <input
         id="review-org"
-        className="mt-2 block w-full rounded-md border border-mk-line px-3 py-3 text-base text-mk-ink"
+        className="mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base font-normal text-mk-navy hover:border-mk-navy"
         maxLength={80}
         autoComplete={production ? 'organization' : 'off'}
         placeholder={production ? 'Registered or trading name' : 'For example: Fictional Retail Group'}
@@ -68,20 +68,20 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
         onChange={(e) => setLabel(e.target.value)}
       />
       {production && (
-        <label className="mt-4 block text-sm font-medium text-mk-ink">
+        <label className="mt-5 block text-[0.9375rem] font-medium">
           Role <span className="font-normal text-mk-muted">(optional)</span>
-          <input name="roleTitle" autoComplete="organization-title" maxLength={120} className="mt-2 block w-full rounded-md border border-mk-line px-3 py-3 text-base text-mk-ink" value={contact.roleTitle} onChange={(e) => setContact({ ...contact, roleTitle: e.target.value })} />
+          <input name="roleTitle" autoComplete="organization-title" maxLength={120} className="mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base font-normal text-mk-navy hover:border-mk-navy" value={contact.roleTitle} onChange={(e) => setContact({ ...contact, roleTitle: e.target.value })} />
         </label>
       )}
-      <label className="mt-4 flex items-start gap-3 text-sm leading-6 text-mk-ink">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#001030]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+      <label className="mt-6 flex items-start gap-3 border-t border-mk-rule pt-6 text-base leading-relaxed">
+        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#001030]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
         {production
           ? <span>I accept the <a className="font-medium text-mk-navy underline underline-offset-4" href="/fraud-readiness-assessment-terms" target="_blank" rel="noreferrer">Fraud Readiness Assessment Terms</a> and acknowledge the <a className="font-medium text-mk-navy underline underline-offset-4" href="/privacy-policy" target="_blank" rel="noreferrer">Privacy Notice</a>.</span>
           : <span>This organisation is fictional, and I will not enter information about a real organisation or person.</span>}
       </label>
-      {error && <p role="alert" className="mt-3 text-sm text-mk-danger">{error}</p>}
+      {error && <p role="alert" className="mt-4 text-base text-mk-danger">{error}</p>}
       <div className="mt-6">
-        <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center rounded-md bg-mk-navy px-6 text-base font-semibold text-white disabled:opacity-60 sm:w-auto">
+        <button type="submit" disabled={busy} className="mk-action max-sm:w-full disabled:opacity-60">
           {busy ? 'Starting…' : production ? 'Start the assessment' : 'Create a fictional review'}
         </button>
       </div>

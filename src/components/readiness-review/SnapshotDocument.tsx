@@ -18,12 +18,12 @@ export function tierLabel(tier: number) {
 
 export function CountCards({ counts }: { counts: CountView[] }) {
   return (
-    <dl className="grid gap-px overflow-hidden rounded-md border border-mk-line bg-mk-line sm:grid-cols-2 xl:grid-cols-4" data-review-counts>
+    <dl className="grid gap-px overflow-hidden rounded-panel border border-mk-rule bg-mk-line sm:grid-cols-2 xl:grid-cols-4" data-review-counts>
       {counts.map((c) => (
         <div key={c.key} className="bg-white p-4" data-count={c.key}>
           <dt className="text-sm font-medium text-mk-ink">{c.label}</dt>
           <dd className="mt-1">
-            <span className="text-3xl font-semibold tabular-nums text-mk-ink">{c.value}</span>
+            <span className="text-3xl font-medium tabular-nums text-mk-ink">{c.value}</span>
             {c.denominator && <span className="ml-2 text-sm text-mk-muted">{c.denominator}</span>}
             <span className="mt-2 block text-sm leading-6 text-mk-muted">{c.definition}</span>
           </dd>
@@ -48,8 +48,8 @@ export function ControlList({ items, empty, showOwner = false }: { items: (Contr
     <div className="mt-4 space-y-5">
       {groupByArea(items).map(([area, group]) => (
         <div key={area}>
-          <h3 className="text-sm font-semibold uppercase tracking-[.12em] text-mk-muted">{area} ({group.length})</h3>
-          <ul className="mt-2 divide-y divide-mk-line rounded-md border border-mk-line bg-white">
+          <h3 className="text-sm font-medium uppercase tracking-[.12em] text-mk-muted">{area} ({group.length})</h3>
+          <ul className="mt-2 divide-y divide-mk-line rounded-panel border border-mk-rule bg-white">
             {group.map((c) => (
               <li key={c.id} className="p-4 text-sm leading-6" data-control={c.id} data-waiting-kind={c.provenance?.kind}>
                 <p className="font-medium text-mk-ink">{c.title}</p>
@@ -73,7 +73,7 @@ export function ControlList({ items, empty, showOwner = false }: { items: (Contr
 export function ScenarioList({ items }: { items: Scenario[] }) {
   if (!items.length) return <p className="mt-3 text-sm text-mk-muted">No material scenario is open.</p>;
   return (
-    <ul className="mt-4 divide-y divide-mk-line rounded-md border border-mk-line bg-white">
+    <ul className="mt-4 divide-y divide-mk-line rounded-panel border border-mk-rule bg-white">
       {items.map((s) => (
         <li key={s.id} className="p-4 text-sm leading-6" data-scenario={s.id} data-scenario-status={s.status}>
           <p className="font-medium text-mk-ink">{s.name}</p>
@@ -92,7 +92,7 @@ export function ScenarioList({ items }: { items: Scenario[] }) {
 function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: React.ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="mt-10 scroll-mt-24">
-      <h2 id={`${id}-title`} className="text-xl font-semibold text-mk-ink">{title}</h2>
+      <h2 id={`${id}-title`} className="text-xl font-medium text-mk-ink">{title}</h2>
       {intro && <p className="mt-2 max-w-3xl text-sm leading-6 text-mk-muted">{intro}</p>}
       {children}
     </section>
@@ -109,25 +109,25 @@ const COVERAGE_RULE = 'A paid report can be requested once complete answers cove
 
 export function WorkingWithMk({ ordering = 'none' }: { ordering?: SnapshotOrdering } = {}) {
   return (
-    <section aria-labelledby="working-with-mk" className="mt-12 rounded-md border border-mk-line bg-white p-5" data-review-commercial>
-      <h2 id="working-with-mk" className="text-xl font-semibold text-mk-ink">Working with MK</h2>
+    <section aria-labelledby="working-with-mk" className="mt-12 rounded-panel border border-mk-rule bg-white p-5" data-review-commercial>
+      <h2 id="working-with-mk" className="text-xl font-medium text-mk-ink">Working with MK</h2>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-mk-ink">
         This Snapshot does not recommend a paid engagement, and nothing in it depends on whether you buy one. The services below are listed so that you can see what each would add to
         what you already have.
       </p>
       <dl className="mt-4 grid gap-4 text-sm leading-6 md:grid-cols-3">
-        <div className="border-t border-mk-line pt-3">
+        <div className="border-t border-mk-rule pt-3">
           <dt className="font-medium text-mk-ink">Owner follow-up</dt>
           <dd className="text-mk-muted">No charge. Your own accountable functions answer the open questions through their packages. MK does not take part in this step.</dd>
         </div>
-        <div className="border-t border-mk-line pt-3">
+        <div className="border-t border-mk-rule pt-3">
           <dt className="font-medium text-mk-ink">Evidence review and reviewer conclusions</dt>
           <dd className="text-mk-muted">
             Professional judgement by an MK reviewer on evidence your organisation supplies. In the current catalogue this is Advisory work, scoped and contracted directly with MK:
             {' '}{storefrontPriceLabel('advisory')} per engagement.
           </dd>
         </div>
-        <div className="border-t border-mk-line pt-3">
+        <div className="border-t border-mk-rule pt-3">
           <dt className="font-medium text-mk-ink">Essential and Comprehensive reports</dt>
           <dd className="text-mk-muted">
             {ordering === 'live'
@@ -146,7 +146,7 @@ export function WorkingWithMk({ ordering = 'none' }: { ordering?: SnapshotOrderi
 export function OwnerPackagesNote({ packages, columns = 2 }: { packages: Snapshot['ownerPackages']; columns?: 1 | 2 }) {
   if (packages.length === 0) return null;
   return (
-    <div className="rounded-md border border-mk-line bg-white p-4" data-review-packages>
+    <div className="rounded-panel border border-mk-rule bg-white p-4" data-review-packages>
       <p className="font-medium">Questions with accountable functions</p>
       <ul className={`mt-2 grid gap-1 ${columns === 2 ? 'sm:grid-cols-2' : ''}`}>{packages.map((p) => <li key={p.slug}>{p.fn}: {p.count} waiting</li>)}</ul>
       <p className="mt-2 text-mk-muted">Each function opens its own questions through its private link on the session links page.</p>
@@ -156,7 +156,7 @@ export function OwnerPackagesNote({ packages, columns = 2 }: { packages: Snapsho
 
 export function StatusPanel({ status, ordering = 'none' }: { status: Snapshot['status']; ordering?: SnapshotOrdering }) {
   return (
-    <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-md border border-mk-line bg-white p-5 text-sm leading-6 md:grid-cols-3" data-review-status>
+    <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 rounded-panel border border-mk-rule bg-white p-5 text-sm leading-6 md:grid-cols-3" data-review-status>
       <div>
         <dt className="font-medium text-mk-ink">Interview</dt>
         <dd className="text-mk-muted">
@@ -183,13 +183,13 @@ export function StatusPanel({ status, ordering = 'none' }: { status: Snapshot['s
  */
 export function AssessmentStatus({ assessment, ordering = 'none' }: { assessment: Snapshot['status']['assessment']; ordering?: SnapshotOrdering }) {
   return (
-    <div className="md:col-span-3 border-t border-mk-line pt-4" data-review-assessment-status>
+    <div className="md:col-span-3 border-t border-mk-rule pt-4" data-review-assessment-status>
       <dt className="font-medium text-mk-ink">Where the assessment stands</dt>
       <dd className="mt-2">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {assessment.facets.map((f) => (
-            <li key={f.key} className="rounded-md border border-mk-line p-3" data-status-facet={f.key} data-settled={f.settled === null ? 'n/a' : String(f.settled)}>
-              <p className="text-xs font-semibold uppercase tracking-[.12em] text-mk-muted">{f.label}</p>
+            <li key={f.key} className="rounded-panel border border-mk-rule p-3" data-status-facet={f.key} data-settled={f.settled === null ? 'n/a' : String(f.settled)}>
+              <p className="text-sm font-medium text-mk-muted">{f.label}</p>
               {/* The eligibility facet's stored wording is fingerprinted in the report input and predates the coverage rule (DR-04);
                   the Snapshot states the current rule. */}
               <p className="mt-1 font-medium text-mk-ink">{f.key === 'eligibility' ? 'Set by the coverage rule' : f.state}</p>
@@ -206,7 +206,7 @@ export function AssessmentStatus({ assessment, ordering = 'none' }: { assessment
 function StageOutstanding({ stages }: { stages: NonNullable<Snapshot['status']['stages']> }) {
   const o = stages.outstanding;
   return (
-    <div className="md:col-span-3 border-t border-mk-line pt-4" data-review-stage-outstanding>
+    <div className="md:col-span-3 border-t border-mk-rule pt-4" data-review-stage-outstanding>
       <dt className="font-medium text-mk-ink">Outstanding information and function progress</dt>
       <dd className="mt-1">
         <p className="text-mk-muted">
@@ -221,7 +221,7 @@ function StageOutstanding({ stages }: { stages: NonNullable<Snapshot['status']['
           <table className="w-full min-w-[520px] text-left text-sm">
             <caption className="sr-only">Progress by accountable function</caption>
             <thead>
-              <tr className="border-b border-mk-line text-mk-muted">
+              <tr className="border-b border-mk-rule text-mk-muted">
                 <th scope="col" className="py-2 pr-3 font-medium">Function</th>
                 <th scope="col" className="py-2 pr-3 font-medium tabular-nums">Open</th>
                 <th scope="col" className="py-2 pr-3 font-medium tabular-nums">Answered</th>
@@ -232,7 +232,7 @@ function StageOutstanding({ stages }: { stages: NonNullable<Snapshot['status']['
             </thead>
             <tbody>
               {stages.functions.map((f) => (
-                <tr key={f.fn} className="border-b border-mk-line last:border-0">
+                <tr key={f.fn} className="border-b border-mk-rule last:border-0">
                   <th scope="row" className="py-2 pr-3 font-normal text-mk-ink">{f.fn}</th>
                   <td className="py-2 pr-3 tabular-nums text-mk-ink">{f.open}</td>
                   <td className="py-2 pr-3 tabular-nums text-mk-ink">{f.answered}</td>
@@ -266,8 +266,8 @@ function StageOutstanding({ stages }: { stages: NonNullable<Snapshot['status']['
 export function SnapshotScore({ score }: { score: Snapshot['score'] }) {
   if (!score.available) {
     return (
-      <section aria-labelledby="snapshot-score-title" className="border-y border-mk-line py-5" data-snapshot-score="none">
-        <p id="snapshot-score-title" className="text-xs font-semibold uppercase tracking-[.12em] text-mk-slate">MK Fraud Readiness score</p>
+      <section aria-labelledby="snapshot-score-title" className="border-y border-mk-rule py-5" data-snapshot-score="none">
+        <p id="snapshot-score-title" className="text-sm font-medium text-mk-slate">MK Fraud Readiness score</p>
         <p className="mt-2 max-w-3xl text-base leading-7 text-mk-ink">
           {score.reason === 'nothing-countable'
             ? 'No score yet. No fraud scenario that applies has every core answer known so far, and the score appears once the outstanding questions are answered.'
@@ -282,14 +282,14 @@ export function SnapshotScore({ score }: { score: Snapshot['score'] }) {
     ['Questions not answered', String(score.outstandingQuestions)]
   ];
   return (
-    <section aria-labelledby="snapshot-score-title" className="border-y border-mk-line py-5" data-snapshot-score>
+    <section aria-labelledby="snapshot-score-title" className="border-y border-mk-rule py-5" data-snapshot-score>
       <div className="grid gap-6 md:grid-cols-[minmax(0,13rem)_1fr] md:items-end">
         <div>
-          <p id="snapshot-score-title" className="text-xs font-semibold uppercase tracking-[.12em] text-mk-slate">MK Fraud Readiness score</p>
-          <p className="mt-2 text-5xl font-semibold tabular-nums text-mk-navy" data-snapshot-score-value>{score.percent}%</p>
+          <p id="snapshot-score-title" className="text-sm font-medium text-mk-slate">MK Fraud Readiness score</p>
+          <p className="mt-2 text-5xl font-medium tabular-nums text-mk-navy" data-snapshot-score-value>{score.percent}%</p>
           <p className="mt-2 text-sm leading-6 text-mk-slate">On the organisation&rsquo;s own answers. Not a readiness label; nothing was tested.</p>
         </div>
-        <dl className="grid gap-4 sm:grid-cols-3 md:border-l md:border-mk-line md:pl-6">
+        <dl className="grid gap-4 sm:grid-cols-3 md:border-l md:border-mk-rule md:pl-6">
           {figures.map(([label, value]) => (
             <div key={label}>
               <dt className="text-sm leading-5 text-mk-slate">{label}</dt>
@@ -319,8 +319,8 @@ function LiveControlList({ items, empty, note }: { items: ControlItem[]; empty: 
     <div className="mt-4 space-y-5">
       {groupByArea(items).map(([area, group]) => (
         <div key={area}>
-          <h3 className="text-xs font-semibold uppercase tracking-[.12em] text-mk-muted">{area} ({group.length})</h3>
-          <ul className="mt-2 divide-y divide-mk-line rounded-md border border-mk-line bg-white">
+          <h3 className="text-sm font-medium text-mk-muted">{area} ({group.length})</h3>
+          <ul className="mt-2 divide-y divide-mk-line rounded-panel border border-mk-rule bg-white">
             {group.map((c) => (
               <li key={c.id} className="p-4 text-sm leading-6" data-control={c.id}>
                 <p className="font-medium text-mk-ink">{c.title}</p>
@@ -337,7 +337,7 @@ function LiveControlList({ items, empty, note }: { items: ControlItem[]; empty: 
 function LiveScenarioList({ items }: { items: Scenario[] }) {
   if (!items.length) return <p className="mt-3 text-sm text-mk-muted">Every scenario that applies has been established.</p>;
   return (
-    <ul className="mt-4 divide-y divide-mk-line rounded-md border border-mk-line bg-white">
+    <ul className="mt-4 divide-y divide-mk-line rounded-panel border border-mk-rule bg-white">
       {items.map((sc) => (
         <li key={sc.id} className="p-4 text-sm leading-6" data-scenario={sc.id}>
           <p className="font-medium text-mk-ink">{sc.name}</p>
@@ -354,10 +354,10 @@ function LiveSnapshot({ view }: { view: Snapshot }) {
   const unknownItems = view.waiting.filter((w: ControlItem & { provenance?: WaitingProvenance }) => w.provenance?.kind === 'respondent-unknown');
   const unknown = unknownItems.length;
   return (
-    <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14" data-review-snapshot data-snapshot-layout="live">
-      <header>
+    <article className="review-document" data-review-snapshot data-snapshot-layout="live">
+      <header className="review-document-heading">
         <p className="clarity-eyebrow">Fraud Readiness Snapshot</p>
-        <h1 className="mt-3 text-3xl font-semibold text-mk-ink">{view.organisationLabel}</h1>
+        <h1 className="mt-3 text-3xl font-medium text-mk-ink">{view.organisationLabel}</h1>
         <p className="mt-2 text-base text-mk-muted">As at {date(view.asOf)}</p>
         <p className="mt-4 max-w-3xl text-base leading-7 text-mk-ink">
           This Snapshot reads your answers under the MK Fraud Readiness method. Your answers are your own statements; nothing has been tested or verified.
@@ -374,13 +374,13 @@ function LiveSnapshot({ view }: { view: Snapshot }) {
         <LiveScenarioList items={view.openScenarios} />
       </Section>
       <Section id="in-place" title={`Reported in place (${view.reportedInPlace.length})`}>
-        <details className="mt-3">
+        <details className="mk-disclosure mt-3">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-mk-navy underline underline-offset-4">Show the controls you reported in place</summary>
           <LiveControlList items={view.reportedInPlace} empty="None reported in place." />
         </details>
       </Section>
       <Section id="scope" title="About your organisation">
-        <details className="mt-3">
+        <details className="mk-disclosure mt-3">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-mk-navy underline underline-offset-4">Show the answers that set the scope</summary>
           <dl className="mt-2 space-y-2 text-sm leading-6">
             {view.profile.map((p: { id: string; text: string; label: string }) => (
@@ -389,8 +389,8 @@ function LiveSnapshot({ view }: { view: Snapshot }) {
           </dl>
         </details>
       </Section>
-      <section aria-labelledby="reports-heading" className="mt-12 border-t border-mk-line pt-8" data-review-commercial>
-        <h2 id="reports-heading" className="text-xl font-semibold text-mk-ink">Reports from these answers</h2>
+      <section aria-labelledby="reports-heading" className="mt-12 border-t border-mk-rule pt-8" data-review-commercial>
+        <h2 id="reports-heading" className="text-xl font-medium text-mk-ink">Reports from these answers</h2>
         <p className="mt-2 max-w-3xl text-base leading-7 text-mk-ink">
           Essential ({storefrontPriceLabel('essential')}) and Comprehensive ({storefrontPriceLabel('comprehensive')}) are written from the answers you have already given, so you
           do not answer again, and each carries your MK Fraud Readiness score. {COVERAGE_RULE} Advisory work with MK, including evidence review, is scoped separately from{' '}
@@ -413,9 +413,9 @@ export function SnapshotDocument({ view, token, role, managementToken, ordering 
   if (customer || (ordering === 'live' && !view.fictional)) return <LiveSnapshot view={view} />;
   return (
     <article className="mx-auto max-w-6xl px-4 py-8 sm:px-6" data-review-snapshot>
-      <header>
+      <header className="review-document-heading">
         <p className="clarity-eyebrow">{view.fictional ? 'Fraud Readiness Snapshot · fictional session' : 'Fraud Readiness Snapshot'}</p>
-        <h1 className="mt-3 text-3xl font-semibold text-mk-ink">Fraud Readiness Snapshot</h1>
+        <h1 className="mt-3 text-3xl font-medium text-mk-ink">Fraud Readiness Snapshot</h1>
         <p className="mt-2 text-base text-mk-ink">Prepared for {view.organisationLabel} · as at {date(view.asOf)}</p>
         <p className="mt-4 max-w-3xl text-base leading-7 text-mk-ink">
           This Snapshot records what the organisation reported, which questions are waiting for the people who would know and which material scenarios are still open, and reads those
@@ -448,7 +448,7 @@ export function SnapshotDocument({ view, token, role, managementToken, ordering 
         <ScenarioList items={view.openScenarios} />
       </Section>
       <Section id="in-place" title={`Reported in place (${view.reportedInPlace.length})`} intro="Controls the organisation reported as in place across everything they should cover. Self-reported; listed so that nothing reported is hidden.">
-        <details className="mt-3">
+        <details className="mk-disclosure mt-3">
           <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-mk-navy underline underline-offset-4">Show the {view.reportedInPlace.length} controls reported in place</summary>
           <ControlList items={view.reportedInPlace} empty="None reported in place." />
         </details>
@@ -456,13 +456,13 @@ export function SnapshotDocument({ view, token, role, managementToken, ordering 
       <Section id="scope" title="Scope and assumptions" intro="What decided which questions applied, and what was assumed or ruled out.">
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
-            <h3 className="text-sm font-semibold text-mk-ink">Industry-based assumptions ({view.assumptions.length})</h3>
+            <h3 className="text-sm font-medium text-mk-ink">Industry-based assumptions ({view.assumptions.length})</h3>
             {view.assumptions.length ? (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-mk-ink">{view.assumptions.map((a: { id: string; text: string }) => <li key={a.id}>{a.text}</li>)}</ul>
             ) : (
               <p className="mt-2 text-sm leading-6 text-mk-muted">No industry-based assumption is pending. Other scope that is not yet known is listed under material scenarios still open.</p>
             )}
-            <h3 className="mt-5 text-sm font-semibold text-mk-ink">Purposes that cannot apply because a related practice was reported absent</h3>
+            <h3 className="mt-5 text-sm font-medium text-mk-ink">Purposes that cannot apply because a related practice was reported absent</h3>
             {view.precluded.length ? (
               <ul className="mt-2 space-y-2 text-sm leading-6 text-mk-ink">{view.precluded.map((p) => <li key={p.by}><span className="font-medium">{p.byTitle}:</span> {p.items.map((i) => i.title).join('; ')}</li>)}</ul>
             ) : (
@@ -470,7 +470,7 @@ export function SnapshotDocument({ view, token, role, managementToken, ordering 
             )}
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-mk-ink">About the organisation</h3>
+            <h3 className="text-sm font-medium text-mk-ink">About the organisation</h3>
             <dl className="mt-2 space-y-2 text-sm leading-6">
               {view.profile.map((p: { id: string; text: string; label: string }) => (
                 <div key={p.id}><dt className="text-mk-muted">{p.text}</dt><dd className="text-mk-ink">{p.label}</dd></div>
@@ -482,7 +482,7 @@ export function SnapshotDocument({ view, token, role, managementToken, ordering 
       <Section id="next" title="Next steps">
         <div className="mt-4 space-y-4 text-sm leading-6 text-mk-ink">
           {view.staged && view.staged.canSend && view.staged.candidates.length > 0 && (role === 'respondent' || role === 'management') && (
-            <div className="rounded-md border border-mk-line bg-white p-4" data-review-staged-send>
+            <div className="rounded-panel border border-mk-rule bg-white p-4" data-review-staged-send>
               <p>
                 The core stage is complete. Questions that would add most to what is known can now go to the accountable functions that own them. Each function receives only its own
                 questions. You can send again later as answers come in; a question already with a function is never sent twice.
@@ -492,7 +492,7 @@ export function SnapshotDocument({ view, token, role, managementToken, ordering 
             </div>
           )}
           {!view.staged && view.status.interview === 'ended' && !view.status.followUpSent && (role === 'respondent' || role === 'management') && (
-            <div className="rounded-md border border-mk-line bg-white p-4">
+            <div className="rounded-panel border border-mk-rule bg-white p-4">
               <p>
                 The open material scenarios can now be sent to the accountable functions that would know. Each function receives only its own questions, and their answers do not use the
                 respondent&rsquo;s 95 screens.

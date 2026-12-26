@@ -84,7 +84,7 @@ button {
 @layer base {
   .mk-site * { animation: none !important; }
   .mk-site a, .mk-site button { transition-property: color, background-color, border-color; }
-  .mk-site h1, .mk-site h2, .mk-site h3, .mk-product h1, .mk-product h2, .mk-product h3 { font-weight: 500; letter-spacing: 0; }
+  .mk-site h1, .mk-site h2, .mk-site h3, .mk-product h1, .mk-product h2, .mk-product h3 { font-weight: 500; letter-spacing: -0.01em; }
 }
 
 /* Native, content-driven expansion; unsupported engines retain ordinary usable details. */

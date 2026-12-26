@@ -1,293 +1,157 @@
-"use client";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import Link from "next/link";
-import example from "@/lib/readiness-review/fixtures/preview-example.json";
-import { CAPABILITIES } from "@/lib/website/capabilities";
-import { readinessTrack } from "@/lib/website/readiness-track";
-import { REVIEW_PREVIEW_CAPTION } from "@/lib/website/review-track-copy";
-import styles from "./ManagementView.module.css";
+'use client';
+
+import { useId, useRef, useState, type ReactNode } from 'react';
+import { mix, part, type Kit } from '@/components/website/scenes/iso';
+import { rail } from '@/components/website/scenes/models';
+import { processObject, type ProcessId } from '@/components/website/scenes/scenes';
+import { useEase, useSceneMotion } from '@/components/website/scenes/useSceneMotion';
+import { Stage } from '@/components/website/scenes/Stage';
+import styles from './ManagementView.module.css';
 
 /**
- * The management view: one architectural illustration seen from four perspectives.
+ * The organisation in layers.
  *
- * The drawing is the lane diagram from the MK corporate profile (page 2): each fraud-relevant
- * process is a hairline lane, everyday decisions are ticks along it, and a single sage bracket
- * gathers the lanes into one management view. The same elements persist across all four states
- * and are repositioned with transform and opacity only, so a state change never moves the page.
- *
- * Every figure is illustrative. The Snapshot readout uses the fictional example produced by the
- * review engine (`preview-example.json`) on the review track, and the long-standing illustrative
- * example on the scored track; nothing here represents an assessment, a test of controls or
- * independent assurance.
+ * One ordinary supplier change request passes through five parts of an organisation. Choosing one of
+ * the three questions leadership should be able to answer draws out the layers that bear on it and
+ * sets out the management reading. The case is fictional, carries no organisation's evidence and
+ * shows no score.
  */
-
-export const VIEWS = ["Exposure", "Controls", "MK support", "Snapshot"] as const;
-
-/** Process, the fraud-relevant decision inside it, its control context, and where it sits on the lane. */
-const LANES = [
-  { process: "Finance", decision: "Releasing a payment", control: "Payment approvals", x: 0.62, phase: 0.1 },
-  { process: "People", decision: "Delegating authority", control: "Access & authority", x: 0.36, phase: 0.55 },
-  { process: "Procurement", decision: "Appointing a supplier", control: "Supplier checks", x: 0.78, phase: 0.3 },
-  { process: "Digital channels", decision: "Onboarding a customer", control: "Identity & onboarding", x: 0.56, phase: 0.8 },
-  { process: "Governance", decision: "Permitting an exception", control: "Ownership & oversight", x: 0.24, phase: 0.45 },
-] as const;
-
-/** Positions of the four capability rules across the drawing. Equal standing, no sequence marks. */
-const RULES = [0.14, 0.38, 0.62, 0.86];
-const TICKS = 6;
-
-const REVIEW = readinessTrack() === "review";
-
-const CAPTIONS = [
-  "Fraud-relevant decisions sit inside ordinary processes across the organisation. Each is defensible on its own terms, and together they shape where the organisation is exposed.",
-  "Each process carries its own controls, owned by different teams. Having controls is not the same as knowing whether, together, they cover the exposure. These are examples and have not been tested.",
-  "",
-  REVIEW
-    ? REVIEW_PREVIEW_CAPTION
-    : "A private Snapshot brings the separate lanes into one management view: the recorded readiness position, findings and management priorities. The values shown here are illustrative.",
+type Fact = { id: string; label: string; value: string };
+const LAYERS: readonly { id: ProcessId; name: string; facts: readonly Fact[] }[] = [
+  {
+    id: 'digital',
+    name: 'Digital channels',
+    facts: [
+      { id: 'received', label: 'Request received', value: 'By email, Thursday 16:42' },
+      { id: 'confirmed', label: 'Change confirmed by', value: 'Reply to the same email' },
+    ],
+  },
+  { id: 'procurement', name: 'Procurement', facts: [{ id: 'change', label: 'Change requested', value: 'New bank account, ending 0926' }] },
+  { id: 'people', name: 'People', facts: [{ id: 'approved', label: 'Approved by', value: 'Accounts payable supervisor' }] },
+  { id: 'finance', name: 'Finance', facts: [{ id: 'payment', label: 'Next payment due', value: 'R486 200, Friday payment run' }] },
+  { id: 'governance', name: 'Governance', facts: [{ id: 'owner', label: 'Owner of the check', value: 'No one named' }] },
 ];
 
-type ReadoutItem = { figure: string; text: string };
-type Readout = {
-  label: string;
-  items: ReadoutItem[];
-  rows?: { name: string; value: number }[];
-  note?: { title: string; body: string };
-};
-const READOUT: Readout = REVIEW
-  ? {
-      label: "Fictional example",
-      items: [
-        { figure: String(example.counts["reported-gaps"].value), text: "of 51 controls reported as a gap" },
-        { figure: String(example.counts["open-scenarios"].value), text: "of 90 material scenarios still open" },
-      ],
-      note: example.exampleGap ? { title: example.exampleGap.title, body: example.exampleGap.state } : undefined,
-    }
-  : {
-      // The scored track keeps the long-standing illustrative example used by SnapshotPreview.
-      label: "Illustrative example",
-      items: [{ figure: "Structured", text: "example position" }],
-      rows: [
-        { name: "Governance", value: 74 },
-        { name: "Detection", value: 58 },
-        { name: "Response", value: 42 },
-      ],
-      note: { title: "Clarify response ownership", body: "Example priority action" },
-    };
+const READINGS: readonly { question: string; marks: readonly string[]; note: string }[] = [
+  {
+    question: 'Where does our fraud exposure actually sit?',
+    marks: ['change', 'payment'],
+    note: 'An ordinary record change decides where the next payment goes. The exposure sits here, a day before the payment run that would normally attract the attention.',
+  },
+  {
+    question: 'Do the controls we have genuinely cover it?',
+    marks: ['confirmed', 'approved'],
+    note: 'Two controls operated, and the record looks complete. Both relied on the same email, so the supplier was never contacted independently.',
+  },
+  {
+    question: 'What should we fix first?',
+    marks: ['received', 'owner'],
+    note: 'Confirm every bank detail change through a contact already on record, name the person who owns that step, and keep evidence that it took place.',
+  },
+];
 
-export function ManagementView({
-  active,
-  onSelect,
-}: {
-  active: number;
-  onSelect: (index: number) => void;
-}) {
+/** The question each layer has most to say about, so choosing a layer opens it. */
+const OPENS: Record<ProcessId, number> = { digital: 1, procurement: 0, people: 1, finance: 0, governance: 2 };
+const NAMES = Object.fromEntries(LAYERS.map((layer) => [layer.id, layer.name]));
+const SIZE = 190;
+const GAP = 80;
+const VIEW = { x: -168, y: -304, w: 336, h: 478 };
+/** Where each layer's right-hand corner falls, as a share of the drawing's height. */
+const levelOf = (index: number) => ((SIZE * 0.707 * 0.577 - (LAYERS.length - 1 - index) * GAP * 0.816 - VIEW.y) / VIEW.h) * 100;
+
+/** How far the corners of a glass floor are rounded. */
+const BEND = 16;
+/** The rail round one glass floor. */
+const floor = (k: Kit, z: number, out: number, on: boolean) => [
+  k.fine((t) => rail(t, [1, out + 1, SIZE - 2, SIZE - 2], z + 2, BEND - 1, 2, { m: on ? 'mark' : 'slate' })),
+];
+
+export function ManagementView({ children }: { children?: ReactNode }) {
+  const [active, setActive] = useState(0);
   const base = useId();
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const listRef = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ x: number; w: number } | null>(null);
-  const figureRef = useRef<HTMLElement>(null);
-  // Server markup arrives undrawn; the lanes draw themselves in when the view first enters the viewport.
-  const [drawn, setDrawn] = useState(false);
-  useEffect(() => {
-    const node = figureRef.current;
-    if (!node || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDrawn(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setDrawn(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.25 },
+  const drawing = useRef<HTMLDivElement>(null);
+  const { p, yaw } = useSceneMotion(drawing, { arrive: true });
+  const marks = READINGS[active].marks;
+  const marked = LAYERS.map((layer) => layer.facts.some((fact) => marks.includes(fact.id)));
+  const drawnOut = useEase(marked.map((on) => (on ? 1 : 0)));
+
+  const gap = mix(9, GAP, part(p, 0, 0.6));
+  const height = (index: number) => (LAYERS.length - 1 - index) * gap;
+
+  const draw = (k: Kit) => [...LAYERS].reverse().map((layer) => {
+    const index = LAYERS.indexOf(layer);
+    const z = height(index);
+    const out = drawnOut[index] * 26 * part(p, 0.6, 1);
+    const on = marked[index] && p > 0.7;
+    const dim = p > 0.7 && !marked[index];
+    return (
+      <g key={layer.id}>
+        {k.group(layer.id, () => [
+          k.box({ x: 0, y: out, z, w: SIZE, d: SIZE, h: k.solid ? 4 : 6, dim: dim && !k.solid, m: 'glass', r: BEND }),
+          ...(k.solid ? floor(k, z, out, marked[index] && p > 0.7) : []),
+          ...processObject(k, layer.id, k.solid ? 92 : 84, (k.solid ? 92 : 80) + out, z + (k.solid ? 5 : 6), on, dim, 1.36),
+        ])}
+        {index < LAYERS.length - 1
+          ? k.route([[160, 160, z + 8], [160, 160, height(index + 1) + 8]], index === LAYERS.length - 2 ? 0 : part(p, 0.55 + index * 0.12, 0.72 + index * 0.12))
+          : null}
+      </g>
     );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
+  });
 
-  const measure = useCallback(() => {
-    const tab = tabRefs.current[active];
-    const list = listRef.current;
-    if (!tab || !list) return;
-    const label = tab.querySelector<HTMLElement>("[data-label]") ?? tab;
-    const a = label.getBoundingClientRect();
-    const b = list.getBoundingClientRect();
-    setIndicator({ x: a.left - b.left, w: a.width });
-  }, [active]);
-
-  useLayoutEffect(measure, [measure]);
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    document.fonts?.ready.then(measure).catch(() => {});
-    return () => observer.disconnect();
-  }, [measure]);
-
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const last = VIEWS.length - 1;
-    const next =
-      event.key === "ArrowRight" ? (active === last ? 0 : active + 1)
-      : event.key === "ArrowLeft" ? (active === 0 ? last : active - 1)
-      : event.key === "Home" ? 0
-      : event.key === "End" ? last
-      : null;
-    if (next === null) return;
-    event.preventDefault();
-    onSelect(next);
-    tabRefs.current[next]?.focus();
-  };
-
-  const panelId = `${base}-panel`;
   return (
-    <figure
-      ref={figureRef}
-      className={styles.view}
-      data-drawn={drawn}
-      aria-label="Illustration of MK's approach to fraud risk"
-      data-management-view
-      data-story-active={active}
-      data-state={active}
-    >
-      <noscript>
-        <style>{`[data-management-view][data-drawn="false"] li{--len:1!important}[data-management-view][data-drawn="false"] li>span[aria-hidden]{opacity:1!important}`}</style>
-      </noscript>
-      <p className={styles.eyebrow}>The management view</p>
-      <div ref={listRef} role="tablist" aria-label="Perspectives on fraud readiness" className={styles.tabs} onKeyDown={onKey}>
-        {VIEWS.map((view, index) => (
-          <button
-            key={view}
-            ref={(node) => {
-              tabRefs.current[index] = node;
-            }}
-            id={`${base}-tab-${index}`}
-            type="button"
-            role="tab"
-            aria-selected={active === index}
-            aria-controls={panelId}
-            tabIndex={active === index ? 0 : -1}
-            onClick={() => onSelect(index)}
-            className={styles.tab}
-          >
-            <span data-label data-text={view}>{view}</span>
-          </button>
-        ))}
-        <span
-          aria-hidden="true"
-          className={styles.indicator}
-          style={indicator ? ({ "--ix": `${indicator.x}px`, "--iw": indicator.w } as CSSProperties) : { opacity: 0 }}
-        />
-      </div>
+    <figure className={styles.view} data-management-view data-state={active} aria-labelledby={`${base}-title`}>
+      <div className={styles.statement}>{children}</div>
 
-      <div id={panelId} role="tabpanel" aria-labelledby={`${base}-tab-${active}`} className={styles.panel}>
-        <div className={styles.stage}>
-          <ul className={styles.lanes} aria-label="Example processes">
-            {LANES.map((lane, i) => (
-              <li
-                key={lane.process}
-                className={styles.lane}
-                style={{ "--i": i, "--x": lane.x, "--anchor": lane.x >= 0.5 ? "-100%" : "0%", "--nudge": lane.x >= 0.5 ? "5px" : "-5px" } as CSSProperties}
-              >
-                <span className={styles.process}>{lane.process}</span>
-                <span className={styles.track} aria-hidden="true">
-                  <i className={styles.rule} />
-                  <i className={styles.dash} />
-                  {Array.from({ length: TICKS }, (_, k) => (
-                    <i key={k} className={styles.tick} style={{ "--t": (k + lane.phase) / TICKS, "--k": k } as CSSProperties} />
-                  ))}
-                  <i className={styles.ring} />
-                  <i className={styles.node} />
-                </span>
-                <span className={styles.point}>
-                  <span className={styles.decision}>{lane.decision}</span>
-                  <span className={styles.control}>{lane.control}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className={styles.rules}>
-            {CAPABILITIES.map((capability, i) => (
-              <div key={capability.id} className={styles.capability} style={{ "--r": RULES[i], "--j": i } as CSSProperties}>
-                <Link href={`/services#${capability.id}`} className={styles.capabilityLink} tabIndex={active === 2 ? 0 : -1}>
-                  {capability.name}
-                  <span className={styles.srOnly}>: {capability.question}</span>
-                </Link>
-                <i aria-hidden="true" className={styles.capabilityRule} />
-                {LANES.map((lane, li) => (
-                  <i key={lane.process} aria-hidden="true" className={styles.crossing} style={{ "--li": li } as CSSProperties} />
-                ))}
-              </div>
-            ))}
-          </div>
-
-          <i aria-hidden="true" className={styles.bracket} />
-          <div className={styles.readout}>
-            <p className={styles.readoutLabel}>{READOUT.label}</p>
-            <dl>
-              {READOUT.items.map((item, i) => (
-                <div key={item.text} className={styles.readoutItem} style={{ "--j": i } as CSSProperties}>
-                  <dt className={styles.figure} data-long={item.figure.length > 4 || undefined}>{item.figure}</dt>
-                  <dd>{item.text}</dd>
-                </div>
+      <div className={styles.cutaway}>
+        <div ref={drawing} className={styles.model}>
+          <Stage view={VIEW} yaw={yaw} lens={0} draw={draw} names={NAMES} onPick={(id) => setActive(OPENS[id as ProcessId])} turn>
+            {LAYERS.map((layer, index) => {
+              const y = 77.5 - height(index) * 0.816;
+              return <line key={layer.id} className={styles.leader} x1={130} y1={y} x2={VIEW.x + VIEW.w} y2={y} data-on={marked[index] || undefined} opacity={part(p, 0.7, 1)} />;
+            })}
+          </Stage>
+        </div>
+        <dl className={styles.layers} style={{ opacity: part(p, 0.6, 1) }}>
+          {LAYERS.map((layer, index) => (
+            <div key={layer.id} className={styles.layer} data-marked={marked[index]} style={{ '--level': `${levelOf(index)}%` } as React.CSSProperties}>
+              <dt>{layer.name}</dt>
+              {layer.facts.map((fact) => (
+                <dd key={fact.id} data-marked={marks.includes(fact.id)}>
+                  <span className={styles.factLabel}>{fact.label}: </span>
+                  <span className={styles.factValue}>{fact.value}</span>
+                </dd>
               ))}
-            </dl>
-            {READOUT.rows && (
-              <dl className={`${styles.readoutItem} ${styles.readoutRows}`} style={{ "--j": 1 } as CSSProperties}>
-                {READOUT.rows.map((row) => (
-                  <div key={row.name}>
-                    <dt>{row.name}</dt>
-                    <dd>
-                      {row.value}
-                      <span>/100</span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-            {READOUT.note && (
-              <p className={styles.readoutNote}>
-                <span>{READOUT.note.body}</span>
-                <strong>{READOUT.note.title}</strong>
-              </p>
-            )}
-          </div>
-        </div>
+            </div>
+          ))}
+        </dl>
+      </div>
 
-        <div className={styles.captions}>
-          {CAPTIONS.map((caption, i) =>
-            i === 2 ? (
-              <div key={i} className={styles.caption} data-for={i}>
-                <p>Assess, Build, Enable and Monitor are independent points of entry. The management question decides where MK starts.</p>
-                <dl className={styles.questions}>
-                  {CAPABILITIES.map((c) => (
-                    <div key={c.id}>
-                      <dt>{c.name}</dt>
-                      <dd>{c.question}</dd>
-                    </div>
-                  ))}
-                </dl>
+      <div className={styles.readings}>
+        <h2 id={`${base}-title`} className={styles.readingsTitle}>Three questions leadership should be able to answer</h2>
+        <div className={styles.questions}>
+          {READINGS.map((reading, index) => {
+            const open = active === index;
+            return (
+              <div key={reading.question} className={styles.reading} data-open={open}>
+                <h3>
+                  <button type="button" aria-expanded={open} aria-controls={`${base}-note-${index}`} onClick={() => setActive(index)}>
+                    {reading.question}
+                  </button>
+                </h3>
+                <div id={`${base}-note-${index}`} className={styles.note} hidden={!open}>
+                  <p>{reading.note}</p>
+                  <p className="sr-only">
+                    Marked in the example: {LAYERS.filter((_, i) => reading.marks.some((id) => LAYERS[i].facts.some((fact) => fact.id === id))).map((layer) => layer.name).join(' and ')}.
+                  </p>
+                </div>
               </div>
-            ) : (
-              <div key={i} className={styles.caption} data-for={i}>
-                <p>{caption}</p>
-                {i === 3 && (
-                  <Link href="#fraud-readiness" className={styles.captionLink} tabIndex={active === 3 ? 0 : -1}>
-                    How Fraud Readiness works
-                  </Link>
-                )}
-              </div>
-            ),
-          )}
+            );
+          })}
         </div>
       </div>
 
-      <figcaption className={styles.figcaption}>
-        Method illustration using example processes and controls. This is not an assessment result.
+      <figcaption className={styles.caption}>
+        Fictional supplier change request. Method illustration using example processes and controls. This is not an assessment result.
       </figcaption>
     </figure>
   );

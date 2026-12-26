@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { StepView } from '@/lib/readiness-review/view-model';
+import { MkIcon } from '@/components/ui/MkIcon';
+import { answerIndexFromKey } from '@/components/assessment/instrument/answer-keys';
+import styles from '@/components/assessment/instrument/Instrument.module.css';
 
 /** Kept for callers that still pass it; the interview no longer asks for optional detail. */
 export type AnswerDetail = { reach?: string; note?: string; tested?: string; ev?: string };
@@ -53,67 +56,65 @@ export function ReviewQuestion({
     onSubmit(value);
   };
 
-  // Keys 1 to 9 choose an answer (toggle on a multi-select question); Enter continues a multi-select question.
+  // Keys 1 to 9 choose an answer (toggle on a multi-select question); Enter continues a multi-select question. They are
+  // heard only inside the question: the nearest [data-question-scope] (its heading and answers), or the answers alone.
+  const fieldsetRef = useRef<HTMLFieldSetElement | null>(null);
   useEffect(() => {
+    const scope = fieldsetRef.current?.closest<HTMLElement>('[data-question-scope]') ?? fieldsetRef.current;
+    if (!scope) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || saving) return;
-      const target = e.target as HTMLElement | null;
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName) && (target as HTMLInputElement).type !== 'radio' && (target as HTMLInputElement).type !== 'checkbox') return;
-      const n = Number(e.key);
-      if (Number.isInteger(n) && n >= 1 && n <= Math.min(9, step.choices.length)) {
+      if (saving) return;
+      const index = answerIndexFromKey(e, step.choices.length);
+      if (index !== null) {
         e.preventDefault();
-        const value = step.choices[n - 1].value;
+        const value = step.choices[index].value;
         if (isMulti) toggle(value);
         else pick(value);
-      } else if (e.key === 'Enter' && isMulti && multi.length) {
+      } else if (e.key === 'Enter' && isMulti && multi.length && !e.defaultPrevented && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && !(e.target as HTMLElement).closest('button, a, summary, textarea')) {
         e.preventDefault();
         onSubmit(multi);
       }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    scope.addEventListener('keydown', onKey);
+    return () => scope.removeEventListener('keydown', onKey);
   });
 
   const legend = `Choose an answer for: ${step.text}`;
   const wide = step.choices.filter((c) => !c.uncertain).length >= (spatial ? 2 : 4);
-  const key = (i: number, on: boolean) => (
-    <span aria-hidden className={`hidden h-6 w-6 shrink-0 items-center justify-center rounded border text-xs font-semibold tabular-nums lg:flex ${on ? 'border-white/40 text-white' : 'border-mk-line text-mk-muted'}`}>{i + 1}</span>
-  );
+  const grid = `review-response-grid ${styles.options}`;
+  const row = (on: boolean) => ({ 'data-selected': on ? '' : undefined, 'data-recording': saving && on ? '' : undefined });
+  const body = (c: StepView['choices'][number], i: number) => {
+    const meaning = c.uncertain ? UNKNOWN_MEANING : c.meaning;
+    return (
+      <>
+        <span className="min-w-0">
+          <span className={styles.label}>{c.label}</span>
+          {meaning && <span className={styles.meaning}>{meaning}</span>}
+        </span>
+        <span className={styles.end} aria-hidden>
+          {c.uncertain && <MkIcon name="unknown" />}
+          {i < 9 && <kbd className={styles.key}>{i + 1}</kbd>}
+        </span>
+      </>
+    );
+  };
 
   if (isMulti) {
     return (
-      <fieldset className={spatial ? "review-response-canvas" : "mt-8"} disabled={saving} data-review-multi>
+      <fieldset ref={fieldsetRef} className="mt-8 min-w-0" disabled={saving} data-review-multi>
         <legend className="sr-only">{legend}</legend>
-        <p className="mb-3 text-sm text-mk-muted">Select every option that applies.</p>
-        <div className={spatial ? "review-response-grid" : ("grid gap-2.5" + (wide ? " xl:grid-cols-2" : ""))} data-wide={wide ? "true" : "false"}>
-          {step.choices.map((c, i) => {
-            const on = multi.includes(c.value);
-            const meaning = c.uncertain ? UNKNOWN_MEANING : c.meaning;
-            return (
-              <label
-                key={c.value}
-                className={`review-option flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mk-navy has-[:focus-visible]:ring-offset-2 ${
-                  on ? 'border-mk-navy bg-mk-surface' : 'border-mk-line bg-white hover:border-mk-muted hover:shadow-soft'
-                } ${c.uncertain ? (spatial ? 'review-uncertain' : 'xl:col-span-2') : ''}`}
-              >
-                <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[#001030]" checked={on} onChange={() => toggle(c.value)} />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-medium text-mk-ink">{c.label}</span>
-                  {meaning && <span className="mt-0.5 block text-sm leading-6 text-mk-muted">{meaning}</span>}
-                </span>
-                {key(i, false)}
-              </label>
-            );
-          })}
+        <p className="mb-3 text-base text-mk-muted">Select every option that applies.</p>
+        <div className={grid} data-wide={wide ? 'true' : 'false'}>
+          {step.choices.map((c, i) => (
+            <label key={c.value} className={`review-option ${styles.option} ${c.uncertain ? `review-uncertain ${styles.unknown}` : ''}`} {...row(multi.includes(c.value))}>
+              <input type="checkbox" checked={multi.includes(c.value)} onChange={() => toggle(c.value)} />
+              {body(c, i)}
+            </label>
+          ))}
         </div>
-        <div className="mt-6">
-          <button
-            type="button"
-            disabled={!multi.length || saving}
-            onClick={() => onSubmit(multi)}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-mk-navy px-7 text-base font-semibold text-white transition-opacity disabled:opacity-40 sm:w-auto"
-          >
-            Continue <span aria-hidden className="hidden text-white/60 lg:inline">↵</span>
+        <div className="mt-7">
+          <button type="button" disabled={!multi.length || saving} onClick={() => onSubmit(multi)} className="mk-action max-sm:w-full disabled:opacity-60">
+            Continue
           </button>
         </div>
       </fieldset>
@@ -121,41 +122,24 @@ export function ReviewQuestion({
   }
 
   return (
-    <fieldset className={spatial ? "review-response-canvas" : "mt-8"} disabled={saving}>
+    <fieldset ref={fieldsetRef} className="mt-8 min-w-0" disabled={saving}>
       <legend className="sr-only">{legend}</legend>
-      <div className={spatial ? "review-response-grid" : ("grid gap-2.5" + (wide ? " xl:grid-cols-2" : ""))} data-wide={wide ? "true" : "false"} role="radiogroup" aria-label={legend}>
-        {step.choices.map((c, i) => {
-          const on = chosen === c.value;
-          const meaning = c.uncertain ? UNKNOWN_MEANING : c.meaning;
-          return (
-            <label
-              key={c.value}
-              className={`review-option flex min-h-14 cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-mk-navy has-[:focus-visible]:ring-offset-2 ${
-                on ? 'review-chosen border-mk-navy bg-mk-navy text-white' : 'border-mk-line bg-white text-mk-ink hover:border-mk-muted hover:shadow-soft'
-              } ${c.uncertain ? (spatial ? 'review-uncertain' : 'xl:col-span-2') : ''}`}
-            >
-              <input
-                type="radio"
-                className="sr-only"
-                name={`${ids}-${step.q}`}
-                value={c.value}
-                checked={on}
-                // A tap always counts, including on the answer already selected (keeping an earlier answer): a radio
-                // reports no change when it is already checked, so the tap is taken from the click, not the change.
-                onChange={() => undefined}
-                onClick={() => pick(c.value)}
-              />
-              <span aria-hidden className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${on ? 'border-white' : 'border-mk-muted'}`}>
-                {on && <span className="h-2 w-2 rounded-full bg-white" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-base font-medium">{c.label}</span>
-                {meaning && <span className={`mt-0.5 block text-sm leading-6 ${on ? 'text-white/80' : 'text-mk-muted'}`}>{meaning}</span>}
-              </span>
-              {key(i, on)}
-            </label>
-          );
-        })}
+      <div className={grid} data-wide={wide ? 'true' : 'false'} role="radiogroup" aria-label={legend}>
+        {step.choices.map((c, i) => (
+          <label key={c.value} className={`review-option ${styles.option} ${c.uncertain ? `review-uncertain ${styles.unknown}` : ''}`} {...row(chosen === c.value)}>
+            <input
+              type="radio"
+              name={`${ids}-${step.q}`}
+              value={c.value}
+              checked={chosen === c.value}
+              // A tap always counts, including on the answer already selected (keeping an earlier answer): a radio
+              // reports no change when it is already checked, so the tap is taken from the click, not the change.
+              onChange={() => undefined}
+              onClick={() => pick(c.value)}
+            />
+            {body(c, i)}
+          </label>
+        ))}
       </div>
     </fieldset>
   );

@@ -86,15 +86,15 @@ export default function Navbar() {
 
   return (
     <header
-      className={`clarity-nav fixed inset-x-0 top-0 z-50 bg-white transition-shadow duration-200 ${isScrolled ? "border-b border-slate-200 shadow-soft" : "border-b border-transparent"}`}
+      className={`fixed inset-x-0 top-0 z-50 border-b bg-white transition-colors duration-200 ${isScrolled ? "border-mk-navy" : "border-mk-rule"}`}
     >
       <nav
         aria-label="Primary"
-        className="mk-frame flex h-16 items-center justify-between md:h-20"
+        className="mk-frame flex h-16 items-stretch justify-between md:h-20"
       >
         <Link
           href="/"
-          className="flex shrink-0 items-center"
+          className="flex shrink-0 items-center self-center"
           aria-label="MK Fraud Insights home"
         >
           <Image
@@ -103,11 +103,11 @@ export default function Navbar() {
             height={264}
             alt="MK Fraud Insights"
             priority
-            className="h-9 w-auto md:h-11"
+            className="h-8 w-auto md:h-10"
           />
         </Link>
 
-        <div className="hidden items-center gap-1 xl:flex">
+        <div className="hidden items-stretch gap-8 xl:flex">
           {links.map((link) => {
             const active = isActive(pathname, link.href);
             return (
@@ -115,13 +115,9 @@ export default function Navbar() {
                 key={link.name}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-4 py-3 text-[15px] font-medium transition-colors hover:text-mk-navy ${active ? "text-mk-navy" : "text-slate-600"}`}
+                className={`relative flex items-center text-[15px] transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] hover:text-mk-navy hover:after:bg-mk-navy ${active ? "font-medium text-mk-navy after:bg-mk-navy" : "text-mk-muted"}`}
               >
-                <span
-                  className={active ? "border-b-2 border-mk-accent pb-1" : ""}
-                >
-                  {link.name}
-                </span>
+                {link.name}
               </Link>
             );
           })}
@@ -133,7 +129,7 @@ export default function Navbar() {
                 placement: "navbar",
               })
             }
-            className="ml-4 inline-flex min-h-11 items-center rounded-brand bg-mk-navy px-6 text-[15px] font-semibold text-white transition-colors hover:bg-mk-accent"
+            className="mk-action ml-2 self-center !min-h-11 !py-2"
           >
             Speak to MK
           </Link>
@@ -142,16 +138,16 @@ export default function Navbar() {
         <button
           ref={menuTriggerRef}
           type="button"
-          className="-mr-2 flex h-12 w-12 items-center justify-center rounded-brand text-mk-navy hover:bg-slate-100 xl:hidden"
+          className="-mr-2 flex h-12 w-12 items-center self-center justify-center rounded-brand text-mk-navy hover:bg-mk-field xl:hidden"
           onClick={() => setMobileOpen((open) => !open)}
           aria-expanded={mobileOpen}
           aria-controls={menuId}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
         >
           {mobileOpen ? (
-            <X className="h-6 w-6" />
+            <X className="h-6 w-6" strokeWidth={1.5} />
           ) : (
-            <Menu className="h-6 w-6" />
+            <Menu className="h-6 w-6" strokeWidth={1.5} />
           )}
         </button>
       </nav>
@@ -160,27 +156,27 @@ export default function Navbar() {
         <div
           ref={menuRef}
           id={menuId}
-          className={`${motion.arrive} fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto border-t border-slate-200 bg-white md:top-20 xl:hidden`}
+          className={`${motion.arrive} fixed inset-x-0 bottom-0 top-16 z-50 flex flex-col overflow-y-auto border-t border-mk-navy bg-white md:top-20 xl:hidden`}
         >
           <ul className="px-5 pt-2 sm:px-6">
             {links.map((link) => {
               const active = isActive(pathname, link.href);
               return (
-                <li key={link.name} className="border-b border-slate-100">
+                <li key={link.name} className="border-b border-mk-line">
                   <Link
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className="flex min-h-14 items-center justify-between py-3 text-xl font-semibold text-mk-navy"
+                    className="flex min-h-16 items-center justify-between py-3 text-2xl text-mk-navy"
                   >
                     {link.name}
-                    <MkMark name="arrow" className={`h-5 w-5 ${active ? "text-mk-accent" : "text-slate-300"}`} />
+                    <MkMark name="arrow" className={`h-5 w-5 ${active ? "text-mk-accent" : "text-mk-muted"}`} />
                   </Link>
                 </li>
               );
             })}
           </ul>
-          <div className="mt-auto grid gap-3 border-t border-slate-200 bg-mk-paper px-5 pb-8 pt-6 sm:px-6">
+          <div className="mt-auto grid gap-3 border-t border-mk-rule bg-mk-field px-5 pb-8 pt-6 sm:px-6">
             <Link
               href="/score/start"
               onClick={() => {
@@ -190,7 +186,7 @@ export default function Navbar() {
                 });
                 setMobileOpen(false);
               }}
-              className="flex min-h-12 items-center justify-center gap-2 rounded-brand bg-mk-navy px-6 text-base font-semibold text-white"
+              className="mk-action"
             >
               Assess your organisation{" "}
               <MkMark name="arrow" className="h-4 w-4" />
@@ -204,13 +200,14 @@ export default function Navbar() {
                 });
                 setMobileOpen(false);
               }}
-              className="flex min-h-12 items-center justify-center rounded-brand border border-mk-accent/20 bg-white px-6 text-base font-semibold text-mk-navy"
+              className="mk-action"
+              data-tone="secondary"
             >
               Speak to MK
             </Link>
             <a
               href="mailto:hello@mkfraud.co.za"
-              className="pt-1 text-center text-sm text-slate-500"
+              className="pt-1 text-center text-sm text-mk-muted"
             >
               hello@mkfraud.co.za
             </a>

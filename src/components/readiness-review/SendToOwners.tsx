@@ -43,7 +43,7 @@ export function SendToOwners({ token, seq, staged = null }: { token: string; seq
   const toggle = (id: string) => setChosen((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
   return (
     <div data-review-send-owners data-staged>
-      <details className="rounded-md border border-mk-line bg-mk-surface p-3">
+      <details className="rounded-panel border border-mk-rule bg-mk-surface p-3">
         <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium text-mk-ink">
           Choose the questions ({chosen.length} selected of {staged.candidates.length} shown)
         </summary>
@@ -54,7 +54,7 @@ export function SendToOwners({ token, seq, staged = null }: { token: string; seq
         <div className="mt-3 max-h-[28rem] space-y-4 overflow-y-auto pr-1">
           {groups.map(([fn, items]) => (
             <fieldset key={fn}>
-              <legend className="text-xs font-semibold uppercase tracking-[.12em] text-mk-muted">
+              <legend className="text-sm font-medium text-mk-muted">
                 {fn} ({items.filter((c) => chosen.includes(c.id)).length} of {items.length} selected)
               </legend>
               <ul className="mt-1 space-y-1">

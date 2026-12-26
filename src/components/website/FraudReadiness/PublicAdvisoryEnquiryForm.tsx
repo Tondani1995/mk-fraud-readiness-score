@@ -24,10 +24,10 @@ import { getCampaignAttribution } from '@/lib/website/acquisition-context';
  */
 
 const FIELD =
-  'mt-2 min-h-12 w-full rounded-brand border border-slate-200 bg-white px-4 py-3 text-sm text-mk-navy transition focus:border-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent/25';
-const LABEL = 'block text-sm font-semibold text-mk-navy';
+  'mt-2 min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-3 text-base text-mk-navy';
+const LABEL = 'block text-base font-medium';
 const CHOICE =
-  'flex min-h-12 items-start gap-3 rounded-brand border border-slate-200 bg-white px-3.5 py-3 text-sm leading-6 text-slate-700 transition hover:border-mk-accent/40';
+  'mk-choice';
 
 export function PublicAdvisoryEnquiryForm() {
   const [form, setForm] = useState({
@@ -91,29 +91,29 @@ export function PublicAdvisoryEnquiryForm() {
 
   if (success) {
     return (
-      <section aria-labelledby="advisory-success" className="border border-slate-200 bg-white p-8 lg:p-10">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-accent">Enquiry received</p>
-        <h2 id="advisory-success" className="mt-3 text-2xl font-semibold tracking-normal text-mk-navy">
+      <section aria-labelledby="advisory-success" className="border border-mk-rule bg-white p-8 lg:p-10">
+        <p className="mk-label">Enquiry received</p>
+        <h2 id="advisory-success" className="mt-3 text-[1.625rem] !font-normal leading-tight">
           Thank you, we have your enquiry.
         </h2>
-        <p className="mt-4 text-base leading-7 text-slate-700">{success.message}</p>
-        <dl className="mt-6 border-t border-slate-200 pt-6">
-          <dt className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+        <p className="mt-4 text-base leading-relaxed text-mk-muted">{success.message}</p>
+        <dl className="mt-6 border-t border-mk-rule pt-6">
+          <dt className="mk-label">
             Your enquiry reference
           </dt>
-          <dd className="mt-1.5 text-lg font-semibold tabular-nums tracking-normal text-mk-navy">
+          <dd className="mt-1.5 text-xl font-medium leading-snug tabular-nums tracking-normal text-mk-navy">
             {success.requestReference}
           </dd>
         </dl>
-        <p className="mt-6 text-sm leading-6 text-slate-600">
+        <p className="mt-6 text-base leading-relaxed text-mk-muted">
           Quote this reference if you contact us about the enquiry. Nothing has been ordered and no
           payment is due.
         </p>
         <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-          <Link href="/fraud-readiness" className="font-semibold text-mk-navy underline decoration-mk-accent underline-offset-4 hover:text-mk-accent">
+          <Link href="/fraud-readiness" className="font-medium text-mk-navy underline underline-offset-4">
             Back to Fraud Readiness options
           </Link>
-          <Link href="/score/start" className="font-semibold text-mk-navy underline decoration-mk-accent underline-offset-4 hover:text-mk-accent">
+          <Link href="/score/start" className="font-medium text-mk-navy underline underline-offset-4">
             Start the Fraud Readiness Assessment
           </Link>
         </div>
@@ -122,9 +122,9 @@ export function PublicAdvisoryEnquiryForm() {
   }
 
   return (
-    <form onSubmit={submit} data-public-advisory-enquiry="true" className="border border-slate-200 bg-white p-7 lg:p-9">
+    <form onSubmit={submit} data-public-advisory-enquiry="true" className="border border-mk-rule bg-white p-7 lg:p-9">
       {errors.length ? (
-        <div role="alert" className="mb-7 rounded-brand border border-mk-danger/30 bg-mk-danger/[0.06] p-4 text-sm leading-6 text-mk-danger">
+        <div role="alert" className="mb-7 border border-mk-danger/30 bg-mk-danger/[0.06] p-4 text-base leading-relaxed text-mk-danger">
           {errors.map((error) => (
             <p key={error}>{error}</p>
           ))}
@@ -132,7 +132,7 @@ export function PublicAdvisoryEnquiryForm() {
       ) : null}
 
       <fieldset className="border-0 p-0">
-        <legend className="text-lg font-semibold tracking-normal text-mk-navy">Your details</legend>
+        <legend className="text-xl font-medium leading-snug text-mk-navy">Your details</legend>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <label className={LABEL}>
             Full name
@@ -154,7 +154,7 @@ export function PublicAdvisoryEnquiryForm() {
       </fieldset>
 
       <fieldset className="mt-9 border-0 p-0">
-        <legend className="text-lg font-semibold tracking-normal text-mk-navy">What you need</legend>
+        <legend className="text-xl font-medium leading-snug text-mk-navy">What you need</legend>
 
         <label className={`${LABEL} mt-5`}>
           Primary reason for the conversation
@@ -168,11 +168,11 @@ export function PublicAdvisoryEnquiryForm() {
 
         <div className="mt-6">
           <p className={LABEL}>Areas of focus</p>
-          <p className="mt-1 text-sm leading-6 text-slate-600">Select every area you want MK to consider.</p>
+          <p className="mt-1 text-base leading-relaxed text-mk-muted">Select every area you want MK to consider.</p>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
             {ADVISORY_FOCUS_AREAS.map(([value, label]) => (
               <label key={value} className={CHOICE}>
-                <input type="checkbox" checked={areasOfFocus.includes(value)} onChange={() => toggleFocus(value)} className="mt-1 h-4 w-4 shrink-0 accent-[#1D3658]" />
+                <input type="checkbox" checked={areasOfFocus.includes(value)} onChange={() => toggleFocus(value)} className="mt-1 h-5 w-5 shrink-0" />
                 <span>{label}</span>
               </label>
             ))}
@@ -185,7 +185,7 @@ export function PublicAdvisoryEnquiryForm() {
             <div className="mt-3 space-y-2.5">
               {ADVISORY_CONTACT_METHODS.map(([value, label]) => (
                 <label key={value} className={CHOICE}>
-                  <input type="radio" required name="preferredContactMethod" value={value} checked={form.preferredContactMethod === value} onChange={(event) => update('preferredContactMethod', event.target.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1D3658]" />
+                  <input type="radio" required name="preferredContactMethod" value={value} checked={form.preferredContactMethod === value} onChange={(event) => update('preferredContactMethod', event.target.value)} className="mt-0.5 h-5 w-5 shrink-0" />
                   <span>{label}</span>
                 </label>
               ))}
@@ -196,7 +196,7 @@ export function PublicAdvisoryEnquiryForm() {
             <div className="mt-3 space-y-2.5">
               {ADVISORY_TIMEFRAMES.map(([value, label]) => (
                 <label key={value} className={CHOICE}>
-                  <input type="radio" required name="preferredConsultationTimeframe" value={value} checked={form.preferredConsultationTimeframe === value} onChange={(event) => update('preferredConsultationTimeframe', event.target.value)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#1D3658]" />
+                  <input type="radio" required name="preferredConsultationTimeframe" value={value} checked={form.preferredConsultationTimeframe === value} onChange={(event) => update('preferredConsultationTimeframe', event.target.value)} className="mt-0.5 h-5 w-5 shrink-0" />
                   <span>{label}</span>
                 </label>
               ))}
@@ -218,11 +218,11 @@ export function PublicAdvisoryEnquiryForm() {
         </label>
       </div>
 
-      <label className="mt-8 flex items-start gap-3 border-t border-slate-200 pt-6 text-sm leading-6 text-slate-700">
-        <input type="checkbox" required checked={consentContact} onChange={(event) => setConsentContact(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#1D3658]" />
+      <label className="mt-8 flex items-start gap-3 border-t border-mk-rule pt-6 text-base leading-relaxed text-mk-muted">
+        <input type="checkbox" required checked={consentContact} onChange={(event) => setConsentContact(event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />
         <span>
           I agree that MK Fraud Insights may contact me about this enquiry, and I have read the{' '}
-          <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-mk-navy underline decoration-mk-accent underline-offset-4 hover:text-mk-accent">
+          <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-medium text-mk-navy underline underline-offset-4">
             Privacy Notice
           </Link>
           .
@@ -232,12 +232,12 @@ export function PublicAdvisoryEnquiryForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-7 inline-flex min-h-12 w-full items-center justify-center bg-mk-navy px-7 py-3 text-sm font-semibold text-white transition hover:bg-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+        className="mk-action mt-7 w-full disabled:cursor-wait disabled:opacity-70 sm:w-auto"
       >
         {submitting ? 'Sending…' : 'Send Advisory enquiry'}
       </button>
 
-      <p className="mt-4 text-sm leading-6 text-slate-600">
+      <p className="mt-4 text-base leading-relaxed text-mk-muted">
         This is an enquiry, not an order. Nothing is charged and no engagement begins until scope
         and fees are agreed with you in writing.
       </p>

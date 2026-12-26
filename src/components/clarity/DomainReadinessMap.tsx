@@ -6,6 +6,12 @@ import {
   buildDomainSnapshotInsight,
   type CommercialSnapshotInsights,
 } from "@/lib/snapshot/commercial-insights";
+import { areaIcon } from "@/components/ui/MkIcon";
+import { AreaRow } from "@/components/clarity/SnapshotModels";
+import { modelFor } from "@/components/website/scenes/models";
+import { ModelStage } from "@/components/website/scenes/ModelStage";
+import { MkMark } from "@/components/website/marks/MkMark";
+import styles from "./Snapshot.module.css";
 import { DomainScoreRail } from "@/components/clarity/DomainScoreRail";
 import type { FreeSnapshot } from "@/lib/snapshot/free-snapshot";
 
@@ -28,6 +34,7 @@ export function DomainReadinessMap({
   const [explored, setExplored] = useState(false);
   const [localRequest, setLocalRequest] = useState(0);
   const initial = useRef(true);
+  const areaList = useRef<HTMLUListElement | null>(null);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
   const [localCode, setLocalCode] = useState(
     view.priorities[0]?.domainCode ?? snapshot.domains[0]?.domainCode,
@@ -57,83 +64,84 @@ export function DomainReadinessMap({
     setLocalRequest((value) => value + 1);
   }
   return (
-    <div
-      className="domain-explorer"
-      role="group"
-      aria-labelledby="domain-map-heading"
-    >
-      <div className="domain-explorer-header">
-        <div>
-          <p className="clarity-eyebrow">Readiness by area</p>
-          <h2 id="domain-map-heading">Readiness, gaps and visibility.</h2>
-        </div>
-        <p>
-          Each marker places the recorded area score on the same 0–100 scale.
-          Critical gaps are counted separately. Select an area to inspect its
-          findings and existing management interpretation.
+    <div role="group" aria-labelledby="domain-map-heading" className="mt-14">
+      <div className="grid gap-4 border-t border-mk-rule pt-10 lg:grid-cols-2 lg:gap-16">
+        <h2 id="domain-map-heading" className="text-[1.625rem] !font-normal leading-tight">
+          Readiness by area
+        </h2>
+        <p className="text-base leading-relaxed text-mk-muted">
+          Each marker places the recorded area score on the same 0 to 100 scale. Critical gaps are counted separately.
+          Select an area to inspect its findings and existing management interpretation.
         </p>
       </div>
       {view.insufficient && (
-        <p className="intelligence-limit">
-          Domain calculations below describe known responses only. Insufficient
-          visibility prevents a reliable readiness position, prioritisation or
-          strength conclusion.
+        <p className="mt-6 max-w-[80ch] border-l-[3px] border-mk-navy bg-mk-field px-5 py-4 text-base leading-relaxed">
+          Domain calculations below describe known responses only. Insufficient visibility prevents a reliable readiness
+          position, prioritisation or strength conclusion.
         </p>
       )}
-      <div
-        className="domain-explorer-body max-md:!block"
-        data-explored={explored ? "true" : "false"}
-      >
-        <div
-          className="grid grid-cols-[minmax(0,1fr)_52px] gap-4 px-4 pb-4 text-xs text-mk-muted"
-          aria-hidden="true"
-        >
-          <div>
-            <span>RECORDED READINESS / 100</span>
-            <div className="mx-2 mt-2 flex justify-between">
-              <span>0</span>
-              <span>50</span>
-              <span>100</span>
+      <AreaRow
+        className={styles.row}
+        selected={selected}
+        areas={view.domains.map((domain) => ({
+          id: domain.domainCode,
+          name: domain.domainName,
+          label: domain.rawScore === null ? "–" : String(domain.rawScore),
+          detail: `${domain.rawScore === null ? "not scored" : `${domain.rawScore} / 100`}, ${domain.criticalGapCount} critical-control ${domain.criticalGapCount === 1 ? "gap" : "gaps"}`,
+          level: domain.rawScore,
+          gaps: domain.criticalGapCount,
+        }))}
+        onPick={(code) => {
+          const trigger = areaList.current?.querySelector<HTMLButtonElement>(`[data-area="${CSS.escape(code)}"]`);
+          if (trigger) select(code, trigger);
+        }}
+      />
+      <p className="mt-3 text-sm leading-relaxed text-mk-muted">
+        Each column is filled to the recorded area score out of 100. Each red block is one critical-control gap.
+      </p>
+      <div className={styles.explorer} data-explored={explored ? "true" : "false"}>
+        <div className={styles.list}>
+          <div className={styles.scaleHead} aria-hidden="true">
+            <div>
+              <span>Recorded readiness</span>
+              <div className="mt-1 flex justify-between tabular-nums">
+                <span>0</span>
+                <span>50</span>
+                <span>100</span>
+              </div>
             </div>
+            <span className="self-end text-center leading-tight">Critical gaps</span>
           </div>
-          <span className="text-center leading-relaxed">CRITICAL GAPS</span>
+          <ul ref={areaList} className={styles.areas} aria-label="Recorded domain results">
+            {view.domains.map((domain) => {
+              const active = domain.domainCode === selected;
+              const priorityIndex = view.priorities.findIndex(
+                (area) => area.domainCode === domain.domainCode,
+              );
+              return (
+                <li key={domain.domainId}>
+                  <button
+                    type="button"
+                    data-area={domain.domainCode}
+                    aria-pressed={active}
+                    aria-controls={active ? detailId : undefined}
+                    onClick={(event) =>
+                      select(domain.domainCode, event.currentTarget)
+                    }
+                    aria-label={`${domain.domainName}: ${domain.rawScore === null ? "not scored" : `${domain.rawScore} out of 100`}, ${domain.criticalGapCount} critical-control gaps. Explore area.`}
+                  >
+                    <DomainScoreRail
+                      name={domain.domainName}
+                      score={domain.rawScore}
+                      criticalGaps={domain.criticalGapCount}
+                      priority={priorityIndex < 0 ? null : priorityIndex + 1}
+                    />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <ul
-          className="domain-score-list col-start-1 row-start-2"
-          data-explored={explored ? "true" : "false"}
-          aria-label="Recorded domain results"
-        >
-          {view.domains.map((domain, index) => {
-            const active = domain.domainCode === selected;
-            const priorityIndex = view.priorities.findIndex(
-              (area) => area.domainCode === domain.domainCode,
-            );
-            return (
-              <li
-                key={domain.domainId}
-                data-active={active ? "true" : undefined}
-              >
-                <button
-                  type="button"
-                  className="domain-score-button !grid-cols-[minmax(0,1fr)_40px] !gap-3 !px-3 !py-2"
-                  aria-pressed={active}
-                  aria-controls={active ? detailId : undefined}
-                  onClick={(event) =>
-                    select(domain.domainCode, event.currentTarget)
-                  }
-                  aria-label={`${domain.domainName}: ${domain.rawScore === null ? "not scored" : `${domain.rawScore} out of 100`}, ${domain.criticalGapCount} critical-control gaps. Explore area.`}
-                >
-                  <DomainScoreRail
-                    name={domain.domainName}
-                    score={domain.rawScore}
-                    criticalGaps={domain.criticalGapCount}
-                    priority={priorityIndex < 0 ? null : priorityIndex + 1}
-                  />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
         {view.domains
           .filter((domain) => domain.domainCode === selected)
           .map((domain) => (
@@ -164,11 +172,9 @@ export function DomainReadinessMap({
             ?.domainName
         }
       </p>
-      <details
-        id="coverage-definitions"
-        className="coverage-definitions scroll-mt-28"
-      >
+      <details id="coverage-definitions" className="mk-disclosure mt-8 scroll-mt-28 border-y border-mk-rule">
         <summary>How to read the coverage measures</summary>
+        <div className="max-w-[80ch] space-y-4 pb-5 text-base leading-relaxed text-mk-muted [&_strong]:font-medium [&_strong]:text-mk-navy">
         <p>
           Recorded coverage for{" "}
           {
@@ -213,6 +219,7 @@ export function DomainReadinessMap({
             </p>
           </>
         )}
+        </div>
       </details>
     </div>
   );
@@ -255,18 +262,24 @@ function DomainInterpretation({
     <section
       id={detailId}
       tabIndex={0}
-      className="domain-detail col-start-2 row-start-1 row-span-2 self-start"
+      className={`${styles.detail} mk-paper`}
       aria-labelledby={`${detailId}-title`}
     >
-      <button className="domain-back" onClick={onBack}>
-        ← Back to the areas
+      <button type="button" className={styles.back} onClick={onBack}>
+        <MkMark name="arrow" className="h-4 w-4 rotate-180" />
+        Back to the areas
       </button>
-      <div className="domain-detail-heading">
-        <p className="clarity-eyebrow">AREA DETAIL</p>
-        <h3 id={`${detailId}-title`} tabIndex={-1}>
-          {domain.domainName}
-        </h3>
-        <div className="domain-detail-tags">
+      <div>
+        <div className="flex items-center gap-5">
+          <ModelStage key={domain.domainCode} model={modelFor(areaIcon(domain.domainName))} className="!w-28 shrink-0 sm:!w-36" />
+          <div>
+            <p className="mk-label">Area detail</p>
+            <h3 id={`${detailId}-title`} tabIndex={-1} className="text-[1.5rem] !font-normal leading-tight focus:outline-none">
+              {domain.domainName}
+            </h3>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem] text-mk-muted empty:hidden">
           {priorityIndex >= 0 && (
             <span>Management focus {priorityIndex + 1}</span>
           )}
@@ -276,11 +289,11 @@ function DomainInterpretation({
           )}
         </div>
       </div>
-      <div className="domain-detail-metrics">
+      <div className={styles.metrics}>
         <div>
           <strong>
             {domain.rawScore ?? "Not scored"}
-            <small>{domain.rawScore === null ? "" : "/100"}</small>
+            <small>{domain.rawScore === null ? "" : " / 100"}</small>
           </strong>
           <span>recorded domain score</span>
         </div>
@@ -291,35 +304,32 @@ function DomainInterpretation({
       </div>
 
       {domain.responses ? (
-        <div className="domain-visibility">
-          <div className="visibility-track" aria-hidden="true">
+        <div className="mt-5">
+          <div className={styles.visibility} aria-hidden="true">
             <i
-              className="visibility-known"
               style={{ flex: domain.responses.known }}
             />
             <i
-              className="visibility-unknown"
               style={{ flex: domain.responses.unknown }}
             />
             <i
-              className="visibility-unanswered"
               style={{ flex: domain.responses.unanswered }}
             />
           </div>
-          <p>
+          <p className="mt-2 flex flex-wrap gap-x-5 text-[0.9375rem] tabular-nums">
             <span>{domain.responses.known} known</span>
             <span>{domain.responses.unknown} unknown</span>
             <span>{domain.responses.unanswered} unanswered</span>
           </p>
-          <small>
-            {domain.responses.applicable} applicable controls · recorded
+          <small className="text-sm text-mk-muted">
+            {domain.responses.applicable} applicable controls, recorded
             responses
           </small>
         </div>
       ) : (
-        <details className="domain-detail-note">
+        <details className="mk-disclosure mt-3 border-b border-mk-rule text-[0.9375rem] leading-relaxed">
           <summary>How to read this area</summary>
-          <p>
+          <p className="pb-4 text-mk-muted">
             Individual response counts are unavailable in this view. This area
             summarises the recorded domain result, without attributing a finding
             to an individual control.
@@ -328,37 +338,37 @@ function DomainInterpretation({
       )}
       {!view.insufficient && domain.rawScore !== null ? (
         <>
-          <div className="domain-finding">
-            <span>RECORDED RESPONSE INTERPRETATION</span>
-            <p>{insight.finding}</p>
+          <div className="mt-6">
+            <h4 className="mk-label">Recorded response interpretation</h4>
+            <p className="mt-1.5 text-base leading-relaxed">{insight.finding}</p>
           </div>
-          <div className="domain-implication">
-            <span>WHY MANAGEMENT SHOULD CARE</span>
-            <p>{insight.implication}</p>
+          <div className="mt-5 border-l-[3px] border-mk-navy pl-5">
+            <h4 className="mk-label">Why management should care</h4>
+            <p className="mt-1.5 text-base leading-relaxed">{insight.implication}</p>
           </div>
           {controls.length > 0 && (
-            <details className="domain-control-findings">
+            <details className="mk-disclosure mt-6 border-y border-mk-rule">
               <summary>
                 {controls.length} flagged control{" "}
                 {controls.length === 1 ? "statement" : "statements"}
               </summary>
               <ul>
                 {controls.map((control) => (
-                  <li key={control.questionCode}>
-                    <p>{control.prompt}</p>
-                    <small>
-                      Recorded response {control.responseValue}/5 ·{" "}
+                  <li key={control.questionCode} className="border-t border-mk-line py-3.5">
+                    <p className="text-base leading-relaxed">{control.prompt}</p>
+                    <small className="text-sm text-mk-muted">
+                      Recorded response {control.responseValue}/5,{" "}
                       {[
                         control.isCriticalGap ? "critical-control gap" : null,
                         control.isMajorGap ? "major gap" : null,
                       ]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(", ")}
                     </small>
                   </li>
                 ))}
               </ul>
-              <p>
+              <p className="pb-4 text-sm leading-relaxed text-mk-muted">
                 Classifications of self-reported responses. Statements are
                 assessment questions, without independent confirmation.
               </p>
@@ -366,29 +376,29 @@ function DomainInterpretation({
           )}
         </>
       ) : (
-        <p className="domain-detail-note">
+        <p className="mt-5 text-base leading-relaxed">
           A readiness interpretation is withheld for this view. Confirm
           uncertain or incomplete responses with the relevant owners before
           drawing conclusions.
         </p>
       )}
       {gaps.length > 0 && (
-        <details className="domain-visibility-gaps">
+        <details className="mk-disclosure border-b border-mk-rule">
           <summary>
             {gaps.length}{" "}
             {gaps.length === 1 ? "response requires" : "responses require"}{" "}
             verification
           </summary>
           {gaps.map((gap) => (
-            <div key={gap.id}>
+            <div key={gap.id} className="border-t border-mk-line py-3.5 text-base leading-relaxed">
               <p>{gap.prompt}</p>
-              <small>{gap.whyVisibilityMatters}</small>
+              <small className="my-1 block text-sm text-mk-muted">{gap.whyVisibilityMatters}</small>
               <p>{gap.recommendedVerificationAction}</p>
             </div>
           ))}
         </details>
       )}
-      <p className="domain-detail-boundary">
+      <p className="mt-6 text-sm leading-relaxed text-mk-muted">
         Self-reported. No independently tested operating effectiveness, fraud
         incidence or loss conclusion.
       </p>

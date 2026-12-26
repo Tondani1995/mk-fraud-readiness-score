@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { CheckCircle2 } from "lucide-react";
 
 function normalizeText(text: string) {
     return (text || "").replace(/\r\n/g, "\n").trim();
@@ -51,7 +50,7 @@ function renderInline(text: string, keyPrefix: string) {
                     <a
                         key={key}
                         href={href}
-                        className="font-semibold text-[#1d3658] underline decoration-[#1d3658]/35 underline-offset-4 transition-colors hover:text-[#001030]"
+                        className="font-medium text-mk-navy underline underline-offset-4"
                         target={external ? "_blank" : undefined}
                         rel={external ? "noreferrer noopener" : undefined}
                     >
@@ -63,7 +62,7 @@ function renderInline(text: string, keyPrefix: string) {
             }
         } else if (boldText) {
             nodes.push(
-                <strong key={key} className="font-semibold text-[#001030]">
+                <strong key={key} className="font-semibold text-mk-navy">
                     {boldText}
                 </strong>
             );
@@ -71,14 +70,14 @@ function renderInline(text: string, keyPrefix: string) {
             nodes.push(
                 <mark
                     key={key}
-                    className="rounded-md bg-[#ffe58f] px-1.5 py-0.5 text-[#001030]"
+                    className="mk-marked text-mk-navy"
                 >
                     {highlightText}
                 </mark>
             );
         } else if (italicText) {
             nodes.push(
-                <em key={key} className="italic text-slate-700">
+                <em key={key} className="italic text-mk-muted">
                     {italicText}
                 </em>
             );
@@ -86,7 +85,7 @@ function renderInline(text: string, keyPrefix: string) {
             nodes.push(
                 <span
                     key={key}
-                    className="underline decoration-[#1d3658]/40 underline-offset-4"
+                    className="underline underline-offset-4"
                 >
                     {underlineText}
                 </span>
@@ -117,27 +116,24 @@ function renderLines(lines: string[], keyPrefix: string) {
     return nodes;
 }
 
-function renderHeading(level: number, text: string, key: string) {
-    if (level === 1) {
+export type InsightHeading = { id: string; label: string };
+
+/** Sections of an article are h2, so they follow the page title directly. */
+function renderHeading(level: number, text: string, key: string, headings?: InsightHeading[]) {
+    if (level > 2) {
         return (
-            <h2 key={key} className="mt-10 text-3xl font-semibold tracking-tight text-[#001030]">
-                {renderInline(text, `${key}-h1`)}
-            </h2>
+            <h4 key={key} className="mt-8 text-lg font-medium leading-snug text-mk-navy">
+                {renderInline(text, key)}
+            </h4>
         );
     }
-
-    if (level === 2) {
-        return (
-            <h3 key={key} className="mt-10 text-2xl font-semibold tracking-tight text-[#001030]">
-                {renderInline(text, `${key}-h2`)}
-            </h3>
-        );
-    }
-
+    const id = `section-${key.replace("block-", "")}`;
+    headings?.push({ id, label: stripInsightFormatting(text) });
+    const Heading = level === 1 ? "h2" : "h3";
     return (
-        <h4 key={key} className="mt-8 text-xl font-semibold tracking-tight text-[#001030]">
-            {renderInline(text, `${key}-h3`)}
-        </h4>
+        <Heading key={key} id={id} className="mt-12 scroll-mt-28 text-2xl leading-snug text-mk-navy lg:text-[1.75rem]">
+            {renderInline(text, key)}
+        </Heading>
     );
 }
 
@@ -179,7 +175,8 @@ export function stripInsightFormatting(text: string) {
         .replace(/^>\s+/gm, "");
 }
 
-export function renderInsightRichText(text: string) {
+/** Renders an article. Pass `headings` to collect its sections for a contents list. */
+export function renderInsightRichText(text: string, headings?: InsightHeading[]) {
     const normalized = normalizeText(text);
     if (!normalized) return null;
 
@@ -200,7 +197,7 @@ export function renderInsightRichText(text: string) {
         const headingMatch = getHeadingMatch(currentLine);
 
         if (headingMatch) {
-            nodes.push(renderHeading(headingMatch[1].length, headingMatch[2].trim(), key));
+            nodes.push(renderHeading(headingMatch[1].length, headingMatch[2].trim(), key, headings));
             index += 1;
             blockIndex += 1;
             continue;
@@ -220,10 +217,8 @@ export function renderInsightRichText(text: string) {
                         const item = line.replace(/^(-|\*|\u2022)\s+/, "");
                         return (
                             <li key={`${key}-li-${lineIndex}`} className="flex items-start gap-3">
-                                <span className="mt-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[#1d3658]/10">
-                                    <CheckCircle2 className="h-4 w-4 text-[#1d3658]" strokeWidth={3} />
-                                </span>
-                                <span className="text-slate-700">
+                                <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-1.5 shrink-0 bg-mk-navy" />
+                                <span>
                                     {renderInline(item, `${key}-item-${lineIndex}`)}
                                 </span>
                             </li>
@@ -246,12 +241,12 @@ export function renderInsightRichText(text: string) {
             nodes.push(
                 <ol
                     key={key}
-                    className="mt-5 list-decimal space-y-3 pl-6 marker:font-semibold marker:text-[#1d3658]"
+                    className="mt-6 list-decimal space-y-3 pl-6 marker:font-medium"
                 >
                     {orderedLines.map((line, lineIndex) => {
                         const item = line.replace(/^\d+\.\s+/, "");
                         return (
-                            <li key={`${key}-ol-${lineIndex}`} className="pl-1 text-slate-700">
+                            <li key={`${key}-ol-${lineIndex}`} className="pl-1 text-mk-muted">
                                 {renderInline(item, `${key}-ordered-${lineIndex}`)}
                             </li>
                         );
@@ -273,9 +268,9 @@ export function renderInsightRichText(text: string) {
             nodes.push(
                 <blockquote
                     key={key}
-                    className="mt-6 rounded-2xl border-l-4 border-[#1d3658] bg-[#1d3658]/6 px-5 py-4 text-slate-700 shadow-sm"
+                    className="mt-8 border-l-4 border-mk-navy bg-mk-field px-6 py-5"
                 >
-                    <div className="leading-relaxed text-slate-700">
+                    <div className="leading-relaxed text-mk-muted">
                         {renderLines(quoteLines, `${key}-quote`)}
                     </div>
                 </blockquote>
@@ -309,17 +304,13 @@ export function renderInsightRichText(text: string) {
             block.split(" ").length <= 8;
 
         if (maybeLegacyHeading) {
-            nodes.push(
-                <h3 key={key} className="mt-10 text-2xl font-semibold tracking-tight text-[#001030]">
-                    {renderInline(block, `${key}-legacy-heading`)}
-                </h3>
-            );
+            nodes.push(renderHeading(1, block, key, headings));
             blockIndex += 1;
             continue;
         }
 
         nodes.push(
-            <p key={key} className="mt-5 leading-relaxed text-slate-700">
+            <p key={key} className="mt-5 leading-relaxed text-mk-muted">
                 {renderLines(paragraphLines, key)}
             </p>
         );

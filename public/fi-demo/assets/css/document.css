@@ -1,0 +1,37 @@
+/* The investigation instrument shares MK's examined-document geometry. Status colours retain their meaning. */
+:root {
+  --line: #c6d0db; --surface: #edf1f5; --sage-tint: #dcefec; --sage-ink: #001030;
+  --radius: 6px; --radius-lg: 8px; --radius-xl: 8px; --shadow: none; --shadow-sm: none;
+}
+body.app { background: #fff; }
+.app-shell { grid-template-columns: 15rem minmax(0, 1fr); }
+.rail { border-right: 1px solid var(--line); background: #fff; }
+.rail .product { font-size: .8125rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.rail nav a { min-height: 44px; border-radius: 6px; color: var(--ink); }
+.rail nav a[aria-current=page] { color: var(--ink); background: var(--sage-tint); box-shadow: inset 0 0 0 1px var(--navy); }
+.rail nav a:hover { background: var(--surface); color: var(--ink); }
+.rail .foot, .rail .foot a { color: var(--muted); }
+.topbar { position: static; padding: 1.25rem 2rem; }
+.view { padding: 2.5rem 2rem 4rem; gap: 1.5rem; background: #fff; border-radius: 0; }
+.view-head { border-top: 1px solid var(--line); padding-top: 1rem; }
+.view-head h1 { font-weight: 400; font-size: clamp(1.75rem, 1.2rem + 1.75vw, 3rem); }
+.eyebrow { font-size: .8125rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+:is(.panel, .card, .out, .tablewrap, .btn, .chip, .callout, input, select, textarea) { border-radius: 6px; box-shadow: none; }
+.btn { min-height: 44px; }
+:is(.btn, a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+.chip { white-space: normal; }
+.node-label { font-size: 13px; }
+.bar :is(.track, .fill) { border-radius: 3px; }
+.workspace-note { background: #fff; border-top: 1px solid var(--line); color: var(--muted); }
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+  .topbar { padding: 1.25rem; }
+  .view { padding: 1.5rem 1.25rem 3rem; }
+}
+@media (max-width: 480px) {
+  .view { padding-inline: 1rem; }
+  .topbar { padding-inline: 1rem; }
+  .topbar .tenant, .topbar .controls { min-width: 0; width: 100%; }
+  .topbar select { max-width: 100%; min-width: 0; }
+}

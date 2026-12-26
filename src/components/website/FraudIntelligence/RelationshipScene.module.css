@@ -1,0 +1,53 @@
+.figure {
+  container-type: inline-size;
+  margin: 0;
+}
+.stage {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+}
+.stage > div {
+  max-width: 20rem;
+  margin-inline: auto;
+}
+.records li {
+  border-top: 1px solid var(--mk-rule);
+  padding: 0.875rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+:global(.on-navy) .records li {
+  border-color: rgb(255 255 255 / 0.22);
+}
+.figure figcaption {
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--mk-muted);
+}
+:global(.on-navy) .figure figcaption {
+  color: rgb(255 255 255 / 0.74);
+}
+/* Beside the drawing only where each record fits within its own layer; otherwise listed below it. */
+@container (min-width: 25rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 0;
+  }
+  .stage > div {
+    max-width: none;
+  }
+  .records {
+    position: relative;
+  }
+  .records li {
+    position: absolute;
+    top: var(--level);
+    left: 0.75rem;
+    right: 0;
+    border: 0;
+    padding: 0;
+    transform: translateY(-50%);
+  }
+}

@@ -73,10 +73,8 @@ const OUTCOME: Record<SelfServicePaidTier, string> = {
   comprehensive: 'Design what needs to change.'
 };
 
-const primaryButton =
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-brand bg-mk-navy px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-mk-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-mk-navy focus-visible:ring-offset-2 disabled:opacity-60';
-const quietLink =
-  'inline-flex min-h-11 items-center text-[15px] font-semibold text-mk-navy underline decoration-mk-line decoration-2 underline-offset-[6px] transition-colors hover:decoration-mk-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-mk-navy focus-visible:ring-offset-2';
+const primaryButton = 'mk-action disabled:opacity-60';
+const quietLink = 'mk-link';
 
 export function OrderJourney({
   tier,
@@ -241,12 +239,12 @@ export function OrderJourney({
     <div
       data-order-journey="true"
       data-order-step={step}
-      className="mx-auto max-w-[1120px] px-[18px] pb-32 pt-8 md:px-6 md:pb-20 md:pt-12"
+      className="mk-frame pb-32 pt-8 md:pb-24 md:pt-12"
     >
       <OrderProgress step={step} />
 
-      <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-12 md:gap-x-12 lg:gap-x-16">
-        <div className="min-w-0 md:col-span-7">
+      <div className="mt-8 grid gap-10 md:mt-14 md:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)] md:gap-x-12 lg:gap-x-24">
+        <div className="min-w-0 max-w-[46rem]">
           {step === 1 ? (
             <StepConfirm
               headingRef={headingRef}
@@ -298,7 +296,7 @@ export function OrderJourney({
           ) : null}
         </div>
 
-        <aside className="order-first min-w-0 md:order-none md:col-span-5" aria-label="Order summary">
+        <aside className="order-first min-w-0 md:order-none" aria-label="Order summary">
           <OrderSummary
             tier={tier}
             productLabel={copy.productLabel}
@@ -314,7 +312,7 @@ export function OrderJourney({
       {/* Mobile keeps the amount visible except while the billing address is being edited. */}
       <style>{`@media (max-width: 767px) { [data-order-journey]:has([data-billing-address-search]:focus-within) [data-order-mobile-action] { display: none; } }`}</style>
       {step !== 3 ? (
-        <div data-order-mobile-action className="fixed inset-x-0 bottom-0 z-30 border-t border-mk-line bg-mk-paper md:hidden">
+        <div data-order-mobile-action className="fixed inset-x-0 bottom-0 z-30 border-t border-mk-rule bg-mk-paper md:hidden">
           <div className="flex min-h-16 items-center justify-between gap-3 px-[18px] pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
             <p className="min-w-0 text-sm leading-tight text-mk-navy">
               <span className="block text-[12px] text-mk-muted">{copy.productLabel}</span>
@@ -341,10 +339,10 @@ function OrderProgress({ step }: { step: 1 | 2 | 3 }) {
   return (
     <nav aria-label="Order progress">
       <ol className="relative grid grid-cols-3">
-        <span aria-hidden="true" className="absolute left-0 right-0 top-[5px] h-px bg-mk-line" />
+        <span aria-hidden="true" className="absolute left-0 right-0 top-[5px] h-px bg-mk-muted/50" />
         <span
           aria-hidden="true"
-          className="absolute left-0 top-[5px] h-px origin-left bg-mk-navy transition-transform duration-500 ease-out motion-reduce:transition-none"
+          className="absolute left-0 top-[4px] h-[3px] origin-left bg-mk-navy transition-transform duration-500 ease-out motion-reduce:transition-none"
           style={{ width: '100%', transform: `scaleX(${(step - 1) / 2})` }}
         />
         {steps.map((label, index) => {
@@ -358,18 +356,18 @@ function OrderProgress({ step }: { step: 1 | 2 | 3 }) {
             >
               <span
                 aria-hidden="true"
-                className={`absolute top-0 h-[11px] w-[11px] rounded-full transition-colors ${
+                className={`absolute top-0 h-[11px] w-[11px] rounded-[3px] transition-colors ${
                   index === 0 ? 'left-0' : index === 1 ? 'left-1/2 -translate-x-1/2' : 'right-0'
                 } ${
                   state === 'done'
                     ? 'bg-mk-navy'
                     : state === 'current'
                       ? 'border-2 border-mk-navy bg-mk-sage'
-                      : 'border border-mk-line bg-mk-paper'
+                      : 'border border-mk-muted bg-white'
                 }`}
               />
               <span
-                className={`text-[13px] ${
+                className={`text-[0.9375rem] ${
                   state === 'todo' ? 'text-mk-muted' : 'text-mk-navy'
                 } ${state === 'current' ? 'font-semibold' : 'font-medium'}`}
               >
@@ -406,7 +404,7 @@ function OrderSummary({
   nextStep: string;
 }) {
   const rows = (
-    <dl className="divide-y divide-mk-line border-t border-mk-line">
+    <dl className="divide-y divide-mk-rule border-t border-mk-rule">
       <SummaryRow label="Organisation" value={organisationName} />
       <SummaryRow label="Reference" value={assessmentReference} mono />
       <SummaryRow
@@ -419,11 +417,11 @@ function OrderSummary({
   );
   return (
     <>
-      <details className="group border-y border-mk-line bg-mk-paper px-4 md:hidden">
+      <details className="group border border-mk-rule bg-white px-4 md:hidden">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0">
-            <span className="block text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">Your order</span>
-            <span className="block text-[15px] font-semibold leading-snug text-mk-navy">{productLabel || fallbackLabel}</span>
+            <span className="block mk-label">Your order</span>
+            <span className="block text-[15px] font-medium leading-snug text-mk-navy">{productLabel || fallbackLabel}</span>
           </span>
           <span className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tabular-nums text-mk-navy">
             {amountDisplay}
@@ -434,11 +432,11 @@ function OrderSummary({
       </details>
 
       <div className="hidden md:sticky md:top-24 md:block">
-        <div className="border-t-2 border-mk-navy pt-5">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">Your order</p>
-          <h2 className="mt-2 text-[20px] font-semibold leading-snug text-mk-navy">{productLabel || fallbackLabel}</h2>
-          <p className="mt-1 text-[15px] text-mk-muted">{OUTCOME[tier]}</p>
-          <p className="mt-5 text-[28px] font-medium leading-none tabular-nums text-mk-navy">{amountDisplay}</p>
+        <div className="mk-paper">
+          <p className="mk-label">Your order</p>
+          <h2 className="mt-1 text-xl leading-snug">{productLabel || fallbackLabel}</h2>
+          <p className="mt-1 text-base text-mk-muted">{OUTCOME[tier]}</p>
+          <p className="mt-5 text-[2rem] leading-none tabular-nums">{amountDisplay}</p>
           <div className="mt-6">{rows}</div>
         </div>
       </div>
@@ -477,39 +475,39 @@ function StepConfirm({
         id="confirm-heading"
         ref={headingRef}
         tabIndex={-1}
-        className="text-[28px] font-medium leading-tight tracking-normal text-mk-navy outline-none md:text-[36px]"
+        className="mk-heading outline-none"
       >
         {productLabel}
       </h1>
-      <p className="mt-3 text-[17px] font-medium text-mk-navy">
+      <p className="mt-3 text-xl leading-snug">
         {tier === 'comprehensive' ? 'Design what needs to change.' : 'Know where you stand.'}
       </p>
-      <p className="mt-3 max-w-[58ch] text-base leading-7 text-mk-slate">{copy.deliverableSummary}</p>
+      <p className="mt-3 max-w-[58ch] mk-lede">{copy.deliverableSummary}</p>
 
       <div className="mt-9">
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">How your order works</h2>
+        <h2 className="mk-label">How your order works</h2>
         <ol className="mt-5">
           {process.map(([title, body], index) => (
             <li key={title} className="relative grid grid-cols-[20px_1fr] gap-x-4 pb-6 last:pb-0">
               {index < process.length - 1 ? (
-                <span aria-hidden="true" className="absolute bottom-0 left-[9.5px] top-[14px] w-px bg-mk-line" />
+                <span aria-hidden="true" className="absolute bottom-0 left-[9.5px] top-[14px] w-px bg-mk-rule" />
               ) : null}
               <span
                 aria-hidden="true"
-                className={`relative mt-[5px] h-[11px] w-[11px] justify-self-center rounded-full ${
-                  index === 0 ? 'border-2 border-mk-navy bg-mk-sage' : 'border border-mk-navy/40 bg-mk-paper'
+                className={`relative mt-[5px] h-[11px] w-[11px] justify-self-center ${
+                  index === 0 ? 'border-2 border-mk-navy bg-mk-sage' : 'border border-mk-muted bg-white'
                 }`}
               />
               <div>
-                <h3 className="text-[15px] font-semibold text-mk-navy">{title}</h3>
-                <p className="mt-1 max-w-[52ch] text-[15px] leading-6 text-mk-slate">{body}</p>
+                <h3 className="text-[1.0625rem] font-medium">{title}</h3>
+                <p className="mt-1 max-w-[52ch] text-base leading-relaxed text-mk-muted">{body}</p>
               </div>
             </li>
           ))}
         </ol>
       </div>
 
-      <dl className="mt-9 divide-y divide-mk-line border-y border-mk-line md:hidden">
+      <dl className="mt-9 divide-y divide-mk-rule border-y border-mk-rule md:hidden">
         <DetailRow label="Organisation" value={organisationName} />
         <DetailRow label="Reference" value={assessmentReference} />
         <DetailRow label="Amount" value={amountDisplay} />
@@ -567,7 +565,7 @@ function StepBilling({
         id="billing-heading"
         ref={headingRef}
         tabIndex={-1}
-        className="max-w-[24ch] text-[28px] font-medium leading-tight tracking-normal text-mk-navy outline-none md:text-[36px]"
+        className="max-w-[24ch] mk-heading outline-none"
       >
         Do you need a tax invoice for this order?
       </h1>
@@ -580,8 +578,8 @@ function StepBilling({
             return (
               <label
                 key={option.label}
-                className={`relative flex min-h-[72px] cursor-pointer items-start gap-3 rounded-brand border px-4 py-4 transition-colors focus-within:ring-2 focus-within:ring-mk-navy focus-within:ring-offset-2 ${
-                  checked ? 'border-mk-navy bg-mk-surface' : 'border-mk-line hover:border-mk-navy/40'
+                className={`relative flex min-h-[72px] cursor-pointer items-start gap-3 border px-5 py-4 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-mk-navy ${
+                  checked ? 'border-mk-navy bg-[var(--mk-mark-wash)] mk-choice-selected' : 'border-mk-muted hover:bg-mk-field'
                 }`}
               >
                 <input
@@ -595,14 +593,14 @@ function StepBilling({
                 <span
                   aria-hidden="true"
                   className={`mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2 ${
-                    checked ? 'border-mk-navy' : 'border-mk-navy/40'
+                    checked ? 'border-mk-navy' : 'border-mk-muted'
                   }`}
                 >
                   {checked ? <span className="h-2 w-2 rounded-full bg-mk-navy" /> : null}
                 </span>
                 <span>
-                  <span className="block text-[15px] font-semibold text-mk-navy">{option.label}</span>
-                  <span className="mt-0.5 block text-sm leading-5 text-mk-slate">{option.hint}</span>
+                  <span className="block text-[1.0625rem] font-medium">{option.label}</span>
+                  <span className="mt-0.5 block text-[0.9375rem] leading-relaxed text-mk-muted">{option.hint}</span>
                 </span>
               </label>
             );
@@ -612,11 +610,11 @@ function StepBilling({
 
       {invoiceRequested === true ? (
         <div className="mt-9">
-          <p className="max-w-[58ch] text-[15px] leading-6 text-mk-slate">
+          <p className="max-w-[58ch] text-base leading-relaxed text-mk-muted">
             MK will prepare the VAT invoice using the details below and send it to the billing email you provide.
           </p>
           <fieldset className="mt-6">
-            <legend className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">Invoice details</legend>
+            <legend className="mk-label">Invoice details</legend>
             <div className="mt-4 grid gap-x-5 gap-y-5 sm:grid-cols-2">
               <Field
                 id="legalName"
@@ -652,8 +650,8 @@ function StepBilling({
               />
             </div>
           </fieldset>
-          <fieldset className="mt-8 border-t border-mk-line pt-6">
-            <legend className="float-left w-full text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">
+          <fieldset className="mt-8 border-t border-mk-rule pt-6">
+            <legend className="float-left w-full mk-label">
               Optional references
             </legend>
             <div className="clear-both grid gap-x-5 gap-y-5 pt-4 sm:grid-cols-2">
@@ -676,7 +674,7 @@ function StepBilling({
       ) : null}
 
       {invoiceRequested === false ? (
-        <p className="mt-8 max-w-[58ch] border-l-2 border-mk-sage pl-4 text-[15px] leading-7 text-mk-slate">
+        <p className="mt-8 max-w-[58ch] border-l-[3px] border-mk-navy pl-5 text-base leading-relaxed text-mk-muted">
           No tax invoice is required. Confirm your order to view the EFT payment details and payment reference.
         </p>
       ) : null}
@@ -684,7 +682,7 @@ function StepBilling({
       {error ? (
         <p
           role="alert"
-          className="mt-7 border-l-2 border-mk-danger bg-mk-danger/[.06] px-4 py-3 text-sm leading-6 text-mk-danger"
+          className="mt-7 border border-mk-danger px-5 py-4 text-base leading-relaxed text-mk-danger"
         >
           {error}
         </p>
@@ -699,7 +697,7 @@ function StepBilling({
           Back
         </button>
       </div>
-      <p className="mt-5 max-w-[58ch] text-sm leading-6 text-mk-muted">
+      <p className="mt-5 max-w-[58ch] text-[0.9375rem] leading-relaxed text-mk-muted">
         Confirming records your order at the price shown. Payment is made afterwards by EFT; nothing is charged here.
       </p>
       <p className="sr-only">Selected product tier: {tier}</p>
@@ -732,33 +730,33 @@ function StepPayment({
         id="payment-heading"
         ref={headingRef}
         tabIndex={-1}
-        className="max-w-[22ch] text-[28px] font-medium leading-tight tracking-normal text-mk-navy outline-none md:text-[36px]"
+        className="max-w-[22ch] mk-heading outline-none"
       >
         Your order is recorded. Payment details are below.
       </h1>
-      <p className="mt-4 text-[15px] leading-6 text-mk-slate">
+      <p className="mt-4 text-base leading-relaxed text-mk-muted">
         {copy.productLabel} · <span className="tabular-nums">{order.amountDisplay}</span> · Invoice requested:{' '}
         {order.invoiceRequested ? 'Yes' : 'No'}
       </p>
 
-      <div className="mt-8 border border-mk-line border-l-2 border-l-mk-sage bg-mk-paper px-5 py-6 md:px-7 md:py-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">Amount to pay</p>
-        <p className="mt-2 text-[26px] font-medium leading-none tabular-nums text-mk-navy md:text-[30px]">{order.amountDisplay}</p>
-        <p className="mt-6 text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">Payment reference</p>
+      <div className="mt-8 mk-paper">
+        <p className="mk-label">Amount to pay</p>
+        <p className="mt-2 text-[2rem] leading-none tabular-nums md:text-[2.5rem]">{order.amountDisplay}</p>
+        <p className="mt-6 mk-label">Payment reference</p>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <p className="min-w-0 text-[19px] font-semibold leading-snug tabular-nums text-mk-navy md:text-[22px]">{order.paymentReference}</p>
+          <p className="min-w-0 mk-marked !ml-0 text-[1.1875rem] font-medium leading-relaxed tabular-nums md:text-[1.375rem]">{order.paymentReference}</p>
           <CopyButton
             label="payment reference"
             done={copied === 'reference'}
             onClick={() => onCopy('reference', order.paymentReference)}
           />
         </div>
-        <p className="mt-5 max-w-[60ch] text-[15px] leading-6 text-mk-slate">
+        <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-mk-muted">
           Use {order.paymentReference} as your payment reference. It is how MK matches your payment to this assessment.
         </p>
 
         {eft?.active ? (
-          <dl className="mt-6 divide-y divide-mk-line border-y border-mk-line">
+          <dl className="mt-6 divide-y divide-mk-rule border-y border-mk-rule">
             <DetailRow label="Bank" value={eft.bankName} />
             <DetailRow label="Account holder" value={eft.accountHolder} />
             <DetailRow
@@ -778,7 +776,7 @@ function StepPayment({
             <DetailRow label="Payment reference" value={order.paymentReference} />
           </dl>
         ) : (
-          <p className="mt-6 border-t border-mk-line pt-4 text-[15px] leading-6 text-mk-slate">
+          <p className="mt-6 border-t border-mk-rule pt-4 text-base leading-relaxed text-mk-muted">
             EFT instructions are issued against your order reference. MK confirms payment manually before any
             deliverable is released.
           </p>
@@ -803,32 +801,32 @@ function StepPayment({
       </p>
 
       <dl className="mt-8">
-        <dt className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">Order reference</dt>
-        <dd className="mt-1 break-all text-[17px] font-semibold tabular-nums text-mk-navy">{order.orderReference}</dd>
+        <dt className="mk-label">Order reference</dt>
+        <dd className="mt-1 break-all text-lg font-medium tabular-nums">{order.orderReference}</dd>
       </dl>
 
       <div className="mt-10">
-        <h2 className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted">What happens next</h2>
+        <h2 className="mk-label">What happens next</h2>
         <ol className="mt-5">
           {copy.nextSteps.map((stepText, index) => (
             <li key={stepText} className="relative grid grid-cols-[20px_1fr] gap-x-4 pb-5 last:pb-0">
               {index < copy.nextSteps.length - 1 ? (
-                <span aria-hidden="true" className="absolute bottom-0 left-[9.5px] top-[14px] w-px bg-mk-line" />
+                <span aria-hidden="true" className="absolute bottom-0 left-[9.5px] top-[14px] w-px bg-mk-rule" />
               ) : null}
               <span
                 aria-hidden="true"
-                className={`relative mt-[5px] h-[11px] w-[11px] justify-self-center rounded-full ${
-                  index === 0 ? 'border-2 border-mk-navy bg-mk-sage' : 'border border-mk-navy/40 bg-mk-paper'
+                className={`relative mt-[5px] h-[11px] w-[11px] justify-self-center ${
+                  index === 0 ? 'border-2 border-mk-navy bg-mk-sage' : 'border border-mk-muted bg-white'
                 }`}
               />
-              <p className="max-w-[56ch] text-[15px] leading-6 text-mk-slate">{stepText}</p>
+              <p className="max-w-[56ch] text-base leading-relaxed text-mk-muted">{stepText}</p>
             </li>
           ))}
         </ol>
       </div>
-      <p className="mt-8 text-sm leading-6 text-mk-muted">
+      <p className="mt-8 text-[0.9375rem] leading-relaxed text-mk-muted">
         Questions about this order:{' '}
-        <a href="mailto:hello@mkfraud.co.za" className="font-semibold text-mk-navy underline decoration-mk-line underline-offset-4">
+        <a href="mailto:hello@mkfraud.co.za" className="font-medium text-mk-navy underline underline-offset-4">
           hello@mkfraud.co.za
         </a>
       </p>
@@ -842,7 +840,7 @@ function CopyButton({ label, done, onClick }: { label: string; done: boolean; on
       type="button"
       onClick={onClick}
       aria-label={done ? `Copied ${label}` : `Copy ${label}`}
-      className="inline-flex min-h-11 items-center px-1 text-[13px] font-semibold text-mk-navy underline decoration-mk-line decoration-2 underline-offset-4 transition-colors hover:decoration-mk-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-mk-navy"
+      className="mk-link px-1"
     >
       {done ? 'Copied' : 'Copy'}
     </button>
@@ -868,7 +866,7 @@ function Field({
 }) {
   return (
     <label htmlFor={id} className="block">
-      <span className="text-sm font-medium text-mk-navy">
+      <span className="text-[0.9375rem] font-medium text-mk-navy">
         {label}
         {required ? '' : <span className="font-normal text-mk-muted"> (optional)</span>}
       </span>
@@ -892,7 +890,7 @@ function Field({
                 : 200
         }
         // 16px prevents iOS zoom on focus; 48px is the minimum comfortable target.
-        className="mt-2 block min-h-12 w-full rounded-[8px] border border-mk-line bg-mk-paper px-3.5 py-2.5 text-base text-mk-navy outline-none transition-colors hover:border-mk-navy/40 focus:border-mk-navy focus:ring-2 focus:ring-mk-navy/15"
+        className="mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base text-mk-navy hover:border-mk-navy"
       />
     </label>
   );
@@ -901,8 +899,8 @@ function Field({
 function DetailRow({ label, value, action }: { label: string; value: string; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-      <dt className="text-sm text-mk-muted">{label}</dt>
-      <dd className="flex min-w-0 items-center gap-3 text-[15px] font-semibold tabular-nums text-mk-navy">
+      <dt className="text-[0.9375rem] text-mk-muted">{label}</dt>
+      <dd className="flex min-w-0 items-center gap-3 text-base font-medium tabular-nums text-mk-navy">
         <span className="break-all">{value}</span>
         {action}
       </dd>
@@ -914,9 +912,9 @@ function SummaryRow({ label, value, mono = false }: { label: string; value: stri
   const long = value.length > 42;
   return (
     <div className={long ? 'py-3' : 'flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3'}>
-      <dt className="text-sm text-mk-muted">{label}</dt>
+      <dt className="text-[0.9375rem] text-mk-muted">{label}</dt>
       <dd
-        className={`text-sm font-semibold text-mk-navy ${long ? 'mt-1 leading-6' : 'max-w-full text-right'} ${mono ? 'break-all tabular-nums' : ''}`}
+        className={`text-[0.9375rem] font-medium text-mk-navy ${long ? 'mt-1 leading-6' : 'max-w-full text-right'} ${mono ? 'break-all tabular-nums' : ''}`}
       >
         {value}
       </dd>

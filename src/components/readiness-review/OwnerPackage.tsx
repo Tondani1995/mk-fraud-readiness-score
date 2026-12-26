@@ -60,22 +60,22 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
   const staged = view.canDecline;
   const p = view.progress;
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6" data-review-owner data-function={view.fn}>
+    <div className="mk-frame py-10" data-review-owner data-function={view.fn}>
       <p className="clarity-eyebrow">Questions for an accountable function</p>
-      <h1 className="mt-3 text-2xl font-semibold text-mk-ink sm:text-3xl">{view.fn}</h1>
+      <h1 className="mk-heading mt-3">{view.fn}</h1>
       {staged ? (
-        <p className="mt-3 max-w-3xl text-base leading-7 text-mk-ink">
+        <p className="mt-4 max-w-3xl text-base leading-relaxed">
           These questions reached {view.fn} because the respondent for {view.organisationLabel} did not know the answer, delegated an area to this function, or sent them as part of
           this function&rsquo;s package. Each question says why it is here and names the person who would typically know. If a question does not belong to this function, you can
           decline it with a reason; it is then listed as outstanding and is not sent to anyone else without a decision.
         </p>
       ) : (
-        <p className="mt-3 max-w-3xl text-base leading-7 text-mk-ink">
+        <p className="mt-4 max-w-3xl text-base leading-relaxed">
           These questions reached {view.fn} because the respondent for {view.organisationLabel} did not know the answer, or because an earlier answer opened them. Each question names the
           person who would typically know. Your answers are recorded as this function&rsquo;s and do not use any of the respondent&rsquo;s 95 interview screens.
         </p>
       )}
-      <p className="mt-2 text-sm text-mk-muted" role="status" aria-live="polite">
+      <p className="mt-4 text-base text-mk-muted" role="status" aria-live="polite">
         {staged
           ? `${p.open} ${p.open === 1 ? 'question is' : 'questions are'} open for this function. ${p.answered} answered${p.declined ? `, ${p.declined} declined` : ''}${p.unknownToFunction ? `, ${p.unknownToFunction} answered “I don’t know”` : ''}.${p.areas.length ? ` Areas delegated to this function: ${p.areas.length}.` : ''} `
           : `${view.waitingCount} ${view.waitingCount === 1 ? 'question is' : 'questions are'} waiting for this function. ${view.answeredCount} answered so far. `}
@@ -85,16 +85,16 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
         <section className="question-instrument" aria-label="Current question for this function">
           {step ? (
             <>
-              <div className="question-topline">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
                 <p className="clarity-eyebrow max-md:sr-only">{step.areaName}</p>
-                <span className="question-confirmation">ANSWERED BY {view.fn.toUpperCase()}</span>
+                <span className="mk-label">Answered by {view.fn}</span>
               </div>
-              <div className="question-stage" key={step.q} data-question-stage data-question-id={step.q}>
-                <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-mk-ink outline-none sm:text-2xl">
+              <div className="pt-4" data-question-scope key={step.q} data-question-stage data-question-id={step.q}>
+                <h2 ref={headingRef} tabIndex={-1} className="text-xl !font-normal leading-snug outline-none md:text-2xl">
                   {step.text}
                 </h2>
-                {step.provenance && <p className="question-context" data-review-provenance>{step.provenance}</p>}
-                {step.help && <p className="question-context">{step.help}</p>}
+                {step.provenance && <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-mk-muted" data-review-provenance>{step.provenance}</p>}
+                {step.help && <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-mk-muted">{step.help}</p>}
                 <ReviewQuestion
                   step={step}
                   saving={saving}
@@ -106,9 +106,9 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
                   }}
                 />
                 {staged && (
-                  <div className="mt-6 border-t border-mk-line pt-4" data-review-decline>
+                  <div className="mt-6 border-t border-mk-rule pt-4" data-review-decline>
                     {!declining ? (
-                      <button type="button" className="min-h-11 py-2 text-sm font-medium text-mk-navy underline underline-offset-4" onClick={() => setDeclining(true)}>
+                      <button type="button" className="mk-link" onClick={() => setDeclining(true)}>
                         This question is not for {view.fn}
                       </button>
                     ) : (
@@ -129,10 +129,10 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
                       >
                         <label htmlFor="decline-reason" className="block text-sm font-medium text-mk-ink">Why does this question not belong to {view.fn}?</label>
                         <p className="mt-1 text-sm text-mk-muted">The question is listed as outstanding with your reason. It is not sent to another function without a decision.</p>
-                        <textarea id="decline-reason" required maxLength={300} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full rounded-md border border-mk-line p-3 text-base text-mk-ink" />
+                        <textarea id="decline-reason" required maxLength={300} rows={3} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-2 w-full border border-mk-muted bg-white p-3 text-base" />
                         <div className="mt-3 flex flex-wrap gap-3">
                           <Button type="submit" variant="secondary" disabled={saving || !reason.trim()}>Decline this question</Button>
-                          <button type="button" className="min-h-11 px-2 text-sm font-medium text-mk-navy underline underline-offset-4" onClick={() => { setDeclining(false); setReason(''); }}>Keep it</button>
+                          <button type="button" className="mk-link" onClick={() => { setDeclining(false); setReason(''); }}>Keep it</button>
                         </div>
                       </form>
                     )}
@@ -142,7 +142,7 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
             </>
           ) : (
             <div data-review-owner-done>
-              <h2 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-mk-ink outline-none">Nothing is waiting for {view.fn}</h2>
+              <h2 ref={headingRef} tabIndex={-1} className="text-2xl !font-normal outline-none">Nothing is waiting for {view.fn}</h2>
               <p className="mt-3 text-base leading-7 text-mk-ink">
                 Every question sent to this function has an answer, has been recorded as &ldquo;I don&rsquo;t know&rdquo;{staged ? ' or has been declined' : ''}. If another answer opens a
                 new question for this function, it will appear here.
@@ -150,7 +150,7 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
             </div>
           )}
           {message && (
-            <div role="alert" className="instrument-recovery">
+            <div role="alert" className="instrument-recovery flex-col">
               <p>{message}</p>
               {retryable && (
                 <Button type="button" variant="secondary" onClick={async () => { setSaving(true); setMessage(null); await finish(await retry()); }}>
@@ -160,14 +160,14 @@ export function OwnerPackage({ token, initial }: { token: string; initial: Owner
             </div>
           )}
         </section>
-        <aside aria-label="This function's package" className="rounded-md border border-mk-line bg-white p-4">
-          <h2 className="text-sm font-semibold uppercase tracking-[.12em] text-mk-muted">In this package</h2>
+        <aside aria-label="This function's package" className="mk-paper self-start">
+          <h2 className="mk-label">In this package</h2>
           {view.items.length === 0 ? (
             <p className="mt-3 text-sm text-mk-muted">No questions have been sent to this function yet.</p>
           ) : (
             <ul className="mt-3 space-y-3">
               {view.items.map((item) => (
-                <li key={item.id} className="border-b border-mk-line pb-3 text-sm last:border-0">
+                <li key={item.id} className="border-b border-mk-rule pb-3 text-[0.9375rem] last:border-0">
                   <p className="font-medium text-mk-ink">{item.title}</p>
                   <p className="text-mk-muted">{ASSIGNMENT_LABEL[item.status] ?? item.status}</p>
                   <p className="text-mk-muted">Suggested: {item.suggestedRole}</p>

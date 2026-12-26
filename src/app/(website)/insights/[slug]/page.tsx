@@ -4,11 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MkMark } from "@/components/website/marks/MkMark";
 
-import { Button } from "@/components/website/ui/button";
+import { PageOpening } from "@/components/website/primitives/PageOpening";
+import { ReadingIndex } from "@/components/website/primitives/ReadingIndex";
+import { Sheet } from "@/components/website/primitives/Sheet";
 import JsonLd from "@/components/website/JsonLd";
 import {
     renderInsightRichText,
     stripInsightFormatting,
+    type InsightHeading,
 } from "@/lib/website/insights/richText";
 import { absoluteUrl, buildPageMetadata, SITE_NAME } from "@/lib/website/site";
 import {
@@ -134,176 +137,52 @@ export default async function InsightDetailPage(
         keywords: tags,
     };
 
+    const headings: InsightHeading[] = [];
+    const text = (
+        <article className="max-w-[44rem] text-lg leading-[1.75] text-mk-muted [&>:first-child]:mt-0">
+            {renderInsightRichText(post.content || "", headings)}
+            {tags.length ? (
+                <p className="mt-14 border-t border-mk-rule pt-5 text-sm leading-relaxed">Topics: {tags.join(", ")}</p>
+            ) : null}
+        </article>
+    );
+
     return (
         <Wrapper>
             <JsonLd data={articleJsonLd} />
             <main className="bg-white">
-                <section className="relative overflow-hidden bg-gradient-to-br from-[#001030] via-[#1d3658] to-[#0b1b33]">
+                <PageOpening id="insight-heading" label="Insights" icon="document" title={post.title} intro={post.excerpt} scene="papers">
+                    <p className="mt-6 text-sm leading-relaxed text-white/75">
+                        {[author, date, readTime].filter(Boolean).join(", ")}
+                    </p>
+                    <Link href="/insights" className="mk-link mt-4">
+                        <MkMark name="arrowBack" className="h-4 w-4" /> Back to Insights
+                    </Link>
+                </PageOpening>
 
-                    <div className="mk-frame relative py-14 lg:py-18">
-                        <div className="mb-6 flex items-center justify-between gap-4">
-                            <Link
-                                href="/insights"
-                                className="inline-flex items-center gap-2 rounded-brand border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white  transition hover:bg-white/15"
-                            >
-                                <MkMark name="arrowBack" className="h-4 w-4" />
-                                Back to Insights
-                            </Link>
-                        </div>
+                {headings.length > 1 ? (
+                    <ReadingIndex label="In this article" items={headings}>{text}</ReadingIndex>
+                ) : (
+                    <div className="mk-frame py-16 lg:py-24">{text}</div>
+                )}
 
-                        <div className="max-w-3xl">
-                            <p className="inline-flex items-center gap-2 rounded-brand border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white/90">
-                                Insights
-                            </p>
-
-                            <h1 className="mt-5 text-3xl font-semibold leading-tight tracking-normal text-white sm:text-4xl lg:text-5xl">
-                                {post.title}
-                            </h1>
-
-                            <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
-                                {post.excerpt}
-                            </p>
-
-                            <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-white/80">
-                                <span className="inline-flex items-center gap-2 rounded-brand border border-white/15 bg-white/10 px-3 py-1.5">
-                                    {author}
-                                </span>
-
-                                {date ? (
-                                    <span className="inline-flex items-center gap-2 rounded-brand border border-white/15 bg-white/10 px-3 py-1.5">
-                                        {date}
-                                    </span>
-                                ) : null}
-
-                                <span className="inline-flex items-center gap-2 rounded-brand border border-white/15 bg-white/10 px-3 py-1.5">
-                                    {readTime}
-                                </span>
-                            </div>
-
-                            {tags.length ? (
-                                <div className="mt-5 flex flex-wrap gap-2">
-                                    {tags.map((tag) => (
-                                        <span
-                                            key={tag}
-                                            className="inline-flex items-center gap-2 rounded-brand border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90"
-                                        >
-                                            {tag}
-                                        </span>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </div>
-                    </div>
-
-                </section>
-
-                <section className="relative overflow-hidden bg-gradient-to-br from-white via-slate-50 to-white">
-                    <div className="pointer-events-none absolute inset-0 -z-10">
-                    </div>
-
-                    <div className="mk-frame py-16 lg:py-20">
-                        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
-                            <article className="lg:col-span-8">
-                                <div className="overflow-hidden rounded-brand border-2 border-slate-200 bg-white shadow-soft">
-                                    <div className="p-7 sm:p-10">
-                                        {renderInsightRichText(post.content || "")}
-                                    </div>
-                                </div>
-
-                                <div className="mt-8">
-                                    <Link href="/insights">
-                                        <Button className="h-12 rounded-brand bg-mk-navy px-6 text-base font-semibold text-white shadow-soft transition hover:opacity-95">
-                                            <span className="flex items-center gap-2">
-                                                <MkMark name="arrowBack" className="h-5 w-5" />
-                                                Back to Insights
-                                            </span>
-                                        </Button>
+                {moreInsights.length > 0 ? (
+                    <Sheet label="More insights" icon="recorded" tone="field" labelledBy="more-insights-heading">
+                        <h2 id="more-insights-heading" className="mk-heading">More insights</h2>
+                        <ul className="mt-8 border-b border-mk-rule">
+                            {moreInsights.map((item) => (
+                                <li key={item._id || item.slug} className="border-t border-mk-rule">
+                                    <Link href={`/insights/${item.slug}`} className="mk-row grid gap-x-8 gap-y-2 py-6 md:grid-cols-[9rem_minmax(0,1fr)_1.5rem]">
+                                        <span className="mk-label">{formatDateShort(item.updatedAt || item.createdAt)}</span>
+                                        <span className="max-w-[38ch] text-xl leading-snug">{item.title.replace(/:\s*$/, "")}</span>
+                                        <MkMark name="arrow" className="mt-1 hidden h-5 w-5 md:block" />
                                     </Link>
-                                </div>
-                            </article>
-
-                            <aside className="lg:col-span-4">
-                                <div className="sticky top-8 space-y-6">
-                                    <div className="overflow-hidden rounded-brand border-2 border-slate-200 bg-white shadow-soft">
-                                        <div className="border-b border-slate-200 bg-slate-50/60 px-7 py-6">
-                                            <p className="text-sm font-semibold uppercase tracking-wide text-mk-accent">
-                                                More insights
-                                            </p>
-                                            <p className="mt-1 text-sm text-slate-600">
-                                                Continue reading related posts.
-                                            </p>
-                                        </div>
-
-                                        <div className="space-y-4 p-6">
-                                            {moreInsights.length === 0 ? (
-                                                <div className="rounded-brand border border-slate-200 bg-white p-5 shadow-soft">
-                                                    <p className="text-sm font-semibold text-mk-navy">
-                                                        No other insights yet.
-                                                    </p>
-                                                    <p className="mt-1 text-sm text-slate-600">
-                                                        Add more posts from the admin dashboard.
-                                                    </p>
-                                                </div>
-                                            ) : (
-                                                moreInsights.map((item) => {
-                                                    const shortDate = formatDateShort(
-                                                        item.updatedAt || item.createdAt
-                                                    );
-                                                    const firstTag = (item.tags || [])[0];
-
-                                                    return (
-                                                        <Link
-                                                            key={item._id || item.slug}
-                                                            href={`/insights/${item.slug}`}
-                                                            className="block rounded-brand border border-slate-200 bg-white p-5 shadow-soft transition hover:border-mk-accent/30 hover:shadow-soft"
-                                                        >
-                                                            <div className="flex items-start justify-between gap-3">
-                                                                <p className="font-semibold leading-snug text-mk-navy">
-                                                                    {item.title}
-                                                                </p>
-                                                                <MkMark name="arrow" className="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400" />
-                                                            </div>
-
-                                                            {item.excerpt ? (
-                                                                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">
-                                                                    {item.excerpt}
-                                                                </p>
-                                                            ) : null}
-
-                                                            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                                                                {shortDate ? (
-                                                                    <span className="inline-flex items-center gap-1">
-                                                                        {shortDate}
-                                                                    </span>
-                                                                ) : null}
-
-                                                                {firstTag ? (
-                                                                    <span className="inline-flex items-center gap-1 rounded-brand bg-mk-accent/10 px-2 py-1 font-semibold text-mk-accent">
-                                                                        {firstTag}
-                                                                    </span>
-                                                                ) : null}
-                                                            </div>
-                                                        </Link>
-                                                    );
-                                                })
-                                            )}
-                                        </div>
-
-                                        <div className="border-t border-slate-200 bg-white p-6">
-                                            <Link href="/insights">
-                                                <Button className="w-full rounded-brand bg-mk-navy py-6 text-sm font-semibold text-white shadow-soft transition hover:opacity-95">
-                                                    Browse all insights
-                                                    <MkMark name="arrow" className="ml-2 h-4 w-4" />
-                                                </Button>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            </aside>
-                        </div>
-                    </div>
-
-                </section>
+                                </li>
+                            ))}
+                        </ul>
+                        <Link href="/insights" className="mk-action mt-8" data-tone="secondary">Browse all insights</Link>
+                    </Sheet>
+                ) : null}
             </main>
         </Wrapper>
     );
