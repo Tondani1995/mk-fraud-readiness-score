@@ -1,54 +1,66 @@
-"use client";
-import { Children, useEffect, useRef, type ReactNode } from "react";
-import { CAPABILITIES } from "@/lib/website/capabilities";
+'use client';
 
-/** Native disclosures keep the complete service content available, including without enhancement. */
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { MkIcon } from '@/components/ui/MkIcon';
+import { CAPABILITIES } from '@/lib/website/capabilities';
+import styles from './Services.module.css';
+
+/**
+ * The service directory. Every service is readable without interaction; the index stays in view and
+ * reports which capability is being read. It is a set of entry points, so it carries no numbers.
+ */
 export function CapabilityDirectory({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const contents = Children.toArray(children);
+  const [active, setActive] = useState<string>(CAPABILITIES[0].id);
+
+  // Indexed pages and older insights link to individual services; open any disclosure that holds one.
   useEffect(() => {
     const reveal = () => {
-      let id = "";
+      let id = '';
       try {
         id = decodeURIComponent(window.location.hash.slice(1));
       } catch {
         return;
       }
-      const target = document.getElementById(id);
-      const disclosure = target?.closest<HTMLDetailsElement>(
-        "details[data-capability]",
-      );
-      if (disclosure && root.current?.contains(disclosure))
-        disclosure.open = true;
+      const disclosure = document.getElementById(id)?.closest<HTMLDetailsElement>('details');
+      if (disclosure && root.current?.contains(disclosure)) disclosure.open = true;
     };
     reveal();
-    window.addEventListener("hashchange", reveal);
-    return () => window.removeEventListener("hashchange", reveal);
+    window.addEventListener('hashchange', reveal);
+    return () => window.removeEventListener('hashchange', reveal);
   }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries.find((entry) => entry.isIntersecting);
+        if (current) setActive(current.target.id);
+      },
+      { rootMargin: '-30% 0px -65% 0px' },
+    );
+    CAPABILITIES.forEach((capability) => {
+      const node = document.getElementById(capability.id);
+      if (node) observer.observe(node);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div ref={root} className="border-t border-mk-line">
-      {CAPABILITIES.map((capability, index) => (
-        <details
-          key={capability.id}
-          data-capability={capability.id}
-          open={index === 0}
-          className="group/capability border-b border-mk-line"
-        >
-          <summary className="mk-frame grid min-h-20 cursor-pointer grid-cols-[1fr_auto] items-center gap-3 py-5 text-mk-navy md:grid-cols-[180px_1fr_auto]">
-            <strong className="text-xl font-semibold">{capability.name}</strong>
-            <span className="col-start-1 text-base leading-relaxed text-mk-muted md:col-auto">
-              {capability.question}
-            </span>
-            <span
-              aria-hidden="true"
-              className="col-start-2 row-start-1 text-xl md:col-auto"
-            >
-              <span className="group-open/capability:hidden">+</span><span className="hidden group-open/capability:inline">−</span>
-            </span>
-          </summary>
-          {contents[index]}
-        </details>
-      ))}
+    <div ref={root} className={`mk-frame ${styles.directory}`}>
+      <nav id="services" aria-label="Capabilities" className={styles.index}>
+        <ul>
+          {CAPABILITIES.map((capability) => (
+            <li key={capability.id}>
+              <a href={`#${capability.id}`} aria-current={active === capability.id ? 'true' : undefined}>
+                <MkIcon name={capability.id} />
+                {capability.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }

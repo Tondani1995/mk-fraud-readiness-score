@@ -2,6 +2,7 @@ import localFont from "next/font/local";
 import { ClientErrorCapture } from "@/components/monitoring/ClientErrorCapture";
 import "./globals.css";
 import "./clarity.css";
+import "./foundation.css";
 
 const poppins = localFont({
   src: [

@@ -1,7 +1,7 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eyebrow } from '@/components/website/primitives/Eyebrow';
+import { Sheet } from '@/components/website/primitives/Sheet';
 import type { WebsiteInsight } from '@/lib/website/insights/repository';
 import {
   APPROVED_ASSOCIATIONS,
@@ -32,21 +32,14 @@ export default function ProofSection({ insights }: { insights: WebsiteInsight[] 
   const recent = insights.filter((insight) => insight.slug?.trim()).slice(0, 3);
 
   return (
-    <section className="clarity-proof bg-white" aria-labelledby="home-proof-heading">
-      <div className="mk-frame py-9 sm:py-12 lg:py-10">
-        <div className="max-w-2xl">
-          <Eyebrow>Why MK</Eyebrow>
-          <h2
-            id="home-proof-heading"
-            className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl lg:text-[2.6rem]"
-          >
-            What stands behind MK’s advice.
-          </h2>
-        </div>
+    <Sheet label="Why MK" icon="recorded" labelledBy="home-proof-heading">
+        <h2 id="home-proof-heading" className="mk-heading max-w-[18ch]">
+          What stands behind MK’s advice.
+        </h2>
 
         {APPROVED_CLIENT_LOGOS.length > 0 ? (
           <div className="mt-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Organisations MK has worked with</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-mk-muted">Organisations MK has worked with</p>
             <ul className="mt-5 flex flex-wrap items-center gap-x-10 gap-y-6">
               {APPROVED_CLIENT_LOGOS.map((logo) => (
                 <li key={logo.name}>
@@ -57,18 +50,18 @@ export default function ProofSection({ insights }: { insights: WebsiteInsight[] 
           </div>
         ) : null}
 
-        <div className="mt-8 grid gap-8 sm:mt-10 sm:gap-10 lg:mt-8 lg:grid-cols-3 lg:gap-12">
+        <div className="mt-10 grid gap-x-12 gap-y-10 lg:mt-16 lg:grid-cols-3">
           {evidence.map((item) => (
-            <article key={item.title} className="border-t-2 border-mk-accent pt-5">
-              <h3 className="text-lg font-semibold text-mk-navy">{item.title}</h3>
-              <p className="mt-2 text-[15px] leading-7 text-slate-600 sm:mt-3">{item.body}</p>
+            <article key={item.title} className="border-t border-mk-navy pt-5">
+              <h3 className="text-xl text-mk-navy">{item.title}</h3>
+              <p className="mt-3 text-base leading-[1.7] text-mk-muted">{item.body}</p>
               {item.link ? (
-                <Link href={item.link.href} className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-mk-accent hover:text-mk-navy">
+                <Link href={item.link.href} className="mk-link mt-2">
                   {item.link.label} <MkMark name="arrow" className="h-4 w-4" />
                 </Link>
               ) : null}
               {item.title === 'Published thinking' && recent.length > 0 ? (
-                <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+                <ul className="mt-4 divide-y divide-mk-line border-y border-mk-line">
                   {recent.map((insight) => (
                     <li key={insight.slug}>
                       <Link
@@ -76,7 +69,7 @@ export default function ProofSection({ insights }: { insights: WebsiteInsight[] 
                         className="group flex min-h-12 items-start justify-between gap-3 py-3 text-sm font-medium leading-6 text-mk-navy hover:text-mk-accent"
                       >
                         <span>{insight.title.replace(/:\s*$/, '')}</span>
-                        <MkMark name="arrowOut" className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-mk-accent" />
+                        <MkMark name="arrowOut" className="mt-1 h-4 w-4 shrink-0 text-mk-muted group-hover:text-mk-accent" />
                       </Link>
                     </li>
                   ))}
@@ -88,12 +81,12 @@ export default function ProofSection({ insights }: { insights: WebsiteInsight[] 
 
         {ENGAGEMENT_EXAMPLES.length > 0 ? (
           <div className="mt-14">
-            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Selected engagements</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-mk-muted">Selected engagements</h3>
             <div className="mt-5 grid gap-5 lg:grid-cols-2">
               {ENGAGEMENT_EXAMPLES.map((example) => (
-                <article key={`${example.client}-${example.challenge}`} className="rounded-brand border border-slate-200 p-6">
+                <article key={`${example.client}-${example.challenge}`} className="rounded-brand border border-mk-line p-6">
                   <p className="text-sm font-semibold text-mk-accent">{example.client}</p>
-                  <dl className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
+                  <dl className="mt-4 space-y-3 text-sm leading-6 text-mk-muted">
                     <div><dt className="font-semibold text-mk-navy">Challenge</dt><dd>{example.challenge}</dd></div>
                     <div><dt className="font-semibold text-mk-navy">What MK did</dt><dd>{example.work}</dd></div>
                     <div><dt className="font-semibold text-mk-navy">Outcome</dt><dd>{example.outcome}</dd></div>
@@ -107,13 +100,12 @@ export default function ProofSection({ insights }: { insights: WebsiteInsight[] 
         {APPROVED_ASSOCIATIONS.length > 0 ? (
           <ul className="mt-12 flex flex-wrap gap-3">
             {APPROVED_ASSOCIATIONS.map((association) => (
-              <li key={association.name} className="rounded-brand border border-slate-200 px-4 py-2 text-sm text-slate-600">
+              <li key={association.name} className="rounded-brand border border-mk-line px-4 py-2 text-sm text-mk-muted">
                 <span className="font-semibold text-mk-navy">{association.name}</span> {association.description}
               </li>
             ))}
           </ul>
         ) : null}
-      </div>
-    </section>
+    </Sheet>
   );
 }

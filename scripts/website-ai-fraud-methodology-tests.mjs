@@ -81,7 +81,7 @@ check('the public methodology statement keeps its two load-bearing sentences', (
   assert.doesNotMatch(methodology, /Expert-designed\. Deterministic at the core\./);
   assert.match(methodology, /not decided by generative AI/);
   assert.match(methodologyComponent, /AI does not determine your assessment result/);
-  assert.match(methodologyComponent, /operates downstream of the validated assessment logic/);
+  assert.match(methodologyComponent.replace(/\s+/g, ' '), /operates downstream of the validated assessment logic/);
   assert.doesNotMatch(methodology, /no AI is used anywhere|does not use AI at all/i);
 });
 

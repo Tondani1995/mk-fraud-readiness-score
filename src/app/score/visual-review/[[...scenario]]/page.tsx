@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { AdaptiveAssessmentExperience } from '@/components/adaptive/AdaptiveAssessmentExperience';
+import { AssessmentIntro } from '@/components/adaptive/AssessmentIntro';
 import { OrderJourney } from '@/components/commercial/OrderJourney';
 import { ResultChrome, ResultFooter } from '@/components/layout/ResultChrome';
 import { SnapshotResult } from '@/components/assessment/SnapshotResult';
@@ -124,12 +125,8 @@ function AdaptiveReview({ variant }: { variant: AdaptiveVisualReviewVariant }) {
   const title = `Adaptive · ${variant === 'review' ? 'ready to submit' : variant === 'submitted' ? 'submitted / completion' : variant}`;
   return (
     <ReviewFrame kind={`adaptive-${variant}`} title={title}>
-      <SectionShell className="w-full py-8 md:py-12">
-        <PageHeader
-          eyebrow="FRAUD READINESS ASSESSMENT"
-          title="Complete your tailored readiness assessment"
-          description="Preview fixture state only. Scope, applicability, progress and completion are rendered by the candidate adaptive engine and customer component."
-        />
+      <SectionShell className="w-full pb-16 pt-6 md:pt-8">
+        <AssessmentIntro />
         <AdaptiveAssessmentExperience
           assessmentReference={VISUAL_REVIEW_ASSESSMENT_REFERENCE}
           token="visual-review-token"

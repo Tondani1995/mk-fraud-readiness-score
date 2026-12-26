@@ -2,7 +2,8 @@
 
 import { SnapshotManagementView } from '@/components/clarity/SnapshotManagementView';
 import { SnapshotExecutive } from '@/components/clarity/SnapshotExecutive';
-import workspace from '@/components/clarity/SnapshotWorkspace.module.css';
+import styles from '@/components/clarity/Snapshot.module.css';
+import { MkMark } from '@/components/website/marks/MkMark';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ProductChoice } from '@/components/products/ProductChoice';
@@ -88,8 +89,6 @@ export function SnapshotResult({
   return (
     <>
       <SectionRail />
-      <div className={workspace.workspace} data-snapshot-workspace>
-      <div className={workspace.positionColumn}>
       <VerdictHero
         snapshot={snapshot}
         narrative={narrative}
@@ -98,55 +97,50 @@ export function SnapshotResult({
         insights={commercialInsights}
       />
 
-      <section aria-label="Assessment coverage figures" className="border-b border-mk-line bg-mk-surface">
-        <div className="mx-auto grid max-w-[1120px] grid-cols-2 md:grid-cols-4">
-          {facts.map((fact, index) => (
-            <div
-              key={fact.label}
-              className={`px-[18px] py-3 md:px-5 ${index % 2 === 1 ? '' : 'border-r border-mk-line'} ${index < 2 ? 'border-b md:border-b-0' : ''} border-mk-line md:border-r md:last:border-r-0`}
-            >
-              <p className="text-[12px] uppercase tracking-[0.12em] text-mk-muted">{fact.label}</p>
-              <p className="mt-1 text-lg font-semibold tabular-nums text-mk-navy">{fact.value}</p>
+      <section aria-label="Assessment coverage figures" className="border-b border-mk-rule bg-mk-field">
+        <dl className={`mk-frame ${styles.facts}`}>
+          {facts.map((fact) => (
+            <div key={fact.label} className="flex flex-col-reverse justify-end border-l border-mk-muted/50 pl-4">
+              <dt className="text-[0.9375rem] text-mk-muted">{fact.label}</dt>
+              <dd className="text-2xl tabular-nums">{fact.value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
-      </div>
       <SnapshotManagementView snapshot={snapshot} insights={commercialInsights} />
-      </div>
 
-      <details className="snapshot-explainers">
-        <summary>How to read the result and assessment scope</summary>
-        {snapshot.adaptiveMetrics && <p>Assessment coverage counts answered applicable controls. Known responses and responses answered “I do not know” are measured by their share of applicable control weight. The recorded domain percentage has a different denominator, explained in the coverage definitions.</p>}
+      <div className="border-t border-mk-rule bg-white">
+      <details className="mk-frame mk-disclosure">
+        <summary className="!min-h-[4.5rem] text-lg">How to read the result and assessment scope</summary>
+        {snapshot.adaptiveMetrics && <p className="max-w-[80ch] pb-2 text-base leading-relaxed text-mk-muted">Assessment coverage counts answered applicable controls. Known responses and responses answered “I do not know” are measured by their share of applicable control weight. The recorded domain percentage has a different denominator, explained in the coverage definitions.</p>}
         <TrackedSection
           snapshot={snapshot}
           snapshotUrl={snapshotUrl}
           eventType="executive_summary_viewed"
           sourceSection="result_meaning"
           id="meaning"
-          className="scroll-mt-28 border-b border-mk-line bg-mk-paper"
+          className="scroll-mt-28"
         >
-          <div className="mx-auto grid max-w-[1120px] gap-8 px-[18px] py-12 md:grid-cols-12 md:px-6 md:py-16">
-            <div className="md:col-span-7">
-              <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">What this means</p>
-              <h2 className="mt-2.5 max-w-[22ch] text-[22px] font-semibold leading-tight tracking-normal text-mk-navy md:text-[28px]">
+          <div className="grid gap-8 border-t border-mk-rule py-10 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16 lg:py-14">
+            <div>
+              <p className="mk-label">What this means</p>
+              <h2 className="mt-2 max-w-[26ch] text-[1.625rem] !font-normal leading-tight">
                 {meaningHeading(snapshot)}
               </h2>
-              <p className="mt-4 max-w-[62ch] text-[15px] leading-7 text-mk-slate md:text-base">
+              <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-mk-muted">
                 {snapshot.capApplied
                   ? `The recorded score corresponds to ${snapshot.calculatedMaturity}; maturity rules lowered the band to ${snapshot.finalMaturity}. The cap changes the maturity band, not the numeric score. Review the recorded critical-control gaps and domain results before relying on the overall position.`
                   : commercialInsights.riskImplication}
               </p>
-              <div aria-hidden="true" className="mt-6 h-px w-[120px] bg-mk-accent/40" />
               {fairness ? (
-                <p className="mt-3 max-w-[62ch] text-sm leading-6 text-mk-muted">{fairness}</p>
+                <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-mk-muted">{fairness}</p>
               ) : null}
               {limitationReasons.length > 0 ? (
-                <div className="mt-5 border-l-2 border-mk-accent/60 pl-4">
-                  <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-accent">
+                <div className="mt-6 border-l-[3px] border-mk-navy pl-5">
+                  <p className="mk-label">
                     Limits on this result
                   </p>
-                  <ul className="mt-2 flex flex-col gap-1 text-sm leading-6 text-mk-muted">
+                  <ul className="mt-1.5 flex flex-col gap-1 text-base leading-relaxed">
                     {limitationReasons.map((reason) => (
                       <li key={reason}>{reason}</li>
                     ))}
@@ -154,13 +148,13 @@ export function SnapshotResult({
                 </div>
               ) : null}
               {snapshot.capReason && capEffect === 'no_band_change' ? (
-                <p className="mt-4 max-w-[62ch] text-sm leading-6 text-mk-muted">
+                <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-mk-muted">
                   A maturity rule was evaluated but did not lower the recorded band: {snapshot.capReason}
                 </p>
               ) : null}
             </div>
-            <div className="md:col-span-5 md:col-start-9">
-              <dl className="border border-mk-line">
+            <div>
+              <dl className="border-y border-mk-rule">
                 {snapshot.capApplied && snapshot.calculatedMaturity ? (
                   <>
                     <CountRow label="Calculated" value={snapshot.calculatedMaturity} />
@@ -170,7 +164,7 @@ export function SnapshotResult({
                 <CountRow label="Critical-control gaps" value={String(snapshot.criticalGapCount)} />
                 <CountRow label="Major gaps" value={String(snapshot.majorGapCount)} last />
               </dl>
-              <p className="mt-3 text-xs leading-6 text-mk-muted">
+              <p className="mt-3 text-sm leading-relaxed text-mk-muted">
                 A control can carry both gap classifications. These counts must not be added into a unique
                 total.
               </p>
@@ -178,13 +172,13 @@ export function SnapshotResult({
           </div>
         </TrackedSection>
 
-        <section id="covers" className="scroll-mt-28 border-b border-mk-line bg-mk-paper">
-          <div className="mx-auto max-w-[1120px] px-[18px] py-12 md:px-6 md:py-16">
-            <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">What this Snapshot covers</p>
-            <h2 className="mt-2.5 max-w-[26ch] text-[22px] font-semibold leading-tight tracking-normal text-mk-navy md:text-[28px]">
+        <section id="covers" className="scroll-mt-28">
+          <div className="border-t border-mk-rule py-10 lg:py-14">
+            <p className="mk-label">What this Snapshot covers</p>
+            <h2 className="mt-2 max-w-[38ch] text-[1.625rem] !font-normal leading-tight">
               {INVENTORY_HEADING}
             </h2>
-            <p className="mt-4 max-w-[64ch] text-[15px] leading-7 text-mk-slate">
+            <p className="mt-4 max-w-[72ch] text-base leading-relaxed text-mk-muted">
               {inventoryBody(inventory)}
             </p>
 
@@ -196,13 +190,13 @@ export function SnapshotResult({
                     <tr>
                       <th
                         scope="col"
-                        className="border-y border-mk-line py-2.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted"
+                        className="mk-label border-b border-mk-navy py-2.5"
                       >
                         {INVENTORY_TABLE_LABEL}
                       </th>
                       <th
                         scope="col"
-                        className="border-y border-mk-line py-2.5 text-right text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-muted"
+                        className="mk-label border-b border-mk-navy py-2.5 text-right"
                       >
                         Gaps
                       </th>
@@ -213,18 +207,18 @@ export function SnapshotResult({
                       <tr key={row.domainCode}>
                         <th
                           scope="row"
-                          className="border-b border-mk-line py-2.5 pr-4 text-[13px] font-semibold text-mk-navy"
+                          className="border-b border-mk-rule py-3 pr-4 text-base font-normal"
                         >
                           {row.domainName}
                         </th>
-                        <td className="border-b border-mk-line py-2.5 text-right text-[13px] font-semibold tabular-nums text-mk-accent">
+                        <td className="border-b border-mk-rule py-3 text-right text-base tabular-nums">
                           {row.criticalGapCount}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                <p className="mt-3 max-w-[62ch] text-xs leading-6 text-mk-muted">
+                <p className="mt-3 max-w-[64ch] text-sm leading-relaxed text-mk-muted">
                   {inventoryDefinition(inventory)}
                 </p>
               </div>
@@ -232,15 +226,16 @@ export function SnapshotResult({
           </div>
         </section>
       </details>
+      </div>
 
       {pairing ? (
-        <section aria-label="Worth noting" className="border-b border-mk-line bg-mk-surface">
-          <div className="mx-auto max-w-[1120px] px-[18px] py-10 md:px-6 md:py-12">
-            <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">Worth noting</p>
-            <p className="mt-3 max-w-[64ch] text-base leading-8 text-mk-navy">
+        <section aria-label="Worth noting" className="border-t border-mk-rule bg-white">
+          <div className="mk-frame grid gap-3 py-10 lg:grid-cols-[var(--mk-margin)_minmax(0,1fr)] lg:gap-16 lg:py-14">
+            <h2 className="mk-label">Worth noting</h2>
+            <p className="max-w-[62ch] text-lg leading-relaxed">
               Your strongest recorded area,{' '}
-              <strong className="font-semibold">{pairing.strongestDomainName}</strong>, has a higher recorded
-              score than your weakest, <strong className="font-semibold">{pairing.weakestDomainName}</strong>.
+              <strong className="font-medium">{pairing.strongestDomainName}</strong>, has a higher recorded
+              score than your weakest, <strong className="font-medium">{pairing.weakestDomainName}</strong>.
               This is a comparison of recorded scores. The assessment does not establish that these areas are
               operationally adjacent or that one control depends on the other.
             </p>
@@ -255,39 +250,31 @@ export function SnapshotResult({
         visualReview={visualReview}
       />
 
-      <section aria-label="What happens after you order" className="border-b border-mk-line bg-mk-surface">
-        <div className="mx-auto max-w-[1120px] px-[18px] py-12 md:px-6 md:py-14">
-          <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">
-            What happens after you order
-          </p>
-          <ol className="mt-6 grid gap-6 md:grid-cols-4">
+      <section aria-label="What happens after you order" className="bg-white">
+        <div className="mk-frame py-12 md:py-20">
+          <h2 className="text-[1.625rem] !font-normal leading-tight">What happens after you order</h2>
+          <ol className="mt-7 grid border-t border-mk-navy md:grid-cols-4">
             {WHAT_HAPPENS_NEXT.map((step, index) => (
-              <li key={step} className="border-t border-mk-accent/40 pt-3">
-                <span className="text-[12px] font-semibold tabular-nums tracking-[0.12em] text-mk-accent">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <p className="mt-1.5 text-sm leading-6 text-mk-slate">{step}</p>
+              <li key={step} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3 border-mk-rule py-5 max-md:border-b md:block md:border-l md:px-6 md:first:border-l-0 md:first:pl-0">
+                <span className="text-lg tabular-nums">{index + 1}</span>
+                <p className="text-base leading-relaxed text-mk-muted md:mt-2">{step}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-7 max-w-[62ch] text-sm leading-6 text-mk-navy">{ORDER_RELEASE_NOTE}</p>
-        </div>
-      </section>
+          <p className="mt-6 max-w-[72ch] text-base leading-relaxed">{ORDER_RELEASE_NOTE}</p>
 
-      <section id="methodology" className="scroll-mt-28 bg-mk-paper">
-        <div className="mx-auto max-w-[1120px] px-[18px] py-10 md:px-6">
-          <details className="border border-mk-line">
-            <summary className="cursor-pointer list-none px-4 py-3.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2">
-              Methodology, scope and privacy
-            </summary>
-            <div className="flex flex-col gap-3 border-t border-mk-line px-4 py-4">
-              {METHODOLOGY_DISCLOSURE.map((paragraph) => (
-                <p key={paragraph} className="max-w-[68ch] text-sm leading-6 text-mk-muted">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </details>
+          <div id="methodology" className="mt-12 scroll-mt-28">
+            <details className="mk-disclosure border-y border-mk-rule">
+              <summary>Methodology, scope and privacy</summary>
+              <div className="flex max-w-[80ch] flex-col gap-3 pb-5">
+                {METHODOLOGY_DISCLOSURE.map((paragraph) => (
+                  <p key={paragraph} className="text-base leading-relaxed text-mk-muted">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </details>
+          </div>
         </div>
       </section>
 
@@ -323,10 +310,10 @@ function VerdictHero({
 function CountRow({ label, value, last = false }: { label: string; value: string; last?: boolean }) {
   return (
     <div
-      className={`flex items-baseline justify-between gap-4 px-4 py-3 ${last ? '' : 'border-b border-mk-line'}`}
+      className={`flex items-baseline justify-between gap-4 py-3 ${last ? '' : 'border-b border-mk-rule'}`}
     >
-      <dt className="text-[12px] uppercase tracking-[0.12em] text-mk-muted">{label}</dt>
-      <dd className="text-sm font-semibold tabular-nums text-mk-navy">{value}</dd>
+      <dt className="text-[0.9375rem] text-mk-muted">{label}</dt>
+      <dd className="text-base font-medium tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -367,10 +354,10 @@ function SectionRail() {
   return (
     <nav
       aria-label="Result sections"
-      className={`sticky top-0 z-30 hidden border-b border-mk-line bg-mk-paper md:block ${visible ? 'visible' : 'pointer-events-none invisible'}`}
+      className={`fixed inset-x-0 top-0 z-30 hidden border-b border-mk-rule bg-white md:block ${visible ? 'visible' : 'pointer-events-none invisible'}`}
     >
-      <div className="mx-auto flex h-11 max-w-[1120px] items-center justify-between gap-4 px-6">
-        <ul className="flex gap-5 text-[12px] font-medium">
+      <div className="mk-frame flex h-14 items-center justify-between gap-4">
+        <ul className="flex h-full gap-7 text-[0.9375rem]">
           {SECTIONS.map((section) => (
             <li key={section.id}>
               <a
@@ -378,8 +365,8 @@ function SectionRail() {
                 aria-current={active === section.id ? 'true' : undefined}
                 className={
                   active === section.id
-                    ? 'inline-block border-b-2 border-mk-accent pb-1 font-semibold text-mk-navy'
-                    : 'inline-block border-b-2 border-transparent pb-1 text-mk-muted transition hover:text-mk-navy'
+                    ? 'flex h-full items-center border-b-[3px] border-mk-navy pt-[3px] font-medium'
+                    : 'flex h-full items-center border-b-[3px] border-transparent pt-[3px] text-mk-muted hover:text-mk-navy'
                 }
               >
                 {section.label}
@@ -389,9 +376,9 @@ function SectionRail() {
         </ul>
         <a
           href="#next-step"
-          className="whitespace-nowrap text-[12px] font-semibold text-mk-accent hover:underline"
+          className="mk-link whitespace-nowrap"
         >
-          Compare next steps →
+          Compare next steps
         </a>
       </div>
     </nav>
@@ -435,9 +422,9 @@ function MobileActionBar() {
     <div className="fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] md:hidden">
       <a
         href="#next-step"
-        className="flex min-h-14 items-center justify-center bg-mk-navy px-4 text-[13.5px] font-semibold text-white focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+        className="flex min-h-14 items-center justify-center gap-4 border-t border-white bg-mk-navy px-4 text-base font-medium text-white focus-visible:!outline-offset-[-6px] focus-visible:!outline-white"
       >
-        See your next step →
+        See your next step <MkMark name="arrow" className="h-4 w-4 rotate-90" />
       </a>
     </div>
   );

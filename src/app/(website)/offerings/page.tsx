@@ -1,31 +1,47 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { MkIconName } from '@/components/ui/MkIcon';
 import Wrapper from '@/components/website/Wrapper';
+import { PageOpening } from '@/components/website/primitives/PageOpening';
+import { ReadingIndex } from '@/components/website/primitives/ReadingIndex';
 import { COMMERCIAL_CATALOGUE } from '@/lib/commercial/product-catalogue';
 import { SCOPED_OFFERS, displayScopedFee, scopedOfferPath } from '@/lib/commercial/scoped-offer-catalogue';
 export const metadata: Metadata = {title:'Offerings and starting fees',description:'Explore MK Fraud Insights services, defined scopes and indicative fees.',robots:{index:process.env.VERCEL_ENV === 'production',follow:process.env.VERCEL_ENV === 'production'},alternates:{canonical:'/offerings'}};
 const families = Array.from(new Set(SCOPED_OFFERS.map(offer => offer.family)));
+const familyId = (family: string) => family.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const FAMILY_ICONS: readonly (readonly [RegExp, MkIconName])[] = [
+  [/readiness/i, 'snapshot'], [/training|awareness|learning/i, 'culture'], [/intelligence|data|analytic/i, 'network'],
+  [/monitor|detection/i, 'monitor'], [/procure|supplier|third/i, 'thirdParty'], [/strategy|programme|design/i, 'build'],
+  [/assess|review|diagnos/i, 'assess'], [/govern|control/i, 'governance'], [/digital|identity|AI|agent/i, 'digital'],
+];
+const familyIcon = (family: string) => FAMILY_ICONS.find(([pattern]) => pattern.test(family))?.[1] ?? 'document';
+
+function OfferRow({ href, name, fee }: { href: string; name: string; fee: string }) {
+  return <li className="border-t border-mk-rule">
+    <Link href={href} className="mk-row grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
+      <span className="text-lg leading-snug">{name}</span>
+      <span className="text-base text-mk-muted">{fee}</span>
+    </Link>
+  </li>;
+}
+
 export default function OfferingsPage() {
   return <Wrapper><main className="bg-white">
-    <section className="bg-mk-paper border-b border-slate-200"><div className="mk-frame py-12 sm:py-16 lg:py-20">
-      <h1 className="max-w-3xl text-3xl font-semibold text-mk-navy sm:text-4xl">MK Fraud Insights offerings</h1>
-      <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 sm:text-lg">Explore the defined starting scope and VAT-inclusive fees for assessments, advisory and professional services. Scoped engagements remain subject to agreed deliverables, capacity and quotation.</p>
-    </div></section>
-    <div className="mk-frame space-y-12 py-12 sm:py-16">
-    {families.map(family => <section key={family} aria-label={family}>
-      <h2 className="border-b-2 border-mk-navy pb-3 text-2xl font-semibold text-mk-navy">{family}</h2>
-      {family === 'Fraud Readiness' && (['free','essential','comprehensive'] as const).map(tier => {
-        const item=COMMERCIAL_CATALOGUE[tier];
-        return <div key={tier} className="grid gap-2 border-b border-slate-200 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
-          <Link className="font-medium text-mk-navy underline underline-offset-4" href="/fraud-readiness#products">{tier==='free'?'Snapshot':item.label}</Link>
-          <p className="text-slate-700">{tier==='free'?'Free':'R'+((item.priceCents ?? 0)/100).toLocaleString('en-ZA')+' incl. VAT per report'}</p>
-        </div>;
-      })}
-      {SCOPED_OFFERS.filter(offer => offer.family === family).map(offer => <div key={offer.id} className="grid gap-2 border-b border-slate-200 py-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.6fr)]">
-        <Link href={scopedOfferPath(offer)} className="font-medium text-mk-navy underline underline-offset-4">{offer.name}{offer.id.startsWith('a')?' feasibility evaluation':''}</Link>
-        <p className="text-slate-700">{displayScopedFee(offer)}</p>
-      </div>)}
-    </section>)}
-    </div>
+    <PageOpening id="offerings-heading" label="Offerings and fees" icon="organisation" scene="catalogue" title="MK Fraud Insights offerings"
+      intro="Explore the defined starting scope and VAT-inclusive fees for assessments, advisory and professional services. Scoped engagements remain subject to agreed deliverables, capacity and quotation." />
+    <ReadingIndex label="Families" items={families.map(family => ({ id: familyId(family), label: family, icon: familyIcon(family) }))}>
+      <div className="space-y-16 lg:space-y-24">
+        {families.map(family => <section key={family} id={familyId(family)} aria-labelledby={`${familyId(family)}-heading`} className="scroll-mt-28">
+          <h2 id={`${familyId(family)}-heading`} className="mk-heading border-b border-mk-navy pb-5">{family}</h2>
+          <ul className="border-b border-mk-rule">
+            {family === 'Fraud Readiness' && (['free','essential','comprehensive'] as const).map(tier => {
+              const item = COMMERCIAL_CATALOGUE[tier];
+              return <OfferRow key={tier} href="/fraud-readiness#products" name={tier==='free'?'Snapshot':item.label} fee={tier==='free'?'Free':'R'+((item.priceCents ?? 0)/100).toLocaleString('en-ZA')+' incl. VAT per report'} />;
+            })}
+            {SCOPED_OFFERS.filter(offer => offer.family === family).map(offer => <OfferRow key={offer.id} href={scopedOfferPath(offer)} name={offer.name+(offer.id.startsWith('a')?' feasibility evaluation':'')} fee={displayScopedFee(offer)} />)}
+          </ul>
+        </section>)}
+      </div>
+    </ReadingIndex>
   </main></Wrapper>;
 }

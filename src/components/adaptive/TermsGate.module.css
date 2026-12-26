@@ -1,0 +1,44 @@
+.scroller {
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 48rem);
+}
+.summary {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+.cue {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-inline: -1.5rem;
+  padding: 0.625rem 1.5rem;
+  border-top: 1px solid var(--mk-rule);
+  background: #fff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  visibility: hidden;
+}
+.cue[data-more] {
+  visibility: visible;
+}
+@media (min-width: 640px) {
+  .cue {
+    margin-inline: -2.5rem;
+    padding-inline: 2.5rem;
+  }
+}
+@media (max-width: 639px), (max-height: 740px) {
+  .scroller {
+    display: block;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+  .summary {
+    overflow: visible;
+  }
+}

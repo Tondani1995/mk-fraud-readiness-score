@@ -40,6 +40,9 @@ const config: Config = {
           slate: '#475569',
           paper: '#FFFFFF',
           line: '#E2E8F0',
+          // Examined-document system (19 Dec 2026): a stronger rule and one cool field.
+          rule: '#C6D0DB',
+          field: '#EDF1F5',
           muted: '#475569',
           danger: '#9B2C2C',
           success: '#2F6B4F',
@@ -60,9 +63,10 @@ const config: Config = {
         sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
       borderRadius: {
-        brand: '16px',
-        panel: '22px',
-        xl2: '22px',
+        // The brand range is 4 to 8px: controls at 6, panels and cards at 8.
+        brand: '6px',
+        panel: '8px',
+        xl2: '8px',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'

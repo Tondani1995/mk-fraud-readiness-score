@@ -49,12 +49,12 @@ function AccessError({ assessmentRef, reason }: { assessmentRef: string; reason:
   return (
     <ResultChrome assessmentReference={assessmentRef}>
       <section className="mx-auto max-w-[1120px] px-[18px] py-16 md:px-6">
-        <p className="text-[9.5px] uppercase tracking-[0.2em] text-mk-accent">Private result</p>
-        <h1 className="mt-2.5 max-w-[20ch] text-[26px] font-semibold tracking-tight text-mk-navy md:text-[36px]">
+        <p className="mk-label">Private result</p>
+        <h1 className="mt-2.5 max-w-[20ch] mk-heading">
           Private result link required
         </h1>
-        <p className="mt-4 max-w-[60ch] text-base leading-7 text-mk-slate">{accessMessage(reason)}</p>
-        <p className="mt-6 text-[11px] uppercase tracking-[0.14em] text-mk-muted">Assessment reference · {assessmentRef}</p>
+        <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-mk-muted">{accessMessage(reason)}</p>
+        <p className="mt-6 mk-label">Assessment reference · {assessmentRef}</p>
       </section>
       <ResultFooter assessmentReference={assessmentRef} />
     </ResultChrome>
@@ -122,7 +122,7 @@ export default async function SnapshotShellPage(props: SnapshotPageProps) {
     <ResultChrome assessmentReference={snapshot.assessmentReference} resultUrl={publicSnapshotUrl}>
       {previousMethod ? (
         <section className="mx-auto max-w-[1120px] px-[18px] pt-8 md:px-6" data-previous-method-notice>
-          <p className="border-l-2 border-mk-line bg-mk-surface px-5 py-4 text-sm leading-6 text-mk-slate">{PREVIOUS_METHOD_NOTICE}</p>
+          <p className="border-l-2 border-mk-rule bg-mk-surface px-5 py-4 text-base leading-relaxed text-mk-muted">{PREVIOUS_METHOD_NOTICE}</p>
         </section>
       ) : null}
       <SnapshotResult

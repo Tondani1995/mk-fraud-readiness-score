@@ -3,7 +3,11 @@ import Link from 'next/link';
 import Wrapper from '@/components/website/Wrapper';
 import MethodologyTrust from '@/components/website/MethodologyTrust';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
-import { Eyebrow } from '@/components/website/primitives/Eyebrow';
+import { ClosingPanel } from '@/components/website/primitives/ClosingPanel';
+import { PageOpening } from '@/components/website/primitives/PageOpening';
+import { Sheet } from '@/components/website/primitives/Sheet';
+import { Scene } from '@/components/website/scenes/Scene';
+import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
 import {
   AI_FRAUD_EVIDENCE,
   AI_FRAUD_SOURCES,
@@ -13,72 +17,84 @@ import {
   sourceById
 } from '@/lib/website/ai-fraud';
 
+/** The business object each method reaches. */
+const VECTOR_ICONS: Record<string, MkIconName> = {
+  impersonation: 'people',
+  'synthetic-identity': 'digital',
+  documents: 'document',
+  phishing: 'attention',
+  'business-impersonation': 'organisation',
+  'supplier-payment': 'payment',
+  'scaled-campaigns': 'network',
+  agentic: 'response'
+};
+const CONDITION_ICONS: readonly MkIconName[] = ['controls', 'identification', 'detection', 'people', 'response', 'monitor'];
+
 const capabilityResponse = [
   {
     name: 'Assess',
+    scene: 'assess',
     href: '/services#assess',
     body: 'Establish where AI-enabled methods could reach your organisation, which decisions currently depend on recognising a person or a document, and where that leaves you exposed.'
   },
   {
     name: 'Build',
+    scene: 'build',
     href: '/services#build',
     body: 'Design verification, authorisation and escalation that hold when identity, voice and evidence can be fabricated, and place accountability for those controls with named owners.'
   },
   {
     name: 'Enable',
+    scene: 'enable',
     href: '/services#enable',
     body: 'Prepare frontline staff, managers and executives to act on the possibility that what they are seeing or hearing was generated, and to confirm before they commit the organisation.'
   },
   {
     name: 'Monitor',
+    scene: 'monitor',
     href: '/services#monitor',
     body: 'Interpret developments in AI-enabled fraud as they occur and translate them into specific changes to your controls, systems, people and customer journeys.'
   }
-];
+] as const;
 
 export default function AiFraudReadinessPage() {
   return (
     <Wrapper>
       <main className="bg-white">
-        <section className="relative overflow-hidden bg-mk-navy text-white" aria-labelledby="ai-fraud-heading">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 "
-          />
-          <div className="mk-frame relative pb-12 pt-10 sm:pb-16 sm:pt-14 lg:py-24">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-paper">AI-enabled fraud</p>
-            <h1
-              id="ai-fraud-heading"
-              className="mt-4 max-w-[19ch] text-[2.1rem] font-semibold leading-[1.08] tracking-normal sm:text-5xl lg:text-[3.6rem]"
-            >
-              How prepared is your organisation for AI-enabled fraud?
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-white/78 sm:text-lg sm:leading-8">
+        <PageOpening
+          id="ai-fraud-heading"
+          label="AI-enabled fraud"
+          icon="digital"
+          scene="likeness"
+          title="How prepared is your organisation for AI-enabled fraud?"
+          intro={
+            <p>
               Fraud has not changed its purpose. What has changed is that a familiar voice, a recognisable face, a
               professional email and a convincing document can all be generated. Controls that quietly depend on a person
               recognising something as genuine are the ones most exposed.
             </p>
-            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-              <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk_about_ai_fraud" placement="ai_fraud_hero">
+          }
+        >
+          <div className="mt-8 flex flex-wrap gap-3">
+            <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk_about_ai_fraud" placement="ai_fraud_hero">
                 Speak to MK about AI fraud
               </CtaLink>
               <CtaLink href="/fraud-readiness" variant="secondaryOnDark" ctaName="explore_fraud_readiness" placement="ai_fraud_hero">
                 Explore Fraud Readiness
               </CtaLink>
-            </div>
           </div>
-        </section>
+        </PageOpening>
 
-        <section className="border-b border-slate-200 bg-mk-paper" aria-label="Published evidence on AI-enabled fraud">
-          <div className="mk-frame py-10 sm:py-12">
+        <section className="bg-mk-field" aria-label="Published evidence on AI-enabled fraud">
+          <div className="mk-frame py-12 lg:py-16">
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
               {AI_FRAUD_EVIDENCE.map((point) => {
                 const source = sourceById(point.sourceId);
                 return (
-                  <li key={point.figure + point.sourceId} className="border-t-2 border-mk-accent pt-4">
-                    <p className="text-3xl font-semibold tracking-normal text-mk-navy">{point.figure}</p>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">{point.statement}</p>
-                    <p className="mt-2 text-xs text-slate-500">
+                  <li key={point.figure + point.sourceId} className="border-t border-mk-navy pt-5">
+                    <p className="text-[2.75rem] leading-none tabular-nums text-mk-navy">{point.figure}</p>
+                    <p className="mt-2 text-base leading-relaxed text-mk-muted">{point.statement}</p>
+                    <p className="mt-2 text-xs text-mk-muted">
                       {source.publisher}, {source.published}
                     </p>
                   </li>
@@ -88,18 +104,12 @@ export default function AiFraudReadinessPage() {
           </div>
         </section>
 
-        <section className="bg-white" aria-labelledby="ai-changes-heading">
-          <div className="mk-frame grid gap-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-24">
-            <div>
-              <Eyebrow>What AI changes</Eyebrow>
-              <h2
-                id="ai-changes-heading"
-                className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl"
-              >
-                The familiar signals of trust are weakening.
-              </h2>
-            </div>
-            <div className="space-y-4 text-base leading-7 text-slate-600">
+        <Sheet label="What AI changes" icon="unknown" labelledBy="ai-changes-heading">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+            <h2 id="ai-changes-heading" className="mk-heading max-w-[16ch] lg:sticky lg:top-32 lg:self-start">
+              The familiar signals of trust are weakening.
+            </h2>
+            <div className="space-y-5 text-base leading-[1.75] text-mk-muted sm:text-lg">
               <p>
                 AI-enabled fraud is fraud strengthened by artificial intelligence, used to automate the work, scale it
                 across many targets, personalise each attempt, fabricate identities, media and documents, or run parts of
@@ -126,52 +136,36 @@ export default function AiFraudReadinessPage() {
               </p>
             </div>
           </div>
-        </section>
+        </Sheet>
 
-        <section className="border-t border-slate-200 bg-mk-paper" aria-labelledby="ai-vectors-heading">
-          <div className="mk-frame py-12 sm:py-16 lg:py-24">
-            <div className="max-w-2xl">
-              <Eyebrow>Where it shows up</Eyebrow>
-              <h2
-                id="ai-vectors-heading"
-                className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl"
-              >
-                The methods that reach ordinary business processes.
-              </h2>
-              <p className="mt-4 text-base leading-7 text-slate-600">
-                These are not exotic scenarios. Each one lands in a process most organisations already run, usually where
+        <Sheet label="Where it shows up" icon="network" tone="field" labelledBy="ai-vectors-heading">
+          <h2 id="ai-vectors-heading" className="mk-heading max-w-[20ch]">
+            The methods that reach ordinary business processes.
+          </h2>
+          <p className="mk-lede mt-6">
+            These are not exotic scenarios. Each one lands in a process most organisations already run, usually where
                 a person is expected to make a judgement quickly.
-              </p>
-            </div>
+          </p>
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-14">
+            {AI_FRAUD_VECTORS.map((vector) => (
+              <li key={vector.id} className="flex flex-col border border-mk-rule bg-white p-6 lg:p-8">
+                <MkIcon name={VECTOR_ICONS[vector.id] ?? 'document'} className="mk-icon-lg" />
+                <h3 className="mt-6 text-2xl leading-snug">{vector.name}</h3>
+                <p className="mt-3 flex-1 text-base leading-relaxed text-mk-muted">{vector.description}</p>
+                <p className="mt-5 border-t border-mk-rule pt-4 text-base leading-relaxed">
+                  <span className="mk-label block">Typically lands in</span> {vector.whereItLands}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
 
-            <ul className="mt-8 divide-y divide-slate-200 border-y border-slate-200 lg:mt-12">
-              {AI_FRAUD_VECTORS.map((vector) => (
-                <li key={vector.id} className="grid gap-2 py-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.4fr)] lg:gap-12 lg:py-6">
-                  <h3 className="text-lg font-semibold leading-snug text-mk-navy">{vector.name}</h3>
-                  <div>
-                    <p className="text-[15px] leading-7 text-slate-600">{vector.description}</p>
-                    <p className="mt-2 text-xs uppercase tracking-[0.12em] text-slate-500">
-                      Typically lands in: <span className="normal-case tracking-normal text-slate-600">{vector.whereItLands}</span>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="bg-white" aria-labelledby="ai-governance-heading">
-          <div className="mk-frame grid gap-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-24">
-            <div>
-              <Eyebrow>Where it belongs</Eyebrow>
-              <h2
-                id="ai-governance-heading"
-                className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl"
-              >
-                A governance and control-design problem, not only a cybersecurity one.
-              </h2>
-            </div>
-            <div className="space-y-4 text-base leading-7 text-slate-600">
+        <Sheet label="Where it belongs" icon="governance" labelledBy="ai-governance-heading">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+            <h2 id="ai-governance-heading" className="mk-heading max-w-[16ch] lg:sticky lg:top-32 lg:self-start">
+              A governance and control-design problem, not only a cybersecurity one.
+            </h2>
+            <div className="space-y-5 text-base leading-[1.75] text-mk-muted sm:text-lg">
               <p>
                 It is tempting to hand AI-enabled fraud to the security function, because the tooling is technical. That
                 reading misplaces the risk. In most of these cases nothing is hacked. An authorised person is persuaded to
@@ -192,91 +186,72 @@ export default function AiFraudReadinessPage() {
               </p>
             </div>
           </div>
-        </section>
+        </Sheet>
 
-        <section className="border-t border-slate-200 bg-mk-paper" aria-labelledby="ai-readiness-heading">
-          <div className="mk-frame py-12 sm:py-16 lg:py-24">
-            <div className="max-w-2xl">
-              <Eyebrow>What readiness looks like</Eyebrow>
-              <h2
-                id="ai-readiness-heading"
-                className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl"
-              >
-                Six conditions a ready organisation can demonstrate.
-              </h2>
-            </div>
-            <div className="mt-8 grid gap-x-12 gap-y-8 lg:mt-12 lg:grid-cols-2">
-              {AI_READINESS_CONDITIONS.map((condition) => (
-                <article key={condition.title} className="border-t-2 border-mk-accent pt-4">
-                  <h3 className="text-lg font-semibold leading-snug text-mk-navy">{condition.title}</h3>
-                  <p className="mt-2 text-[15px] leading-7 text-slate-600">{condition.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Sheet label="What readiness looks like" icon="recorded" tone="field" labelledBy="ai-readiness-heading">
+          <h2 id="ai-readiness-heading" className="mk-heading max-w-[18ch]">
+            Six conditions a ready organisation can demonstrate.
+          </h2>
+          <ul className="mt-10 grid gap-x-12 lg:mt-14 lg:grid-cols-2">
+            {AI_READINESS_CONDITIONS.map((condition, index) => (
+              <li key={condition.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-6 border-t border-mk-rule py-8">
+                <MkIcon name={CONDITION_ICONS[index] ?? 'document'} className="mk-icon-lg" />
+                <div>
+                  <h3 className="text-xl leading-snug">{condition.title}</h3>
+                  <p className="mt-2 text-base leading-relaxed text-mk-muted">{condition.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
 
-        <section className="bg-white" aria-labelledby="ai-mk-heading">
-          <div className="mk-frame py-12 sm:py-16 lg:py-24">
-            <div className="max-w-2xl">
-              <Eyebrow>How MK helps</Eyebrow>
-              <h2 id="ai-mk-heading" className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl">
-                AI-enabled fraud runs through the same four capabilities.
-              </h2>
-              <p className="mt-4 text-base leading-7 text-slate-600">
-                MK does not treat this as a separate practice. It is an evolving fraud-risk vector, addressed through the
+        <Sheet label="How MK helps" icon="organisation" labelledBy="ai-mk-heading">
+          <h2 id="ai-mk-heading" className="mk-heading max-w-[20ch]">
+            AI-enabled fraud runs through the same four capabilities.
+          </h2>
+          <p className="mk-lede mt-6">
+            MK does not treat this as a separate practice. It is an evolving fraud-risk vector, addressed through the
                 way MK already works.
-              </p>
-            </div>
-            <ul className="mt-8 grid gap-px overflow-hidden rounded-brand border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:mt-12 lg:grid-cols-4">
-              {capabilityResponse.map((item) => (
-                <li key={item.name} className="bg-white">
-                  <Link
-                    href={item.href}
-                    className="group flex h-full flex-col p-5 transition-colors hover:bg-mk-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-mk-accent lg:p-7"
-                  >
-                    <h3 className="text-2xl font-semibold tracking-normal text-mk-navy">{item.name}</h3>
-                    <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">{item.body}</p>
-                    <span className="mt-4 inline-flex min-h-6 items-center gap-1.5 text-sm font-semibold text-mk-navy">
-                      About {item.name.toLowerCase()}
-                      <MkMark name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+          </p>
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:mt-14">
+            {capabilityResponse.map((item) => (
+              <li key={item.name}>
+                <Link href={item.href} className="mk-row flex h-full flex-col border border-mk-rule bg-white p-6 lg:p-8">
+                  <Scene name={item.scene} className="h-44 lg:h-52" />
+                  <h3 className="mt-6 text-[1.75rem] leading-tight">{item.name}</h3>
+                  <p className="mt-3 flex-1 text-base leading-relaxed text-mk-muted">{item.body}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 text-base font-medium">
+                    About {item.name.toLowerCase()}
+                    <MkMark name="arrow" className="h-4 w-4" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
 
-        <section className="border-t border-slate-200 bg-mk-paper" aria-labelledby="ai-instrument-heading">
-          <div className="mk-frame grid gap-8 py-12 sm:py-16 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16 lg:py-24">
+        <Sheet label="Where Fraud Readiness fits" icon="snapshot" tone="field" labelledBy="ai-instrument-heading">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
             <div>
-              <Eyebrow>Where Fraud Readiness fits</Eyebrow>
-              <h2
-                id="ai-instrument-heading"
-                className="mt-4 text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl"
-              >
+              <h2 id="ai-instrument-heading" className="mk-heading max-w-[14ch]">
                 What the assessment covers today.
               </h2>
-              <p className="mt-4 text-base leading-7 text-slate-600">
+              <p className="mk-lede mt-6">
                 We would rather be precise about this than imply more than the instrument currently does.
               </p>
             </div>
             <div>
-              <p className="text-base leading-7 text-slate-600">
+              <p className="text-base leading-relaxed text-mk-muted">
                 The Fraud Readiness Assessment examines the control environment that AI-enabled fraud has to pass through.
                 Its digital and identity domain covers:
               </p>
-              <ul className="mt-4 space-y-2.5">
+              <ul className="mt-5 border-b border-mk-rule">
                 {FRAUD_READINESS_AI_COVERAGE.coveredToday.map((item) => (
-                  <li key={item} className="flex gap-3 text-[15px] leading-6 text-mk-navy">
-                    <span aria-hidden="true" className="mt-[0.6rem] h-1.5 w-1.5 shrink-0 rounded-brand bg-mk-accent" />
-                    <span>{item}</span>
-                  </li>
+                  <li key={item} className="border-t border-mk-rule py-3.5 text-base leading-relaxed">{item}</li>
                 ))}
               </ul>
               {!FRAUD_READINESS_AI_COVERAGE.explicitAiQuestions ? (
-                <p className="mt-5 rounded-brand border border-slate-200 bg-white p-5 text-[15px] leading-7 text-slate-600">
+                <p className="mt-5 border border-mk-rule bg-white p-5 text-base leading-relaxed text-mk-muted">
                   The current questionnaire does not yet ask about deepfakes, voice cloning or synthetic identities by
                   name, so it should not be read as a comprehensive test of those specific exposures.{' '}
                   {FRAUD_READINESS_AI_COVERAGE.plannedExpansion} AI-specific exposure is examined directly in an advisory
@@ -293,54 +268,46 @@ export default function AiFraudReadinessPage() {
               </div>
             </div>
           </div>
-        </section>
+        </Sheet>
 
         <MethodologyTrust tone="dark" />
 
-        <section className="border-t border-slate-200 bg-white" aria-labelledby="ai-sources-heading">
-          <div className="mk-frame py-12 sm:py-16 lg:py-20">
-            <h2 id="ai-sources-heading" className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">
-              Sources
-            </h2>
-            <ul className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+        <Sheet label="Sources" icon="document" labelledBy="ai-sources-heading">
+          <h2 id="ai-sources-heading" className="mk-heading">
+            Sources
+          </h2>
+            <ul className="mt-8 divide-y divide-mk-rule border-y border-mk-rule">
               {AI_FRAUD_SOURCES.map((source) => (
                 <li key={source.id}>
                   <a
                     href={source.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex min-h-12 items-start justify-between gap-4 py-3 text-[15px] leading-6 text-mk-navy hover:text-mk-accent"
+                    className="group flex min-h-12 items-start justify-between gap-4 py-3 text-base leading-relaxed text-mk-navy hover:text-mk-accent"
                   >
                     <span>
-                      <span className="font-semibold">{source.publisher}</span>, {source.title}, {source.published}
+                      <span className="font-medium">{source.publisher}</span>, {source.title}, {source.published}
                     </span>
-                    <MkMark name="arrowOut" className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-mk-accent" />
+                    <MkMark name="arrowOut" className="mt-1 h-4 w-4 shrink-0 group-hover:text-mk-accent" />
                   </a>
                 </li>
               ))}
             </ul>
+        </Sheet>
 
-            <div className="mt-10 rounded-panel bg-mk-navy px-4 py-8 text-white min-[360px]:px-5 sm:px-10 sm:py-10 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:px-14">
-              <div className="max-w-xl">
-                <h2 className="text-2xl font-semibold leading-tight tracking-normal sm:text-3xl">
-                  Test whether your controls still hold.
-                </h2>
-                <p className="mt-3 text-base leading-7 text-white/75">
-                  Speak to MK about the AI-enabled exposure specific to your organisation, or use the Fraud Readiness
-                  Assessment to understand your core fraud readiness first.
-                </p>
-              </div>
-              <div className="mt-6 grid gap-3 sm:mt-8 sm:flex sm:flex-wrap lg:mt-0 lg:shrink-0">
-                <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk_about_ai_fraud" placement="ai_fraud_closing">
+        <ClosingPanel
+          id="ai-closing-heading"
+          title="Test whether your controls still hold."
+          body="Speak to MK about the AI-enabled exposure specific to your organisation, or use the Fraud Readiness Assessment to understand your core fraud readiness first."
+          placement="ai_fraud_closing"
+        >
+          <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk_about_ai_fraud" placement="ai_fraud_closing">
                   Speak to MK about AI fraud
                 </CtaLink>
                 <CtaLink href="/score/start" variant="secondaryOnDark" ctaName="assess_core_fraud_readiness" placement="ai_fraud_closing">
                   Assess your core fraud readiness
                 </CtaLink>
-              </div>
-            </div>
-          </div>
-        </section>
+        </ClosingPanel>
       </main>
     </Wrapper>
   );

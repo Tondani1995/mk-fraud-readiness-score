@@ -366,7 +366,7 @@ export default function NewInsightPage() {
                                                     type="button"
                                                     onClick={() => void onSubmit("published")}
                                                     disabled={submitting || !canSubmit}
-                                                    className="h-12 rounded-brand bg-mk-navy px-6 text-white hover:opacity-95"
+                                                    className="on-navy h-12 rounded-brand bg-mk-navy px-6 text-white hover:opacity-95"
                                                 >
                                                     {submitting && submitTarget === "published" ? (
                                                         <>

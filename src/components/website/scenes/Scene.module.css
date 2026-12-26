@@ -1,0 +1,185 @@
+.scene {
+  --ink: var(--mk-navy);
+  --face: #fff;
+  --left: #e3eaf0;
+  --right: #f3f6f9;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+:global(.on-navy) .scene {
+  --ink: rgb(255 255 255 / 0.86);
+  --face: #0e2344;
+  --left: #061634;
+  --right: #0a1c3b;
+}
+.scene :is(path, ellipse, circle) {
+  stroke: var(--ink);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.top,
+.head {
+  fill: var(--face);
+}
+.left {
+  fill: var(--left);
+}
+.right {
+  fill: var(--right);
+}
+/* Objects take a light wash of the colour they have on the lit model. */
+.solid[data-wash] { --wash: #c2a47e; }
+.solid[data-wash='wood'] { --wash: #82634c; }
+.solid[data-wash='lawn'] { --wash: #a3b482; }
+.solid[data-wash='sand'] { --wash: #dccdb2; }
+.solid[data-wash='card'] { --wash: #c6a983; }
+.solid[data-wash='brick'] { --wash: #b48a74; }
+.solid[data-wash='gold'] { --wash: #cfa75a; }
+.solid[data-wash='denim'] { --wash: #4d7296; }
+.solid[data-wash='ochre'] { --wash: #c29a58; }
+.solid[data-wash='olive'] { --wash: #69775a; }
+.solid[data-wash] .top { fill: color-mix(in srgb, var(--wash) 38%, var(--face)); }
+.solid[data-wash] .left { fill: color-mix(in srgb, var(--wash) 52%, var(--left)); }
+.solid[data-wash] .right { fill: color-mix(in srgb, var(--wash) 44%, var(--right)); }
+.solid[data-on] .top,
+.solid[data-lit] .left,
+.head[data-on],
+.mark {
+  fill: var(--mk-mark);
+}
+.solid[data-danger] > * {
+  fill: var(--mk-danger);
+}
+:global(.on-navy) .solid[data-on] > * {
+  stroke: #fff;
+}
+.scene .mark {
+  stroke: none;
+}
+:is(.solid, .head)[data-dim] {
+  opacity: 0.42;
+}
+:global(.on-navy) :is(.solid, .head)[data-dim] {
+  opacity: 0.6;
+}
+.scene .line {
+  fill: none;
+}
+.scene .faint {
+  fill: none;
+  stroke-opacity: 0.32;
+}
+.scene .dashed {
+  fill: none;
+  stroke-dasharray: 5 5;
+}
+.scene [data-likeness] > * {
+  fill: none;
+  stroke-dasharray: 3 4;
+}
+.scene .route path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+:global(.on-navy) .scene .route path {
+  stroke: var(--mk-mark);
+}
+.scene .route circle {
+  fill: var(--mk-mark);
+  stroke: var(--ink);
+}
+
+/* A model: the served line drawing, the lit canvas that replaces it, and what is written over it. */
+.stage {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage > .scene {
+  height: 100%;
+}
+.stage[data-solid] {
+  cursor: grab;
+}
+.stage[data-solid]:active {
+  cursor: grabbing;
+}
+.stage[data-over='pick'] {
+  cursor: pointer;
+}
+.stage > canvas {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.stage[data-solid] > .scene {
+  position: relative;
+  pointer-events: none;
+}
+.tag,
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tag {
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tip {
+  z-index: 2;
+  padding: 0.3125rem 0.625rem;
+  background: var(--mk-navy);
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  border-radius: var(--mk-radius-small);
+  opacity: 0;
+}
+:global(.on-navy) .tip {
+  background: #fff;
+  color: var(--mk-navy);
+}
+.tip[data-shown] {
+  opacity: 1;
+}
+.turn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--mk-rule);
+  border-radius: var(--mk-radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+:global(.on-navy) .turn {
+  border-color: rgb(255 255 255 / 0.3);
+}
+.turn:hover {
+  border-color: currentColor;
+}
+.turn > svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

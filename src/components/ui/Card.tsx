@@ -6,7 +6,7 @@ export function Card({ children, className, ...props }: ComponentPropsWithoutRef
     <section
       {...props}
       className={cn(
-        'clarity-card overflow-hidden rounded-[var(--mk-radius-panel)] border border-mk-line/90 bg-white shadow-soft',
+        'rounded-panel border border-mk-rule bg-white',
         className
       )}
     >
@@ -16,13 +16,13 @@ export function Card({ children, className, ...props }: ComponentPropsWithoutRef
 }
 
 export function CardHeader({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('border-b border-mk-line/80 px-6 py-5', className)}>{children}</div>;
+  return <div className={cn('px-5 pb-2 pt-6 sm:px-8 sm:pt-8', className)}>{children}</div>;
 }
 
 export function CardTitle({ children, className }: { children: ReactNode; className?: string }) {
-  return <h2 className={cn('text-lg font-semibold tracking-normal text-mk-ink', className)}>{children}</h2>;
+  return <h2 className={cn('text-[1.375rem] leading-snug text-mk-navy', className)}>{children}</h2>;
 }
 
 export function CardContent({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('px-6 py-5', className)}>{children}</div>;
+  return <div className={cn('px-5 pb-6 pt-4 sm:px-8 sm:pb-8', className)}>{children}</div>;
 }

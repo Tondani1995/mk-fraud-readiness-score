@@ -108,21 +108,21 @@ export function AdvisoryEnquiryForm({
 
   if (success) {
     return (
-      <section className="mx-auto max-w-[760px] px-[18px] py-12 md:px-6 md:py-16">
-        <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">MK Advisory</p>
-        <h1 className="mt-2.5 max-w-[18ch] text-[28px] font-semibold leading-tight tracking-normal text-mk-navy md:text-[40px]">
+      <section className="mk-frame py-12 md:py-16">
+        <p className="mk-label">MK Advisory</p>
+        <h1 className="mt-2.5 max-w-[18ch] mk-heading">
           Thanks. MK has your request.
         </h1>
-        <p className="mt-4 max-w-[62ch] text-[15px] leading-7 text-mk-slate">{success.message}</p>
-        <div className="mt-7 rounded-brand border border-mk-line bg-mk-surface p-5">
-          <p className="text-[12px] uppercase tracking-[0.12em] text-mk-muted">Your enquiry reference</p>
-          <p className="mt-1.5 text-lg font-semibold tracking-wide text-mk-navy">{success.requestReference}</p>
+        <p className="mt-4 max-w-[62ch] text-base leading-relaxed text-mk-muted">{success.message}</p>
+        <div className="mt-7 border border-mk-rule bg-mk-surface p-5">
+          <p className="mk-label">Your enquiry reference</p>
+          <p className="mt-1.5 text-xl font-medium leading-snug tracking-wide text-mk-navy">{success.requestReference}</p>
         </div>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link href={snapshotPath} className="inline-flex min-h-12 items-center justify-center rounded-brand bg-mk-navy px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-mk-slate focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2">
+          <Link href={snapshotPath} className="mk-action">
             Back to your Snapshot
           </Link>
-          <Link href="/contact" className="inline-flex min-h-12 items-center justify-center rounded-brand border-2 border-mk-accent/25 px-5 py-3 text-[13px] font-semibold text-mk-navy transition hover:border-mk-accent/50 focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2">
+          <Link href="/contact" className="mk-action" data-tone="secondary">
             Book a 30-minute conversation
           </Link>
         </div>
@@ -131,18 +131,18 @@ export function AdvisoryEnquiryForm({
   }
 
   return (
-    <section className="mx-auto max-w-[920px] px-[18px] py-10 md:px-6 md:py-16">
+    <section className="mk-frame py-10 md:py-16">
       <div className="max-w-[68ch]">
-        <p className="text-[12px] uppercase tracking-[0.12em] text-mk-accent">MK Advisory</p>
-        <h1 className="mt-2.5 max-w-[18ch] text-[28px] font-semibold leading-tight tracking-normal text-mk-navy md:text-[40px]">
+        <p className="mk-label">MK Advisory</p>
+        <h1 className="mt-2.5 max-w-[18ch] mk-heading">
           Talk to MK about your result
         </h1>
-        <p className="mt-4 text-[15px] leading-7 text-mk-slate">
+        <p className="mt-4 text-base leading-relaxed text-mk-muted">
           We already have your Fraud Readiness assessment. Tell us briefly where you need help and we’ll use your result to prepare for the conversation.
         </p>
       </div>
 
-      <div className="mt-8 grid gap-4 rounded-brand border border-mk-line bg-mk-surface p-5 sm:grid-cols-3">
+      <div className="mt-8 grid gap-4 border border-mk-rule bg-mk-surface p-5 sm:grid-cols-3">
         <ContextItem label="Organisation" value={organisationName} />
         <ContextItem label="Assessment" value={assessmentReference} />
         <ContextItem label="Maturity" value={maturity ?? 'Not recorded'} />
@@ -151,14 +151,14 @@ export function AdvisoryEnquiryForm({
 
       <form onSubmit={submit} className="mt-8 space-y-8">
         <fieldset>
-          <legend className="text-sm font-semibold text-mk-navy">What would you like help with?</legend>
+          <legend className="text-base font-medium">What would you like help with?</legend>
           <select
             id="primary-reason"
             name="primaryReason"
             value={primaryReason}
             onChange={(event) => setPrimaryReason(event.target.value)}
             required
-            className="mt-3 min-h-12 w-full rounded-brand border border-mk-line bg-white px-4 py-3 text-sm text-mk-navy focus:border-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent/30"
+            className="mt-3 min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-3 text-base text-mk-navy"
           >
             <option value="">Choose one</option>
             {REASONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -166,17 +166,17 @@ export function AdvisoryEnquiryForm({
         </fieldset>
 
         <fieldset>
-          <legend className="text-sm font-semibold text-mk-navy">Which areas would you like to discuss?</legend>
+          <legend className="text-base font-medium">Which areas would you like to discuss?</legend>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {FOCUS_AREAS.map(([value, label]) => (
-              <label key={value} className="flex min-h-12 items-start gap-3 rounded-brand border border-mk-line bg-white px-3.5 py-3 text-sm leading-6 text-mk-slate">
+              <label key={value} className="mk-choice">
                 <input
                   type="checkbox"
                   name="areasOfFocus"
                   value={value}
                   checked={areasOfFocus.includes(value)}
                   onChange={() => toggleFocusArea(value)}
-                  className="mt-1 h-4 w-4 accent-mk-accent"
+                  className="mt-1 h-5 w-5 shrink-0"
                 />
                 <span>{label}</span>
               </label>
@@ -187,11 +187,11 @@ export function AdvisoryEnquiryForm({
 
         <div className="grid gap-6 md:grid-cols-2">
           <fieldset>
-            <legend className="text-sm font-semibold text-mk-navy">Preferred contact</legend>
+            <legend className="text-base font-medium">Preferred contact</legend>
             <div className="mt-3 grid gap-2">
               {CONTACT_METHODS.map(([value, label]) => (
-                <label key={value} className="flex min-h-12 items-center gap-3 rounded-brand border border-mk-line bg-white px-3.5 py-3 text-sm text-mk-slate">
-                  <input type="radio" name="preferredContactMethod" value={value} checked={preferredContactMethod === value} onChange={(event) => setPreferredContactMethod(event.target.value)} required className="h-4 w-4 accent-mk-accent" />
+                <label key={value} className="mk-choice">
+                  <input type="radio" name="preferredContactMethod" value={value} checked={preferredContactMethod === value} onChange={(event) => setPreferredContactMethod(event.target.value)} required className="h-5 w-5 shrink-0" />
                   <span>{label}</span>
                 </label>
               ))}
@@ -199,11 +199,11 @@ export function AdvisoryEnquiryForm({
           </fieldset>
 
           <fieldset>
-            <legend className="text-sm font-semibold text-mk-navy">When would you like to talk?</legend>
+            <legend className="text-base font-medium">When would you like to talk?</legend>
             <div className="mt-3 grid gap-2">
               {TIMEFRAMES.map(([value, label]) => (
-                <label key={value} className="flex min-h-12 items-center gap-3 rounded-brand border border-mk-line bg-white px-3.5 py-3 text-sm text-mk-slate">
-                  <input type="radio" name="preferredConsultationTimeframe" value={value} checked={preferredConsultationTimeframe === value} onChange={(event) => setPreferredConsultationTimeframe(event.target.value)} required className="h-4 w-4 accent-mk-accent" />
+                <label key={value} className="mk-choice">
+                  <input type="radio" name="preferredConsultationTimeframe" value={value} checked={preferredConsultationTimeframe === value} onChange={(event) => setPreferredConsultationTimeframe(event.target.value)} required className="h-5 w-5 shrink-0" />
                   <span>{label}</span>
                 </label>
               ))}
@@ -212,19 +212,19 @@ export function AdvisoryEnquiryForm({
         </div>
 
         <label htmlFor="advisory-notes" className="block">
-          <span className="text-sm font-semibold text-mk-navy">Anything else you would like us to know? <span className="font-normal text-mk-muted">Optional</span></span>
-          <textarea id="advisory-notes" name="notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={800} rows={5} className="mt-3 w-full rounded-brand border border-mk-line bg-white px-4 py-3 text-sm leading-6 text-mk-navy focus:border-mk-accent focus:outline-none focus:ring-2 focus:ring-mk-accent/30" />
+          <span className="text-base font-medium">Anything else you would like us to know? <span className="font-normal text-mk-muted">Optional</span></span>
+          <textarea id="advisory-notes" name="notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={800} rows={5} className="mt-3 w-full border border-mk-muted bg-white px-4 py-3 text-base leading-relaxed text-mk-navy" />
         </label>
 
-        <label className="flex items-start gap-3 rounded-brand border border-mk-line bg-mk-surface px-4 py-3.5 text-sm leading-6 text-mk-slate">
-          <input type="checkbox" name="consentContact" checked={consentContact} onChange={(event) => setConsentContact(event.target.checked)} required className="mt-1 h-4 w-4 accent-mk-accent" />
+        <label className="flex items-start gap-3 border border-mk-rule bg-mk-surface px-4 py-3.5 text-base leading-relaxed text-mk-muted">
+          <input type="checkbox" name="consentContact" checked={consentContact} onChange={(event) => setConsentContact(event.target.checked)} required className="mt-1 h-5 w-5 shrink-0" />
           <span>I agree that MK may use these details to contact me about this Advisory request.</span>
         </label>
 
-        {error ? <p role="alert" className="rounded-brand border border-mk-danger/30 bg-mk-danger/10 px-4 py-3 text-sm leading-6 text-mk-danger">{error}</p> : null}
+        {error ? <p role="alert" className="rounded-brand border border-mk-danger/30 bg-mk-danger/10 px-4 py-3 text-base leading-relaxed text-mk-danger">{error}</p> : null}
 
         <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" disabled={submitting} className="inline-flex min-h-12 items-center justify-center rounded-brand bg-mk-navy px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-mk-slate disabled:cursor-wait disabled:opacity-70 focus:outline-none focus:ring-2 focus:ring-mk-accent focus:ring-offset-2">
+          <button type="submit" disabled={submitting} className="mk-action disabled:cursor-wait disabled:opacity-70">
             {submitting ? 'Sending request…' : 'Send request to MK'}
           </button>
           <Link href={snapshotPath} className="text-sm font-semibold text-mk-accent hover:underline">Back to your Snapshot</Link>
@@ -237,8 +237,8 @@ export function AdvisoryEnquiryForm({
 function ContextItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[12px] uppercase tracking-[0.12em] text-mk-muted">{label}</p>
-      <p className="mt-1 text-sm font-semibold text-mk-navy">{value}</p>
+      <p className="mk-label">{label}</p>
+      <p className="mt-1 text-base font-medium">{value}</p>
     </div>
   );
 }

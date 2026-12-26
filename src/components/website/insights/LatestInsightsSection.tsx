@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MkMark } from "@/components/website/marks/MkMark";
+import { Sheet } from "@/components/website/primitives/Sheet";
 
 
 type Insight = {
@@ -106,153 +107,57 @@ export default function LatestInsightsSection({
     }, [items, activeCategory, categories]);
 
     return (
-        <section id="latest" className="scroll-mt-16 bg-white md:scroll-mt-20" aria-labelledby="latest-insights-heading">
-            <div className="mk-frame py-12 sm:py-16 lg:py-20">
-                <div className="max-w-2xl">
-                    <h2 id="latest-insights-heading" className="text-[1.75rem] font-semibold leading-tight tracking-normal text-mk-navy sm:text-4xl">
-                        {title}
-                    </h2>
-                    <p className="mt-3 text-base leading-7 text-slate-600">{subtitle}</p>
+        <Sheet id="latest" label={title} icon="reporting" labelledBy="latest-insights-heading">
+            <h2 id="latest-insights-heading" className="mk-heading">{title}</h2>
+            <p className="mk-lede mt-4">{subtitle}</p>
+
+            {categories.length > 1 ? (
+                <div role="group" aria-label="Filter insights by topic" className="mt-8 flex flex-wrap gap-2">
+                    {categories.map((category) => (
+                        <button
+                            key={category.id}
+                            type="button"
+                            aria-pressed={activeCategory === category.id}
+                            onClick={() => setActiveCategory(category.id)}
+                            className="min-h-11 border border-mk-rule bg-white px-4 text-left text-sm text-mk-muted hover:border-mk-navy hover:text-mk-navy aria-pressed:border-mk-navy aria-pressed:bg-mk-field aria-pressed:font-medium aria-pressed:text-mk-navy"
+                        >
+                            {category.label}
+                        </button>
+                    ))}
                 </div>
+            ) : null}
 
-                {categories.length > 1 ? (
-                    <TopicFilter
-                        categories={categories}
-                        activeCategory={activeCategory}
-                        onSelect={setActiveCategory}
-                    />
-                ) : null}
-
-                <div className="mt-6">
+            <div className="mt-8" aria-busy={loading}>
                 {loading ? (
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-                        {Array.from({ length: 6 }).map((_, i) => (
-                            <div key={i} className="h-48 animate-pulse rounded-brand border border-slate-200 bg-slate-50" />
-                        ))}
-                    </div>
+                    <p className="border-t border-mk-rule py-8 text-base text-mk-muted" role="status">Opening the articles.</p>
                 ) : error ? (
-                    <div className="max-w-2xl rounded-brand border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+                    <p className="border-l-4 border-mk-danger py-2 pl-5 text-base" role="alert">
                         Insights could not be loaded just now. Please refresh the page.
-                    </div>
+                    </p>
                 ) : filteredInsights.length === 0 ? (
-                    <div className="max-w-2xl rounded-brand border border-slate-200 bg-white p-6">
-                        <p className="text-sm font-semibold text-mk-navy">No insights in this topic yet.</p>
-                    </div>
+                    <p className="border-t border-mk-rule py-8 text-base">No insights in this topic yet.</p>
                 ) : (
-                    <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {filteredInsights.map((insight) => {
-                            const date = formatDate(insight.updatedAt || insight.createdAt);
-                            const tag = (insight.tags || [])[0];
-
-                            return (
-                                <li key={insight._id || insight.slug}>
-                                    <Link
-                                        href={`/insights/${insight.slug}`}
-                                        className="group flex h-full flex-col rounded-brand border border-slate-200 bg-white p-5 transition-colors hover:border-mk-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-mk-accent sm:p-6"
-                                    >
-                                        {tag ? (
-                                            <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-accent">{tag}</span>
-                                        ) : null}
-                                        <h3 className="mt-2 text-lg font-semibold leading-snug text-mk-navy group-hover:text-mk-accent">
+                    <ul className="border-b border-mk-rule">
+                        {filteredInsights.map((insight) => (
+                            <li key={insight._id || insight.slug} className="border-t border-mk-rule">
+                                <Link href={`/insights/${insight.slug}`} className="mk-row group grid gap-x-8 gap-y-3 py-8 md:grid-cols-[9rem_minmax(0,1fr)_1.5rem]">
+                                    <span className="mk-label">
+                                        {formatDate(insight.updatedAt || insight.createdAt)}
+                                        {insight.tags?.[0] ? <span className="block font-normal">{insight.tags[0]}</span> : null}
+                                    </span>
+                                    <span>
+                                        <span role="heading" aria-level={3} className="block max-w-[30ch] text-2xl leading-snug">
                                             {insight.title.replace(/:\s*$/, "")}
-                                        </h3>
-                                        <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">{insight.excerpt}</p>
-                                        <span className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                                            <span>{date}</span>
-                                            <span className="inline-flex items-center gap-1 font-semibold text-mk-navy">
-                                                Read <MkMark name="arrow" className="h-3.5 w-3.5" />
-                                            </span>
                                         </span>
-                                    </Link>
-                                </li>
-                            );
-                        })}
+                                        <span className="mt-3 line-clamp-2 max-w-[68ch] text-base leading-relaxed text-mk-muted">{insight.excerpt}</span>
+                                    </span>
+                                    <MkMark name="arrow" className="mt-1.5 hidden h-5 w-5 md:block" />
+                                </Link>
+                            </li>
+                        ))}
                     </ul>
                 )}
-                </div>
             </div>
-        </section>
-    );
-}
-
-type TopicOption = { id: string; label: string };
-
-/**
- * Topic filter. On narrow screens the chips scroll sideways inside their own row (never the page),
- * with an edge fade and a "Swipe for more" cue while further topics are out of view.
- */
-function TopicFilter({
-    categories,
-    activeCategory,
-    onSelect,
-}: {
-    categories: TopicOption[];
-    activeCategory: string;
-    onSelect: (id: string) => void;
-}) {
-    const scrollerRef = useRef<HTMLDivElement>(null);
-    const [edges, setEdges] = useState({ start: false, end: false });
-
-    const measure = useCallback(() => {
-        const el = scrollerRef.current;
-        if (!el) return;
-        const overflow = el.scrollWidth - el.clientWidth > 2;
-        setEdges({
-            start: overflow && el.scrollLeft > 2,
-            end: overflow && el.scrollLeft + el.clientWidth < el.scrollWidth - 2,
-        });
-    }, []);
-
-    useEffect(() => {
-        measure();
-        window.addEventListener("resize", measure);
-        return () => window.removeEventListener("resize", measure);
-    }, [measure, categories.length]);
-
-    return (
-        <div className="mt-8">
-            <div className="relative -mx-5 sm:mx-0">
-                <div
-                    ref={scrollerRef}
-                    onScroll={measure}
-                    role="group"
-                    aria-label="Filter insights by topic"
-                    className="overflow-x-auto overscroll-x-contain px-5 pb-1 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden"
-                >
-                    <div className="flex w-max gap-2 pr-10 sm:w-auto sm:flex-wrap sm:pr-0">
-                        {categories.map((category) => {
-                            const isActive = activeCategory === category.id;
-                            return (
-                                <button
-                                    key={category.id}
-                                    type="button"
-                                    aria-pressed={isActive}
-                                    onClick={() => onSelect(category.id)}
-                                    className={`min-h-11 whitespace-nowrap rounded-brand border px-4 text-sm font-medium transition-colors ${isActive
-                                            ? "border-mk-accent bg-mk-navy text-white"
-                                            : "border-slate-200 bg-white text-slate-700 hover:border-mk-accent/40"
-                                        }`}
-                                >
-                                    {category.label}
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-                <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent transition-opacity sm:hidden ${edges.start ? "opacity-100" : "opacity-0"}`}
-                />
-                <div
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-y-0 right-0 flex w-16 items-center justify-end bg-gradient-to-l from-white via-white/90 to-transparent pr-3 transition-opacity sm:hidden ${edges.end ? "opacity-100" : "opacity-0"}`}
-                >
-                    <MkMark name="arrow" className="h-5 w-5 text-mk-accent" />
-                </div>
-            </div>
-            <p className={`mt-2 text-xs text-slate-500 sm:hidden ${edges.end || edges.start ? "" : "invisible"}`}>
-                Swipe sideways for more topics
-            </p>
-        </div>
+        </Sheet>
     );
 }

@@ -4,61 +4,60 @@ import Wrapper from "@/components/website/Wrapper";
 import TrackedLink from "@/components/website/TrackedLink";
 import LatestInsightsSection from "@/components/website/insights/LatestInsightsSection";
 import { CtaLink } from "@/components/website/primitives/CtaLink";
+import { PageOpening } from "@/components/website/primitives/PageOpening";
+import { Sheet } from "@/components/website/primitives/Sheet";
 import { LINKEDIN_URL } from "@/lib/website/site";
 
 export default function Insights() {
     return (
         <Wrapper>
             <main className="bg-white">
-                <section className="bg-mk-navy text-white" aria-labelledby="insights-heading">
-                    <div className="mk-frame pb-12 pt-10 sm:pb-16 sm:pt-14 lg:py-20">
-                        <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-paper">Insights</p>
-                        <h1 id="insights-heading" className="mt-4 max-w-[18ch] text-[2.1rem] font-semibold leading-[1.08] tracking-normal sm:text-5xl lg:text-[3.25rem]">
-                            Analysis of the fraud risks facing South African organisations.
-                        </h1>
-                        <p className="mt-5 max-w-2xl text-base leading-7 text-white/78 sm:text-lg sm:leading-8">
-                            Fraud trends, control weaknesses and practical guidance for leaders managing fraud risk
-                            outside the traditional financial sector.
-                        </p>
-                        <p className="mt-5 text-[15px] leading-7 text-white/70">
-                            Working through what AI-enabled fraud means for your controls?{" "}
-                            <Link href="/ai-fraud-readiness" className="font-semibold text-mk-paper underline underline-offset-4 hover:text-white">
-                                Read AI Fraud Readiness
-                            </Link>
-                        </p>
-                    </div>
-                </section>
+                <PageOpening
+                    id="insights-heading"
+                    label="Insights"
+                    icon="document"
+                    scene="papers"
+                    title="Analysis of the fraud risks facing South African organisations."
+                    intro="Fraud trends, control weaknesses and practical guidance for leaders managing fraud risk outside the traditional financial sector."
+                >
+                    <p className="mt-5 text-base leading-relaxed text-white/75">
+                        Working through what AI-enabled fraud means for your controls?{" "}
+                        <Link href="/ai-fraud-readiness" className="font-medium text-white underline underline-offset-4">
+                            Read AI Fraud Readiness
+                        </Link>
+                    </p>
+                </PageOpening>
 
                 <LatestInsightsSection title="Latest insights" subtitle="Filter by topic, or browse everything MK has published." />
 
-                <section className="border-t border-slate-200 bg-mk-paper" aria-labelledby="insights-follow-heading">
-                    <div className="mk-frame grid gap-8 py-12 sm:py-16 lg:grid-cols-2 lg:items-center">
+                <Sheet label="New analysis" icon="network" tone="field" labelledBy="insights-follow-heading">
+                    <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+                        <h2 id="insights-follow-heading" className="mk-heading max-w-[16ch]">
+                            Follow MK on LinkedIn for new analysis.
+                        </h2>
                         <div>
-                            <h2 id="insights-follow-heading" className="text-2xl font-semibold leading-tight tracking-normal text-mk-navy sm:text-3xl">
-                                Follow MK on LinkedIn for new analysis.
-                            </h2>
-                            <p className="mt-3 text-base leading-7 text-slate-600">
+                            <p className="mk-lede">
                                 New articles and commentary are shared there first. If an article raises a question about
                                 your own organisation, speak to MK directly.
                             </p>
-                        </div>
-                        <div className="grid gap-3 sm:flex sm:flex-wrap lg:justify-end">
+                            <div className="mt-8 flex flex-wrap gap-3">
                             <TrackedLink
                                 href={LINKEDIN_URL}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 eventName="social_click"
                                 eventParams={{ platform: "linkedin", placement: "insights_follow" }}
-                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-brand bg-mk-navy px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-mk-accent"
+                                className="mk-action"
                             >
                                 Follow on LinkedIn <MkMark name="arrowOut" className="h-4 w-4" />
                             </TrackedLink>
                             <CtaLink href="/contact" variant="secondary" ctaName="speak_to_mk" placement="insights_follow">
                                 Speak to MK
                             </CtaLink>
+                            </div>
                         </div>
                     </div>
-                </section>
+                </Sheet>
             </main>
         </Wrapper>
     );

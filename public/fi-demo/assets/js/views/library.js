@@ -114,7 +114,7 @@ export async function render(el, r, ctx) {
       <div class="grid g2"><div><ol class="small" style="padding-left:18px">${st.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
         <div class="route" style="margin-top:12px"><b>${esc(label(REC, st.result.recommendation))}</b>${prioChip(st.result.intervention_priority)}<span class="small">Review-support points ${riskText(st.result.fraud_risk)} · ${esc(st.result.materiality)} (${money(st.result.exposure_zar)})</span></div>
         <div style="margin-top:12px">${contributions(st.result, lib.reasons)}</div></div>
-      <div><div class="field"><label for="tsel">Source table</label><select id="tsel">${tables.map(([k, v]) => `<option value="${esc(k)}">${esc(sentence(k.replace(/_/g, " ")))} (${v.length})</option>`).join("")}</select></div><div class="tablewrap" id="tbody" style="margin-top:8px"></div></div></div>`;
+      <div><div class="field"><label for="tsel">Source table</label><select id="tsel">${tables.map(([k, v]) => `<option value="${esc(k)}">${esc(sentence(k.replace(/_/g, " ")))} (${v.length})</option>`).join("")}</select></div><div class="tablewrap" id="tbody" tabindex="0" role="group" aria-label="Source records" style="margin-top:8px"></div></div></div>`;
     const showT = () => {
       const rows = st.tables[det.querySelector("#tsel").value] || [];
       const cols = [...new Set(rows.flatMap((x) => Object.keys(x)))];

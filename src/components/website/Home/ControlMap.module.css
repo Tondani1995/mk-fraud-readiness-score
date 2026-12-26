@@ -1,0 +1,128 @@
+.map {
+  margin-top: clamp(2rem, 4vw, 4rem);
+}
+.drawing {
+  position: sticky;
+  top: 4rem;
+  z-index: 5;
+  margin-inline: calc(-1 * var(--mk-gutter));
+  padding: 0.75rem var(--mk-gutter);
+  background: #fff;
+  border-bottom: 1px solid var(--mk-rule);
+}
+.drawing > div {
+  height: min(34vh, 66vw);
+}
+.rows > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  min-height: 9rem;
+  padding: 1.25rem 0 1.25rem 1rem;
+  border-bottom: 1px solid var(--mk-rule);
+}
+.rows > li::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--mk-navy);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.rows > li[data-current]::before {
+  transform: none;
+}
+.rows h3 {
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+.rows dl {
+  margin-top: 0.625rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.rows dl > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.rows dt {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--mk-muted);
+}
+.rows dd {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.rows > .assembled {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.375rem;
+  min-height: 11rem;
+  background: var(--mk-mark-wash);
+  border: 0;
+  border-radius: var(--mk-radius-card);
+  margin-top: 1rem;
+  padding: 1.5rem;
+}
+.assembled span {
+  font-size: 0.8125rem;
+  color: var(--mk-accent);
+}
+.assembled strong {
+  max-width: 20ch;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 400;
+}
+@media (min-width: 1024px) {
+  .map {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: clamp(2rem, 4vw, 5rem);
+  }
+  .drawing {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    top: 9rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    z-index: auto;
+    background: none;
+  }
+  .rows dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .drawing > div {
+    height: auto;
+  }
+  .rows {
+    grid-column: 1;
+    grid-row: 1;
+    border-top: 1px solid var(--mk-rule);
+  }
+  .rows > li {
+    min-height: 11.5rem;
+  }
+}
+@media (min-width: 1360px) {
+  .rows dl > div {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rows > li::before {
+    transition: none;
+  }
+}

@@ -23,6 +23,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
   const resultActive =
     pathname.startsWith('/score/snapshot/') ||
     pathname.startsWith('/score/order/') ||
+    pathname.startsWith('/score/advisory/') ||
     pathname.startsWith('/score/visual-review/snapshot/') ||
     pathname.startsWith('/score/visual-review/calculated/') ||
     pathname.startsWith('/score/visual-review/order/');
@@ -31,31 +32,30 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
   if (assessmentActive) {
     return (
-      <div className="mk-product min-h-[100dvh] overflow-x-hidden bg-mk-cream pb-[env(safe-area-inset-bottom)]">
+      <div className="mk-product min-h-[100dvh] overflow-x-clip !bg-white pb-[env(safe-area-inset-bottom)]">
         <a
           href="#main-content"
-          className="sr-only z-50 rounded-md bg-white px-4 py-3 font-semibold text-mk-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-mk-brass focus:ring-offset-2"
+          className="sr-only z-50 bg-white px-4 py-3 font-medium text-mk-navy focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>
-        <header className="border-b border-mk-line bg-white pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <header className="border-b border-mk-rule bg-white pt-[env(safe-area-inset-top)]">
+          <div className="mk-frame flex min-h-16 items-center justify-between gap-4 md:min-h-20">
             <Link
               href="/"
-              className="font-semibold tracking-normal text-mk-ink"
               aria-label="MK Fraud Insights home"
             >
-              <Image src="/logo.png" alt="MK Fraud Insights" width={160} height={45} className="h-7 w-auto" />
+              <Image src="/logo.png" alt="MK Fraud Insights" width={160} height={45} className="h-8 w-auto md:h-9" />
             </Link>
             <Link
               href="/fraud-readiness"
-              className="min-h-11 rounded-brand border border-mk-line px-4 py-3 text-sm font-semibold text-mk-ink"
+              className="mk-link"
             >
               Exit assessment
             </Link>
           </div>
         </header>
-        <main id="main-content" tabIndex={-1}>
+        <main id="main-content" tabIndex={-1} className="!bg-white">
           {children}
         </main>
       </div>
@@ -66,7 +66,7 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
     <div className="mk-product">
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-md bg-white px-4 py-3 font-semibold text-mk-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:ring-2 focus:ring-mk-brass focus:ring-offset-2"
+        className="sr-only z-50 bg-white px-4 py-3 font-medium text-mk-navy focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>

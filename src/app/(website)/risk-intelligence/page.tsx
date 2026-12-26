@@ -3,6 +3,7 @@ import { buildPageMetadata } from "@/lib/website/site";
 import Wrapper from "@/components/website/Wrapper";
 import ProductExperience from "@/components/website/FraudIntelligence/ProductExperience";
 import "@/components/website/FraudIntelligence/product.css";
+import "@/components/website/FraudIntelligence/document.css";
 
 export const metadata: Metadata = {
   ...buildPageMetadata({

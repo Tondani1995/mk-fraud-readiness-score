@@ -1,0 +1,18 @@
+.board {
+  width: 100%;
+}
+/* On a question the board runs on past the frame, so it fades out rather than being cut. */
+.board[data-focus] {
+  height: 11.5rem;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 99%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 99%);
+}
+.board[data-focus] > div {
+  height: 100%;
+}
+@media (max-width: 1023px) {
+  .board[data-focus] {
+    height: 6.5rem;
+  }
+}

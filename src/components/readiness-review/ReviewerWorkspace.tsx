@@ -54,8 +54,8 @@ function fmt(at: string | null) {
 
 function Record({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-4 rounded-md border border-mk-line p-3 text-sm leading-6">
-      <p className="font-semibold text-mk-ink">{title}</p>
+    <div className="mt-4 rounded-panel border border-mk-rule p-3 text-sm leading-6">
+      <p className="font-medium text-mk-ink">{title}</p>
       {children}
     </div>
   );
@@ -82,7 +82,7 @@ function DiscardButton({ label, onConfirm, testId }: { label: string; onConfirm:
   return (
     <span className="inline-flex flex-wrap items-center gap-3 text-sm" role="group" aria-label="Confirm discarding the draft" data-review-discard-confirm={testId}>
       <span className="text-mk-ink">This draft has not been saved. Discard it?</span>
-      <button type="button" className="min-h-11 font-semibold text-mk-danger underline underline-offset-4" onClick={() => { setAsking(false); onConfirm(); }}>Discard</button>
+      <button type="button" className="min-h-11 font-medium text-mk-danger underline underline-offset-4" onClick={() => { setAsking(false); onConfirm(); }}>Discard</button>
       <button type="button" className="min-h-11 text-mk-ink underline underline-offset-4" onClick={() => setAsking(false)}>Keep it</button>
     </span>
   );
@@ -139,8 +139,8 @@ function ControlDetail({ c, view, onSaved, send, drafts }: { c: Control; view: R
   const rv = c.reviewRecord;
   return (
     <div data-review-control={c.id}>
-      <p className="text-xs font-semibold uppercase tracking-[.12em] text-mk-muted">{c.area} · {c.id}</p>
-      <h2 className="mt-1 text-xl font-semibold text-mk-ink">{c.title}</h2>
+      <p className="text-sm font-medium text-mk-muted">{c.area} · {c.id}</p>
+      <h2 className="mt-1 text-xl font-medium text-mk-ink">{c.title}</h2>
       <p className="mt-2 text-sm leading-6 text-mk-muted">{c.text}</p>
       <Record title="Respondent's answer (self-reported)">
         <p>
@@ -196,8 +196,8 @@ function ControlDetail({ c, view, onSaved, send, drafts }: { c: Control; view: R
         </details>
       )}
       {drafts.earlier && (
-        <div className="mt-6 rounded-md border border-mk-line bg-mk-cream p-4 text-sm leading-6" role="status" data-review-earlier-draft={drafts.earlier.version ?? ''}>
-          <p className="font-semibold text-mk-ink">Unsaved draft for an earlier answer (version {drafts.earlier.version})</p>
+        <div className="mt-6 rounded-panel border border-mk-rule bg-mk-field p-4 text-sm leading-6" role="status" data-review-earlier-draft={drafts.earlier.version ?? ''}>
+          <p className="font-medium text-mk-ink">Unsaved draft for an earlier answer (version {drafts.earlier.version})</p>
           <p className="text-mk-ink">
             The answer has changed to version {c.answerVersion} since this draft was written, so it is not attached to the current answer. Read it before deciding whether it still applies.
           </p>
@@ -210,15 +210,15 @@ function ControlDetail({ c, view, onSaved, send, drafts }: { c: Control; view: R
             {drafts.earlier.limitation && <li>Limitation: {drafts.earlier.limitation}</li>}
           </ul>
           <div className="mt-2 flex flex-wrap items-center gap-x-5">
-            <button type="button" className="min-h-11 font-semibold text-mk-navy underline underline-offset-4" onClick={drafts.adoptEarlier} data-review-adopt-earlier>
+            <button type="button" className="min-h-11 font-medium text-mk-navy underline underline-offset-4" onClick={drafts.adoptEarlier} data-review-adopt-earlier>
               Use it as a draft for version {c.answerVersion}
             </button>
             <DiscardButton label="Discard the earlier draft" onConfirm={drafts.discardEarlier} testId="earlier" />
           </div>
         </div>
       )}
-      <form className={`mt-6 space-y-3 border-t border-mk-line pt-4 ${dirty ? 'rounded-b-md bg-mk-cream/60 px-3 pb-3' : ''}`} onSubmit={(e) => { e.preventDefault(); void save(); }} data-review-form data-review-draft-dirty={dirty ? 'true' : 'false'}>
-        <p className="text-sm font-semibold text-mk-ink">Record against the current answer (version {c.answerVersion})</p>
+      <form className={`mt-6 space-y-3 border-t border-mk-rule pt-4 ${dirty ? 'rounded-b-md bg-mk-field/60 px-3 pb-3' : ''}`} onSubmit={(e) => { e.preventDefault(); void save(); }} data-review-form data-review-draft-dirty={dirty ? 'true' : 'false'}>
+        <p className="text-sm font-medium text-mk-ink">Record against the current answer (version {c.answerVersion})</p>
         {dirty && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 text-sm" data-review-draft-notice>
             <p className="text-mk-ink">Unsaved draft. It stays here while you look at other controls and is not part of the record until you save it.</p>
@@ -227,33 +227,33 @@ function ControlDetail({ c, view, onSaved, send, drafts }: { c: Control; view: R
         )}
         <label className="block text-sm text-mk-ink">
           Evidence state
-          <select className="mt-1 block w-full rounded-md border border-mk-line bg-white px-3 py-2" name="ev" value={evidence} onChange={(e) => setEvidence(e.target.value)}>
+          <select className="mt-1 block w-full rounded-panel border border-mk-rule bg-white px-3 py-2" name="ev" value={evidence} onChange={(e) => setEvidence(e.target.value)}>
             <option value="">No change</option>
             {view.evidenceStates.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
         </label>
         <label className="block text-sm text-mk-ink">
           What was examined
-          <input className="mt-1 block w-full rounded-md border border-mk-line px-3 py-2" name="evbasis" value={evidenceBasis} onChange={(e) => setEvidenceBasis(e.target.value)} placeholder="For example, three months of supplier changes" />
+          <input className="mt-1 block w-full rounded-panel border border-mk-rule px-3 py-2" name="evbasis" value={evidenceBasis} onChange={(e) => setEvidenceBasis(e.target.value)} placeholder="For example, three months of supplier changes" />
         </label>
         <label className="block text-sm text-mk-ink">
           Conclusion <span className="text-mk-muted">(optional when you record a follow-up)</span>
-          <select className="mt-1 block w-full rounded-md border border-mk-line bg-white px-3 py-2" name="con" value={conclusion} onChange={(e) => setConclusion(e.target.value)}>
+          <select className="mt-1 block w-full rounded-panel border border-mk-rule bg-white px-3 py-2" name="con" value={conclusion} onChange={(e) => setConclusion(e.target.value)}>
             <option value="">No conclusion yet</option>
             {view.conclusions.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
         </label>
         <label className="block text-sm text-mk-ink">
           Basis for the conclusion
-          <input className="mt-1 block w-full rounded-md border border-mk-line px-3 py-2" name="basis" value={basis} onChange={(e) => setBasis(e.target.value)} />
+          <input className="mt-1 block w-full rounded-panel border border-mk-rule px-3 py-2" name="basis" value={basis} onChange={(e) => setBasis(e.target.value)} />
         </label>
         <label className="block text-sm text-mk-ink">
           Follow-up required
-          <input className="mt-1 block w-full rounded-md border border-mk-line px-3 py-2" name="fu" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+          <input className="mt-1 block w-full rounded-panel border border-mk-rule px-3 py-2" name="fu" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
         </label>
         <label className="block text-sm text-mk-ink">
           Limitation of this review
-          <input className="mt-1 block w-full rounded-md border border-mk-line px-3 py-2" name="limitation" value={limitation} onChange={(e) => setLimitation(e.target.value)} />
+          <input className="mt-1 block w-full rounded-panel border border-mk-rule px-3 py-2" name="limitation" value={limitation} onChange={(e) => setLimitation(e.target.value)} />
         </label>
         {error && <p role="alert" className="text-sm text-mk-danger" data-review-form-error>{error}</p>}
         {message && <p role="status" className="text-sm text-mk-ink">{message}</p>}
@@ -324,9 +324,9 @@ export function ReviewerWorkspace({ token, initial }: { token: string; initial: 
   const count = (q: Queue) => (q === 'all' ? view.counts.all : q === 'evidence' ? view.counts.evidence : q === 'finding' ? view.counts.findings : q === 'task' ? view.counts.tasks : view.counts.reReview);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6" data-review-reviewer>
+    <div className="review-document" data-review-reviewer>
       <p className="clarity-eyebrow">MK reviewer workspace</p>
-      <h1 className="mt-3 text-2xl font-semibold text-mk-ink sm:text-3xl">{view.organisationLabel}</h1>
+      <h1 className="mt-3 text-2xl font-medium text-mk-ink sm:text-3xl">{view.organisationLabel}</h1>
       <p className="mt-3 max-w-3xl text-base leading-7 text-mk-ink">
         Evidence and conclusions are recorded against the answer version you are looking at. If the answer later changes, your record stays in the history but is no longer current, and
         the control returns to the re-review queue. A follow-up can be saved without a conclusion and stays open until it is resolved.
@@ -336,14 +336,13 @@ export function ReviewerWorkspace({ token, initial }: { token: string; initial: 
           {draftCount === 1 ? 'You have 1 unsaved draft.' : `You have ${draftCount} unsaved drafts.`} Drafts are kept in this browser tab until you save or discard them.
         </p>
       )}
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Reviewer queues">
+      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Reviewer queues">
         {QUEUES.map((q) => (
           <button
             key={q.key}
-            role="tab"
-            aria-selected={queue === q.key}
+            aria-pressed={queue === q.key}
             type="button"
-            className={`min-h-11 rounded-md border px-3 py-2 text-sm ${queue === q.key ? 'border-mk-navy bg-mk-navy text-white' : 'border-mk-line bg-white text-mk-ink'}`}
+            className={`min-h-11 rounded-panel border px-3 py-2 text-sm ${queue === q.key ? 'border-mk-navy bg-mk-field text-mk-navy' : 'border-mk-rule bg-white text-mk-ink'}`}
             onClick={() => { setQueue(q.key); setSelected(null); }}
           >
             {q.label} ({count(q.key)})
@@ -354,17 +353,17 @@ export function ReviewerWorkspace({ token, initial }: { token: string; initial: 
         <div>
           <label className="block text-sm text-mk-ink">
             Find a control
-            <input className="mt-1 block w-full rounded-md border border-mk-line px-3 py-2" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Name, area or question ID" data-review-filter />
+            <input className="mt-1 block w-full rounded-panel border border-mk-rule px-3 py-2" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Name, area or question ID" data-review-filter />
           </label>
-          <ul className="mt-3 max-h-[70vh] overflow-y-auto rounded-md border border-mk-line bg-white" aria-label="Controls in this queue" data-review-list>
+          <ul className="mt-3 max-h-[70vh] overflow-y-auto rounded-panel border border-mk-rule bg-white" aria-label="Controls in this queue" data-review-list>
             {list.length === 0 && <li className="p-3 text-sm text-mk-muted">Nothing in this queue.</li>}
             {list.map((c) => (
-              <li key={c.id} className="border-b border-mk-line last:border-0">
-                <button type="button" className={`block w-full px-3 py-3 text-left text-sm ${selected === c.id ? 'bg-mk-cream' : ''}`} aria-current={selected === c.id ? 'true' : undefined} onClick={() => setSelected(c.id)} data-review-pick={c.id}>
+              <li key={c.id} className="border-b border-mk-rule last:border-0">
+                <button type="button" className={`block w-full px-3 py-3 text-left text-sm ${selected === c.id ? 'bg-mk-field' : ''}`} aria-current={selected === c.id ? 'true' : undefined} onClick={() => setSelected(c.id)} data-review-pick={c.id}>
                   <span className="block font-medium text-mk-ink">{c.title}</span>
                   <span className="block text-mk-muted">{c.area} · {c.stateLabel}</span>
                   {draftState(c) && (
-                    <span className="mt-1 inline-block rounded border border-mk-line bg-mk-cream px-2 py-0.5 text-xs font-medium text-mk-ink" data-review-draft-indicator={draftState(c)!}>
+                    <span className="mt-1 inline-block rounded border border-mk-rule bg-mk-field px-2 py-0.5 text-xs font-medium text-mk-ink" data-review-draft-indicator={draftState(c)!}>
                       {draftState(c) === 'current' ? 'Unsaved draft' : 'Unsaved draft for an earlier answer'}
                     </span>
                   )}
@@ -373,7 +372,7 @@ export function ReviewerWorkspace({ token, initial }: { token: string; initial: 
             ))}
           </ul>
         </div>
-        <section aria-label="Selected control" className="rounded-md border border-mk-line bg-white p-5">
+        <section aria-label="Selected control" className="rounded-panel border border-mk-rule bg-white p-5">
           {current ? <ControlDetail key={current.id + current.answerVersion} c={current} view={view} send={send} drafts={draftsFor(current)} onSaved={() => undefined} /> : <p className="text-sm text-mk-muted">Choose a control from the list to see the answer, its history and the records against it.</p>}
         </section>
       </div>

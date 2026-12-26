@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Wrapper from "@/components/website/Wrapper";
+import { PageOpening } from "@/components/website/primitives/PageOpening";
+import { Sheet } from "@/components/website/primitives/Sheet";
 import { PublicAdvisoryEnquiryForm } from "@/components/website/FraudReadiness/PublicAdvisoryEnquiryForm";
 
 /**
@@ -17,75 +19,65 @@ export default function PublicAdvisoryEnquiryPage() {
   return (
     <Wrapper>
       <main className="bg-white">
-        <section className="bg-mk-navy">
-          <div className="mk-frame py-16 lg:py-20">
-            <div className="max-w-3xl">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-white/60">
-                MK Advisory
-              </p>
-              <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-normal text-white sm:text-4xl">
-                Discuss an Advisory engagement
-              </h1>
-              <p className="mt-6 text-lg leading-8 text-white/75">
-                MK Advisory is scoped and contracted around the work in front of you, so the
-                engagement starts with a scoping conversation rather than an online order. Tell us
-                what you are dealing with and we will come prepared with a view on approach, effort
-                and fees.
-              </p>
-            </div>
-          </div>
-        </section>
+        <PageOpening
+          id="advisory-heading"
+          label="MK Advisory"
+          icon="enable"
+          scene="enable"
+          title="Discuss an Advisory engagement"
+          intro="MK Advisory is scoped and contracted around the work in front of you, so the engagement starts with a scoping conversation rather than an online order. Tell us what you are dealing with and we will come prepared with a view on approach, effort and fees."
+        />
 
-        <div className="mk-frame py-16 lg:py-20">
-          <div className="grid gap-12 lg:grid-cols-[1.4fr_0.6fr] lg:gap-16">
+        <Sheet label="Your enquiry" icon="document">
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:gap-16">
             <PublicAdvisoryEnquiryForm />
 
             <aside>
-              <h2 className="text-lg font-semibold tracking-normal text-mk-navy">
+              <h2 className="text-2xl leading-snug">
                 What happens next
               </h2>
-              <dl className="mt-5 space-y-5">
+              <dl className="mt-5 [&>div]:border-t [&>div]:border-mk-rule [&>div]:py-5">
                 <div>
-                  <dt className="text-sm font-semibold text-mk-navy">We read it properly</dt>
-                  <dd className="mt-1 text-sm leading-6 text-slate-700">
+                  <dt className="text-base font-medium">We read it properly</dt>
+                  <dd className="mt-1 text-base leading-relaxed text-mk-muted">
                     Your enquiry goes to MK directly with the context you provide, and you get a
                     reference for it.
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-semibold text-mk-navy">A scoping conversation</dt>
-                  <dd className="mt-1 text-sm leading-6 text-slate-700">
+                  <dt className="text-base font-medium">A scoping conversation</dt>
+                  <dd className="mt-1 text-base leading-relaxed text-mk-muted">
                     We contact you the way you asked, to understand the work and whether MK is the
                     right fit for it.
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-semibold text-mk-navy">Scope, then a proposal</dt>
-                  <dd className="mt-1 text-sm leading-6 text-slate-700">
+                  <dt className="text-base font-medium">Scope, then a proposal</dt>
+                  <dd className="mt-1 text-base leading-relaxed text-mk-muted">
                     Deliverables, timing and fees are agreed in writing before any engagement
                     begins. Nothing is charged for this enquiry.
                   </dd>
                 </div>
               </dl>
 
-              <div className="mt-8 border-t border-slate-200 pt-6">
-                <p className="text-sm leading-6 text-slate-700">
+              <div className="border-t border-mk-navy pt-6">
+                <p className="text-base leading-relaxed text-mk-muted">
                   Would a structured read on where you stand help first?
                 </p>
                 <Link
                   href="/score/start"
-                  className="mt-3 inline-flex text-sm font-semibold text-mk-navy underline decoration-mk-accent underline-offset-4 transition hover:text-mk-accent"
+                  className="mk-link mt-1"
                 >
                   Start the Fraud Readiness Assessment
                 </Link>
-                <p className="mt-3 text-sm leading-6 text-slate-600">
+                <p className="mt-3 text-base leading-relaxed text-mk-muted">
                   If you choose Advisory after completing it, MK carries your assessment context
                   into the enquiry automatically.
                 </p>
               </div>
             </aside>
           </div>
-        </div>
+        </Sheet>
       </main>
     </Wrapper>
   );

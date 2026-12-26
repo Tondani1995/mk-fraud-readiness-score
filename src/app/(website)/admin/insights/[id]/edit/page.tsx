@@ -295,7 +295,7 @@ export default function EditInsightPage() {
                                         type="button"
                                         onClick={() => void onSave("published")}
                                         disabled={saving}
-                                        className="h-12 rounded-brand bg-mk-navy px-6 text-white"
+                                        className="on-navy h-12 rounded-brand bg-mk-navy px-6 text-white"
                                     >
                                         {saving && submitTarget === "published" ? (
                                             <>

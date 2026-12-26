@@ -5,13 +5,17 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { findScopedOffer } from "@/lib/commercial/scoped-offer-catalogue";
 import { getFraudIntelligencePrefill } from "@/lib/website/fraud-intelligence-enquiry";
-import { Button } from "@/components/website/ui/button";
+import { PageOpening } from "@/components/website/primitives/PageOpening";
+import { Sheet } from "@/components/website/primitives/Sheet";
 import Wrapper from "@/components/website/Wrapper";
 import Link from "next/link";
 import { trackEvent } from "@/lib/website/gtag";
 import { LINKEDIN_URL } from "@/lib/website/site";
 import { getCampaignAttribution } from "@/lib/website/acquisition-context";
 import CalendlyBooking from "@/components/website/CalendlyBooking";
+
+const FIELD =
+  "mt-2 min-h-12 w-full border border-mk-muted bg-white px-4 py-3 text-base text-mk-navy placeholder:text-mk-muted hover:border-mk-navy";
 
 /**
  * `useSearchParams` forces this subtree to render on the client, so it is isolated behind its own
@@ -36,7 +40,6 @@ function ContactUsForm() {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [enquiryReference, setEnquiryReference] = useState<string | null>(null);
   const [submitErrors, setSubmitErrors] = useState<string[]>([]);
@@ -144,46 +147,38 @@ function ContactUsForm() {
 
   return (
     <Wrapper>
-      <section className="relative overflow-hidden bg-white">
+      <main className="bg-white">
+        <PageOpening
+          id="contact-heading"
+          label="Speak to MK"
+          icon="people"
+          scene="meeting"
+          title="Tell us what you need to understand or fix."
+          intro={riskIntelligenceEnquiry ? "Describe the operational risk concern, the records available and the decision your organisation needs to support. The initial conversation establishes scope; analytical work is separately commissioned." : "Share a little about your organisation and the fraud risk question in front of you. MK will reply to arrange an initial conversation."}
+        />
 
-        <div className="mk-frame pb-14 pt-10 sm:pt-14 lg:pb-24 lg:pt-20">
-          <div className="max-w-3xl">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-mk-accent">Speak to MK</p>
-            <h1 className="mt-4 mk-display max-w-[18ch] font-medium text-mk-navy">
-              Tell us what you need to understand or fix.
-            </h1>
-            <p className="mt-5 text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              {riskIntelligenceEnquiry ? "Describe the operational risk concern, the records available and the decision your organisation needs to support. The initial conversation establishes scope; analytical work is separately commissioned." : "Share a little about your organisation and the fraud risk question in front of you. MK will reply to arrange an initial conversation."}
-            </p>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-x-[var(--mk-split-gap)]">
-            <div className="lg:col-span-7">
-              <div className="border-t-2 border-mk-navy">
-                <div className="py-6">
-                  <h2 className="mk-heading font-medium text-mk-navy">Send us a message</h2>
-                  <p className="mt-2 text-slate-600">
-                    Fill out the form and we&apos;ll get back to you within 24 hours.
-                  </p>
-                </div>
-
-                <div className="pt-2">
-                  {isSubmitted ? (
+        <Sheet label="Your message" icon="document" labelledBy="contact-form-heading">
+          <div className="grid gap-14 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-16">
+            <div>
+              <h2 id="contact-form-heading" className="mk-heading">Send us a message</h2>
+              <p className="mk-lede mt-4">Fill out the form and we&apos;ll get back to you within 24 hours.</p>
+              <div className="mt-10">
+                {isSubmitted ? (
                     <div className="border-l-2 border-mk-sage py-2 pl-6">
                       <h3 className="text-2xl font-medium leading-snug text-mk-navy">Message received</h3>
-                      <p className="mt-2 text-slate-600">
+                      <p className="mt-2 text-mk-muted">
                         Thanks. We&apos;ll review your message and reply within 24 hours during business
                         days.
                       </p>
                       {enquiryReference ? (
-                        <div className="mt-6 border-t border-slate-200 pt-6">
-                          <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                        <div className="mt-6 border-t border-mk-rule pt-6">
+                          <p className="mk-label">
                             Your enquiry reference
                           </p>
-                          <p className="mt-1.5 text-lg font-semibold tabular-nums tracking-normal text-mk-navy">
+                          <p className="mt-1.5 text-xl font-medium leading-snug tabular-nums tracking-normal text-mk-navy">
                             {enquiryReference}
                           </p>
-                          <p className="mt-2 text-sm leading-6 text-slate-600">
+                          <p className="mt-2 text-base leading-relaxed text-mk-muted">
                             Quote this if you follow up with us.
                           </p>
                         </div>
@@ -194,7 +189,7 @@ function ContactUsForm() {
                       {submitErrors.length ? (
                         <div
                           role="alert"
-                          className="rounded-brand border border-mk-danger/30 bg-mk-danger/[0.06] p-4 text-sm leading-6 text-mk-danger"
+                          className="rounded-brand border border-mk-danger/30 bg-mk-danger/[0.06] p-4 text-base leading-relaxed text-mk-danger"
                         >
                           {submitErrors.map((error) => (
                             <p key={error}>{error}</p>
@@ -212,7 +207,7 @@ function ContactUsForm() {
 
                       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div>
-                          <label htmlFor="name" className="mb-2 block text-sm font-semibold text-mk-navy">
+                          <label htmlFor="name" className="block text-base font-medium">
                             Full name <span className="text-mk-accent">*</span>
                           </label>
                           <input
@@ -222,15 +217,13 @@ function ContactUsForm() {
                             required
                             value={formData.name}
                             onChange={handleChange}
-                            onFocus={() => setFocusedField("name")}
-                            onBlur={() => setFocusedField(null)}
-                            className={`w-full rounded-brand border bg-white px-4 py-3 text-slate-900 transition-all duration-300 focus:outline-none ${focusedField === "name" ? "border-mk-accent/45 shadow-soft" : "border-slate-200"}`}
+                            className={FIELD}
                             placeholder="John Doe"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="email" className="mb-2 block text-sm font-semibold text-mk-navy">
+                          <label htmlFor="email" className="block text-base font-medium">
                             Email <span className="text-mk-accent">*</span>
                           </label>
                           <input
@@ -240,9 +233,7 @@ function ContactUsForm() {
                             required
                             value={formData.email}
                             onChange={handleChange}
-                            onFocus={() => setFocusedField("email")}
-                            onBlur={() => setFocusedField(null)}
-                            className={`w-full rounded-brand border bg-white px-4 py-3 text-slate-900 transition-all duration-300 focus:outline-none ${focusedField === "email" ? "border-mk-accent/45 shadow-soft" : "border-slate-200"}`}
+                            className={FIELD}
                             placeholder="john@company.com"
                           />
                         </div>
@@ -250,7 +241,7 @@ function ContactUsForm() {
 
                       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div>
-                          <label htmlFor="company" className="mb-2 block text-sm font-semibold text-mk-navy">
+                          <label htmlFor="company" className="block text-base font-medium">
                             Company
                           </label>
                           <input
@@ -259,15 +250,13 @@ function ContactUsForm() {
                             type="text"
                             value={formData.company}
                             onChange={handleChange}
-                            onFocus={() => setFocusedField("company")}
-                            onBlur={() => setFocusedField(null)}
-                            className={`w-full rounded-brand border bg-white px-4 py-3 text-slate-900 transition-all duration-300 focus:outline-none ${focusedField === "company" ? "border-mk-accent/45 shadow-soft" : "border-slate-200"}`}
+                            className={FIELD}
                             placeholder="Your Company Ltd"
                           />
                         </div>
 
                         <div>
-                          <label htmlFor="phone" className="mb-2 block text-sm font-semibold text-mk-navy">
+                          <label htmlFor="phone" className="block text-base font-medium">
                             Phone
                           </label>
                           <input
@@ -276,16 +265,14 @@ function ContactUsForm() {
                             type="tel"
                             value={formData.phone}
                             onChange={handleChange}
-                            onFocus={() => setFocusedField("phone")}
-                            onBlur={() => setFocusedField(null)}
-                            className={`w-full rounded-brand border bg-white px-4 py-3 text-slate-900 transition-all duration-300 focus:outline-none ${focusedField === "phone" ? "border-mk-accent/45 shadow-soft" : "border-slate-200"}`}
+                            className={FIELD}
                             placeholder="+27 82 301 4351"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label htmlFor="service" className="mb-2 block text-sm font-semibold text-mk-navy">
+                        <label htmlFor="service" className="block text-base font-medium">
                           Service interested in <span className="text-mk-accent">*</span>
                         </label>
                         <select
@@ -294,9 +281,7 @@ function ContactUsForm() {
                           required
                           value={formData.service}
                           onChange={handleChange}
-                          onFocus={() => setFocusedField("service")}
-                          onBlur={() => setFocusedField(null)}
-                          className={`w-full rounded-brand border bg-white px-4 py-3 text-slate-900 transition-all duration-300 focus:outline-none ${focusedField === "service" ? "border-mk-accent/45 shadow-soft" : "border-slate-200"}`}
+                          className={FIELD}
                         >
                           <option value="">Select a service</option>
                           <option value="mk-advisory">Assess, Advisory &amp; Risk Review</option>
@@ -308,7 +293,7 @@ function ContactUsForm() {
                       </div>
 
                       <div>
-                        <label htmlFor="message" className="mb-2 block text-sm font-semibold text-mk-navy">
+                        <label htmlFor="message" className="block text-base font-medium">
                           Message <span className="text-mk-accent">*</span>
                         </label>
                         <textarea
@@ -318,36 +303,38 @@ function ContactUsForm() {
                           rows={6}
                           value={formData.message}
                           onChange={handleChange}
-                          onFocus={() => setFocusedField("message")}
-                          onBlur={() => setFocusedField(null)}
-                          className={`w-full rounded-brand border bg-white px-4 py-3 text-slate-900 transition-all duration-300 focus:outline-none ${focusedField === "message" ? "border-mk-accent/45 shadow-soft" : "border-slate-200"}`}
+                          className={FIELD}
                           placeholder="Tell us about your fraud challenges and what you want to achieve..."
                         />
                       </div>
 
-                      <Button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="group w-full rounded-brand bg-mk-navy py-6 text-base font-semibold text-white transition-colors duration-200 hover:bg-mk-accent disabled:opacity-60 disabled:"
-                      >
-                        <span className="flex items-center justify-center gap-2">
-                          {isSubmitting ? "Sending..." : "Send message"}
-                          <MkMark name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                        </span>
-                      </Button>
+                      <button type="submit" disabled={isSubmitting} className="mk-action w-full sm:w-auto disabled:opacity-60">
+                        {isSubmitting ? "Sending..." : "Send message"}
+                        <MkMark name="arrow" className="h-4 w-4" />
+                      </button>
 
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-mk-muted">
                         No commitment required • Free consultation
                       </p>
                     </form>
                   )}
-                </div>
               </div>
+            </div>
 
-              <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
-                <div className="border-t border-mk-line pt-5">
-                  <p className="text-sm font-semibold text-slate-500">Email</p>
-                  <a
+            <aside aria-labelledby="contact-expect-heading">
+              <h2 id="contact-expect-heading" className="text-2xl leading-snug">What to expect</h2>
+              <ul className="mt-5 border-b border-mk-rule">
+                {benefits.map((benefit) => (
+                  <li key={benefit} className="border-t border-mk-rule py-3.5 text-base">{benefit}</li>
+                ))}
+              </ul>
+              <h3 className="mt-8 text-base font-medium">Response time</h3>
+              <p className="mt-1 text-base leading-relaxed text-mk-muted">
+                We typically respond within 24 hours during business days.
+              </p>
+              <dl className="mt-8 border-t border-mk-navy pt-5">
+                <dt className="mk-label">Email</dt>
+                <dd><a
                     href="mailto:hello@mkfraud.co.za"
                     onClick={() =>
                       trackEvent("contact_click", {
@@ -355,15 +342,25 @@ function ContactUsForm() {
                         placement: "contact_card",
                       })
                     }
-                    className="mt-1 block font-semibold text-mk-navy hover:text-mk-accent"
+                    className="mk-link"
                   >
                     hello@mkfraud.co.za
-                  </a>
-                </div>
-
-                <div className="border-t border-mk-line pt-5">
-                  <p className="text-sm font-semibold text-slate-500">LinkedIn</p>
-                  <a
+                  </a></dd>
+                <dt className="mk-label mt-3">Phone</dt>
+                <dd><a
+                        href="tel:+27823014351"
+                        onClick={() =>
+                          trackEvent("contact_click", {
+                            contact_type: "phone",
+                            placement: "contact_card",
+                          })
+                        }
+                        className="mk-link"
+                      >
+                        +27 82 301 4351
+                      </a></dd>
+                <dt className="mk-label mt-3">LinkedIn</dt>
+                <dd><a
                     href={LINKEDIN_URL}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -373,100 +370,29 @@ function ContactUsForm() {
                         placement: "contact_card",
                       })
                     }
-                    className="mt-1 block font-semibold text-mk-navy hover:text-mk-accent"
+                    className="mk-link"
                   >
                     MK Fraud Insights
-                  </a>
-                </div>
-
-                <div className="border-t border-mk-line pt-5 sm:col-span-2">
-                  <div className="flex items-start gap-4">
-                    <div>
-                      <p className="font-semibold text-mk-navy">South Africa</p>
-                      <p className="mt-1 text-sm text-slate-600">
-                        Serving clients across Africa and internationally.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="border-t-2 border-mk-navy">
-                <div className="py-6">
-                  <div className="flex items-start justify-between gap-6">
-                    <div>
-                      <h3 className="text-2xl font-medium leading-snug text-mk-navy">Book a consultation</h3>
-                      <p className="mt-2 text-slate-600">Schedule a time that works for you.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="h-[520px] overflow-hidden rounded-brand border border-mk-line bg-white">
-                    <CalendlyBooking />
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-12 border-t border-mk-line pt-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex-1">
-                    <h3 className="text-2xl font-medium leading-snug text-mk-navy">What to expect</h3>
-                    <div className="mt-4 grid grid-cols-1">
-                      {benefits.map((b) => (
-                        <div key={b} className="flex items-center gap-3 border-b border-mk-line py-3">
-                          <span className="text-sm font-semibold text-mk-navy">{b}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="mt-6">
-                      <div className="flex items-start gap-3">
-                        <div>
-                          <p className="text-sm font-semibold text-mk-navy">Response time</p>
-                          <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                            We typically respond within 24 hours during business days.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <a
-                        href="tel:+27823014351"
-                        onClick={() =>
-                          trackEvent("contact_click", {
-                            contact_type: "phone",
-                            placement: "contact_card",
-                          })
-                        }
-                        className="flex min-h-11 items-center gap-3 border-t border-mk-line py-4 transition-colors hover:text-mk-accent"
-                      >
-                        <div>
-                          <p className="text-xs font-semibold text-slate-500">Phone</p>
-                          <p className="text-sm font-semibold text-mk-navy">+27 82 301 4351</p>
-                        </div>
-                      </a>
-
-                      <Link
-                        href="/services"
-                        className="flex min-h-11 items-center gap-3 border-t border-mk-line py-4 transition-colors hover:text-mk-accent"
-                      >
-                        <div>
-                          <p className="text-xs font-semibold text-slate-500">Explore</p>
-                          <p className="text-sm font-semibold text-mk-navy">View services</p>
-                        </div>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+                  </a></dd>
+                <dt className="mk-label mt-3">South Africa</dt>
+                <dd className="mt-1 text-base leading-relaxed">Serving clients across Africa and internationally.</dd>
+              </dl>
+              <Link href="/services" className="mk-link mt-5">View services</Link>
+            </aside>
           </div>
-        </div>
-      </section>
+        </Sheet>
+
+        <Sheet label="Booking" icon="clock" tone="field" labelledBy="contact-booking-heading">
+          <h2 id="contact-booking-heading" className="mk-heading">Book a consultation</h2>
+          <p className="mk-lede mt-4">Schedule a time that works for you.</p>
+          <div className="mt-8 h-[640px] overflow-hidden border border-mk-rule bg-white">
+            <CalendlyBooking />
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-mk-muted">
+            If the calendar does not appear, send a message or an email and MK will arrange a time with you.
+          </p>
+        </Sheet>
+      </main>
     </Wrapper>
   );
 }

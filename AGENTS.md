@@ -41,6 +41,22 @@ Retire these values from `src/components`, `src/app/(website)` and `src/app/clar
 
 Limit navy mass to three or four surfaces per page (typically hero or one feature band, the closing call to action and the footer). Everything else sits on white or `#F8FAFC`.
 
+**Colour in the 3D models.** Owner direction, 26 December 2026. The lit models and their line-drawing equivalents may use muted natural colours, so that a building, vehicle, person or parcel looks like what it is. This exception covers the objects inside a model only. Page backgrounds, text, buttons, cards, rules and icons keep the palette in the table above.
+
+| Use in a model | Value |
+|---|---|
+| Timber, dark wood, bark | `#C2A47E`, `#82634C`, `#6B5142` |
+| Planting and lawn | `#6C8C55`, `#86A068`, `#A3B482` |
+| Sandstone and brick | `#DCCDB2`, `#B48A74` |
+| Cardboard, banknotes, brass | `#C6A983`, `#A8B08A`, `#CFA75A` |
+| Painted vehicles, containers and plant | ochre `#C29A58`, olive `#69775A`, blue `#4D7296`, clay `#AC816A`, pipe blue `#4F86A8` |
+| Safety yellow, for plant and high-visibility clothing | `#E0AB38` |
+| Clothing, besides navy, white and the painted colours | camel `#A5835C`, charcoal `#454B54`, pale blue `#B9CDE0` |
+
+Two colours are reserved for meaning in a model and are never used for ordinary objects: the MK marker `#98C9C2` for what MK is pointing out, and red `#A83232` for a gap, breach or risk. Scores and recorded readings are always navy `#17335C`, which may also be used for structure and clothing. White, grey, metal, glass and paper stay neutral, and people vary in skin tone, hair and dress.
+
+The values live in `src/components/website/scenes/solid.ts`, with the matching drawing tints in `Scene.module.css`. Add a colour there and in this table together. The retired values below the main table stay retired in the models as well.
+
 **Shape.** Buttons and cards use a 4 to 8px radius. No pill buttons, no tinted pill badges, no glass or blur, and at most one subtle shadow level.
 
 **Imagery.** No stock imagery and no illustrations of digital security. Use typography, rules and simple diagrams only where a diagram genuinely replaces words.

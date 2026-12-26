@@ -1,135 +1,102 @@
-import example from "@/lib/readiness-review/fixtures/preview-example.json";
-import { readinessTrack } from "@/lib/website/readiness-track";
-import { MkMark } from "@/components/website/marks/MkMark";
+import example from '@/lib/readiness-review/fixtures/preview-example.json';
+import { readinessTrack } from '@/lib/website/readiness-track';
 
 const previewDomains = [
-  { name: "Governance", value: 74 },
-  { name: "Detection", value: 58 },
-  { name: "Response", value: 42 },
+  { name: 'Governance', value: 74 },
+  { name: 'Detection', value: 58 },
+  { name: 'Response', value: 42 },
 ];
+
+/** The private result, shown as the document it is. Both tracks keep their own, true example. */
 export function SnapshotPreview({ compact = false, story = false }: { compact?: boolean; story?: boolean }) {
-  if (readinessTrack() === "review") return <ReviewSnapshotPreview story={story} compact={compact} />;
-  if (story) return (
-    <section data-snapshot-preview className="rounded-brand bg-white p-4 text-mk-navy" aria-label="Illustrative Fraud Readiness Snapshot preview">
-      <p className="text-xs font-semibold uppercase tracking-[.1em] text-mk-muted">Illustrative product preview</p>
-      <h3 className="mt-2 text-[22px] font-semibold leading-snug">Your Fraud Readiness Snapshot</h3>
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-y border-mk-line py-3">
-        <span className="text-xs text-mk-muted">Example position</span>
-        <strong className="text-xl font-semibold">Structured</strong>
-      </div>
-      <div className="mt-3 space-y-3">
-        {previewDomains.map(d => (
-          <div key={d.name} className="text-sm">
-            <div className="flex justify-between gap-3"><span>{d.name}</span><strong className="font-semibold tabular-nums">{d.value}<small className="text-xs font-normal">/100</small></strong></div>
-            <div className="relative mt-1 h-3" aria-hidden="true">
-              <span className="absolute inset-x-0 top-1/2 h-[3px] rounded bg-mk-line" />
-              <span className="absolute left-0 top-1/2 h-[3px] rounded bg-mk-accent" style={{width:`${d.value}%`}} />
-              <i className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-[4px] rounded-[4px] border-2 border-mk-accent bg-white" style={{left:`${d.value}%`}} />
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 border-t border-mk-line pt-3">
-        <p className="text-xs text-mk-muted">Example priority action</p>
-        <p className="mt-1 text-sm font-semibold">Clarify response ownership</p>
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-mk-muted">Illustration only. Your private Snapshot is based on your submitted responses.</p>
-    </section>
-  );
+  if (readinessTrack() === 'review') return <ReviewSnapshotPreview />;
   return (
     <section
       data-snapshot-preview
-      className={`snapshot-specimen ${compact ? "compact" : ""}`}
+      data-compact={compact || story}
+      className="mk-paper"
       aria-label="Illustrative Fraud Readiness Snapshot preview"
     >
-      <div className="specimen-top">
-        <span>MK / FRAUD READINESS</span>
-        <span className="specimen-example">ILLUSTRATIVE EXAMPLE</span>
-      </div>
-      <p className="specimen-kicker">YOUR MANAGEMENT VIEW</p>
-      <h2>Your Fraud Readiness Snapshot</h2>
-      <div className="specimen-position">
-        <span className="position-mark" aria-hidden="true">
-          <MkMark name="arrowOut" />
-        </span>
-        <div>
-          <span className="clarity-eyebrow">EXAMPLE POSITION</span>
-          <strong>Structured</strong>
-          <p>
+      <p className="mk-label">Illustrative example</p>
+      <h3 className="mt-2 text-[1.375rem] leading-snug">Your Fraud Readiness Snapshot</h3>
+      <div className="mt-6 border-t border-mk-rule pt-4">
+        <p className="mk-label">Example position</p>
+        <p className="mt-1 text-[2rem] leading-tight">Structured</p>
+        {story ? null : (
+          <p className="mt-2 text-[0.9375rem] leading-relaxed text-mk-muted">
             The example shows established foundations with uneven evidence and response ownership.
           </p>
-        </div>
+        )}
       </div>
-      <div className="specimen-domains">
-        {previewDomains.map((d) => (
-          <div key={d.name}>
-            <div>
-              <span>{d.name}</span>
-              <strong>
-                {d.value}
-                <small>/100</small>
-              </strong>
-            </div>
-            <div className="specimen-track">
-              <span style={{ width: `${d.value}%` }} />
-            </div>
+      <dl className="mt-6 space-y-4 border-t border-mk-rule pt-5">
+        {previewDomains.map((domain) => (
+          <div key={domain.name} className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 text-[0.9375rem]">
+            <dt>{domain.name}</dt>
+            <dd className="contents">
+              <span className="font-medium tabular-nums">
+                {domain.value}
+                <span className="text-[0.8125rem] font-normal text-mk-muted"> / 100</span>
+              </span>
+              <span className="mk-rail col-span-2 mt-1.5" aria-hidden="true">
+                <i style={{ width: `${domain.value}%` }} />
+                <b style={{ left: `${domain.value}%` }} />
+              </span>
+            </dd>
           </div>
         ))}
+      </dl>
+      <div className="mt-6 border-t border-mk-rule pt-4">
+        <p className="mk-label">Example priority action</p>
+        <p className="mt-1.5 text-[1.0625rem] font-medium leading-relaxed">
+          <span className="mk-marked">Clarify response ownership</span>
+        </p>
       </div>
-      <div className="specimen-priority">
-        <span>PRIORITY ACTION</span>
-        <strong>Clarify response ownership</strong>
-      </div>
-      <p className="specimen-note">
-        Illustration only. Your private Snapshot is based on your submitted
-        responses.
+      <p className="mt-6 text-[0.8125rem] leading-relaxed text-mk-muted">
+        Illustration only. Your private Snapshot is based on your submitted responses.
       </p>
-
     </section>
   );
 }
 
 /**
- * Preview for the review track (lists only; the private Snapshot also carries the score). Every figure comes from a fictional organisation run through the review
- * engine (src/lib/readiness-review/fixtures/preview-example.json); no score, position or bar is shown because the
- * service produces none.
+ * Preview for the review track (lists only; the private Snapshot also carries the score). Every figure comes from a
+ * fictional organisation run through the review engine (src/lib/readiness-review/fixtures/preview-example.json); no
+ * score, position or bar is shown because the service produces none.
  */
 const REVIEW_ROWS: { key: keyof typeof example.counts; label: string; note: string }[] = [
-  { key: "reported-gaps", label: "Controls reported as a gap", note: "of 51 with a known answer; self-reported, not tested" },
-  { key: "open-scenarios", label: "Material scenarios still open", note: "of 90 that apply; not established either way" },
+  { key: 'reported-gaps', label: 'Controls reported as a gap', note: 'of 51 with a known answer; self-reported, not tested' },
+  { key: 'open-scenarios', label: 'Material scenarios still open', note: 'of 90 that apply; not established either way' },
 ];
 
-function ReviewSnapshotPreview({ story, compact }: { story: boolean; compact: boolean }) {
+function ReviewSnapshotPreview() {
   return (
-    <section
-      data-snapshot-preview
-      data-preview-track="review"
-      className={story ? "rounded-brand bg-white p-4 text-mk-navy" : `snapshot-specimen ${compact ? "compact" : ""}`}
-      aria-label="Fictional example of a Fraud Readiness Snapshot"
-    >
-      <p className="text-xs font-semibold uppercase tracking-[.1em] text-mk-muted">Fictional example</p>
-      <h3 className="mt-2 text-[22px] font-semibold leading-snug">Your Fraud Readiness Snapshot</h3>
-      <p className="mt-1 text-xs text-mk-muted">{example.organisation}</p>
-      <dl className="mt-3 divide-y divide-mk-line border-y border-mk-line">
+    <section data-snapshot-preview data-preview-track="review" className="mk-paper" aria-label="Fictional example of a Fraud Readiness Snapshot">
+      <p className="mk-label">Fictional example</p>
+      <h3 className="mt-2 text-[1.375rem] leading-snug">Your Fraud Readiness Snapshot</h3>
+      <p className="mt-1 text-[0.8125rem] text-mk-muted">{example.organisation}</p>
+      <dl className="mt-6">
         {REVIEW_ROWS.map((row) => (
-          <div key={row.key} className="flex items-baseline justify-between gap-3 py-2 text-sm">
+          <div key={row.key} className="flex items-baseline justify-between gap-6 border-t border-mk-rule py-4 text-[0.9375rem]">
             <dt>
               {row.label}
-              <span className="block text-xs text-mk-muted">{row.note}</span>
+              <span className="block text-[0.8125rem] text-mk-muted">{row.note}</span>
             </dt>
-            <dd className="text-lg font-semibold tabular-nums">{example.counts[row.key].value}</dd>
+            <dd className="text-[2rem] leading-none tabular-nums">{example.counts[row.key].value}</dd>
           </div>
         ))}
       </dl>
       {example.exampleGap && (
-        <div className="mt-3">
-          <p className="text-xs text-mk-muted">Example gap</p>
-          <p className="mt-1 text-sm font-semibold">{example.exampleGap.title}</p>
-          <p className="text-xs text-mk-muted">{example.exampleGap.state}</p>
+        <div className="border-t border-mk-rule pt-4">
+          <p className="mk-label">Example gap</p>
+          <p className="mt-1.5 text-[1.0625rem] font-medium leading-relaxed">
+            <span className="mk-marked">{example.exampleGap.title}</span>
+          </p>
+          <p className="mt-1 text-[0.8125rem] text-mk-muted">{example.exampleGap.state}</p>
         </div>
       )}
-      <p className="mt-3 text-xs leading-relaxed text-mk-muted">
-        Fictional example produced by the review method. Your private Snapshot also carries your MK Fraud Readiness score, and reflects only your own answers.
+      <p className="mt-6 text-[0.8125rem] leading-relaxed text-mk-muted">
+        Fictional example produced by the review method. Your private Snapshot also carries your MK Fraud Readiness score,
+        and reflects only your own answers.
       </p>
     </section>
   );

@@ -1,10 +1,10 @@
 type Props = { children: React.ReactNode; tone?: 'light' | 'dark'; className?: string };
 
-/** Small uppercase section label shared by the public website. */
+/** Small section label shared by the public website. */
 export function Eyebrow({ children, tone = 'light', className = '' }: Props) {
   return (
     <p
-      className={`text-[12px] font-semibold uppercase tracking-[0.12em] ${tone === 'dark' ? 'text-mk-paper' : 'text-mk-muted'} ${className}`}
+      className={`text-[13px] font-medium leading-normal ${tone === 'dark' ? 'text-white/75' : 'text-mk-muted'} ${className}`}
     >
       {children}
     </p>

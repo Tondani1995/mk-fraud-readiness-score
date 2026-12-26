@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { reviewCustomerExperience, reviewEngineBuild, reviewHarnessStatus } from '@/lib/readiness-review/harness';
 import { reviewStoreKind } from '@/lib/readiness-review/database-config';
+import { ModelStage } from '@/components/website/scenes/ModelStage';
 import { ReviewStartForm } from '@/components/readiness-review/ReviewStartForm';
 
 export const dynamic = 'force-dynamic';
@@ -18,16 +19,17 @@ export default function ReviewStartPage() {
     return (
       <article className="assessment-session-entry review-start-spatial" data-review-start>
         <section className="review-start-intro">
-        <p className="clarity-eyebrow">Fraud Readiness Assessment</p>
-        <h1 className="mt-3 text-3xl font-semibold text-mk-ink">Assess your organisation&rsquo;s fraud readiness</h1>
-        <p className="mt-4 text-base leading-7 text-mk-ink">
+        <p className="mk-label">Fraud Readiness Assessment</p>
+        <h1 className="mk-heading mt-4">Assess your organisation&rsquo;s fraud readiness</h1>
+        <p className="mk-lede mt-5 max-w-[56ch]">
           Answer each question as things stand in your organisation today. It takes about 15 to 20 minutes, your answers are saved as you go, and your Fraud Readiness Snapshot is
           ready as soon as you finish.
         </p>
-        <p className="mt-6 text-sm leading-6 text-mk-muted">Keep the link of the page that opens: it returns you to where you stopped.</p>
+        <ModelStage model="organisation" turn className="mt-6 aspect-[2/1] sm:aspect-[3/2] max-w-[30rem]" />
+        <p className="mt-6 border-t border-mk-rule pt-5 text-base leading-relaxed text-mk-muted">Keep the link of the page that opens: it returns you to where you stopped.</p>
         </section>
-        <section className="question-instrument review-start-card" aria-label="Organisation details">
-          <h2 className="text-xl font-semibold text-mk-ink">Tell us about your organisation</h2>
+        <section className="review-start-card mk-paper !p-6 sm:!p-10" aria-label="Organisation details">
+          <h2 className="text-[1.625rem] !font-normal leading-tight">Tell us about your organisation</h2>
           <ReviewStartForm production />
         </section>
       </article>

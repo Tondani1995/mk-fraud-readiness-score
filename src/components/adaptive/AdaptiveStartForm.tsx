@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { MkIcon } from '@/components/ui/MkIcon';
 import { REQUIRED_LEGAL_ACCEPTANCE } from '@/lib/legal/fraud-readiness-terms';
 import { rememberProductIntent, type ProductIntent } from '@/lib/commercial/product-intent';
 import { trackEventBeforeNavigation } from '@/lib/website/gtag';
@@ -45,15 +46,24 @@ export function AdaptiveStartForm({ productIntent = null }: { productIntent?: Pr
     );
   }
 
-  return <form data-adaptive-assessment-start="true" onSubmit={submit} className="space-y-5">
-    {errors.length ? <div role="alert" className="rounded-xl border border-mk-danger/30 bg-mk-danger/10 p-4 text-sm text-mk-danger">{errors.map((error) => <p key={error}>{error}</p>)}</div> : null}
-    <div className="grid gap-5 sm:grid-cols-2">
-      <label className="block text-sm font-medium text-mk-ink">Full name<input name="fullName" autoComplete="name" required value={form.fullName} onChange={(event) => update('fullName', event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-mk-line bg-white px-4" /></label>
-      <label className="block text-sm font-medium text-mk-ink">Work email<input name="email" autoComplete="email" required type="email" value={form.email} onChange={(event) => update('email', event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-mk-line bg-white px-4" /></label>
-    </div>
-    <label className="block text-sm font-medium text-mk-ink">Organisation name<input name="organisationName" autoComplete="organization" required value={form.organisationName} onChange={(event) => update('organisationName', event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-mk-line bg-white px-4" /></label>
-    <label className="block text-sm font-medium text-mk-ink">Role (optional)<input name="roleTitle" autoComplete="organization-title" value={form.roleTitle} onChange={(event) => update('roleTitle', event.target.value)} className="mt-2 min-h-12 w-full rounded-xl border border-mk-line bg-white px-4" /></label>
-    <label className="flex items-start gap-3 text-sm leading-6 text-mk-muted"><input name="consentResearch" type="checkbox" checked={form.consentResearch} onChange={(event) => update('consentResearch', event.target.checked)} className="mt-1 h-4 w-4" />Optional: I am happy for anonymised assessment information to support product improvement.</label>
-    <Button type="submit" disabled={busy}>{busy ? 'Starting…' : 'Start assessment'}</Button>
-  </form>;
+  const field = 'mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 text-base font-normal';
+
+  return (
+    <form data-adaptive-assessment-start="true" onSubmit={submit} className="space-y-6">
+      {errors.length ? (
+        <div role="alert" className="flex gap-4 border border-mk-danger p-4 text-base leading-relaxed text-mk-danger">
+          <MkIcon name="attention" />
+          <div>{errors.map((error) => <p key={error}>{error}</p>)}</div>
+        </div>
+      ) : null}
+      <div className="grid gap-6 sm:grid-cols-2">
+        <label className="block text-[0.9375rem] font-medium">Full name<input name="fullName" autoComplete="name" required value={form.fullName} onChange={(event) => update('fullName', event.target.value)} className={field} /></label>
+        <label className="block text-[0.9375rem] font-medium">Work email<input name="email" autoComplete="email" required type="email" value={form.email} onChange={(event) => update('email', event.target.value)} className={field} /></label>
+      </div>
+      <label className="block text-[0.9375rem] font-medium">Organisation name<input name="organisationName" autoComplete="organization" required value={form.organisationName} onChange={(event) => update('organisationName', event.target.value)} className={field} /></label>
+      <label className="block text-[0.9375rem] font-medium">Role (optional)<input name="roleTitle" autoComplete="organization-title" value={form.roleTitle} onChange={(event) => update('roleTitle', event.target.value)} className={field} /></label>
+      <label className="flex items-start gap-4 border-y border-mk-rule py-5 text-[0.9375rem] leading-relaxed text-mk-muted"><input name="consentResearch" type="checkbox" checked={form.consentResearch} onChange={(event) => update('consentResearch', event.target.checked)} className="mt-1 h-5 w-5 shrink-0" />Optional: I am happy for anonymised assessment information to support product improvement.</label>
+      <Button type="submit" disabled={busy} className="max-sm:w-full">{busy ? 'Starting…' : 'Start assessment'}</Button>
+    </form>
+  );
 }

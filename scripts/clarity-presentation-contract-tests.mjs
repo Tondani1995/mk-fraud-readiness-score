@@ -14,7 +14,7 @@ const compiled = buildSync({
     export const completion = (value) => renderToStaticMarkup(React.createElement(CompletionMap, {progress:value}));
   `, resolveDir: process.cwd(), loader: 'tsx' },
   bundle: true, platform: 'node', format: 'cjs', write: false,
-  external: ['react', 'react-dom/server'], jsx: 'automatic'
+  external: ['react', 'react-dom/server'], jsx: 'automatic', loader: { '.css': 'empty', '.module.css': 'empty' }
 }).outputFiles[0].text;
 const module = { exports: {} };
 vm.runInNewContext(compiled, { module, exports: module.exports, require });
@@ -22,9 +22,11 @@ const {domains,completion} = module.exports;
 const domain = (id,score,coverage,gaps) => ({domainId:id,domainCode:id,domainName:id,weightPct:10,rawScore:score,coveragePct:coverage,criticalGapCount:gaps});
 const rendered = domains({domains:[domain('Recorded zero',0,82,3),domain('Unscored applicable area',null,0,0),domain('Recorded fractional score',49.75,67,1)]});
 assert.match(rendered, /Recorded zero/);
-assert.match(rendered, /<strong[^>]*>0<small[^>]*>\/100<\/small><\/strong>/);
+assert.match(rendered, /Recorded zero: 0 out of 100, 3 critical-control gaps/);
+assert.match(rendered, /data-readiness-marker[^>]*style="left:0%"/);
 assert.match(rendered, /Not scored/);
-assert.match(rendered, /49\.75<small[^>]*>\/100/);
+assert.match(rendered, /Recorded fractional score: 49\.75 out of 100/);
+assert.match(rendered, /data-readiness-marker[^>]*style="left:49\.75%"/);
 assert.match(rendered, /Recorded coverage for Recorded zero: 82%/);
 assert.match(rendered, /3 critical-control gaps/);
 const fractional=domains({domains:[domain('Recorded fractional score',49.75,67,1)]});
