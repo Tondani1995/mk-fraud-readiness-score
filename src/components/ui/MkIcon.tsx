@@ -58,7 +58,8 @@ export function MkIcon({ name, className = '' }: { name: MkIconName; className?:
 
 /** Presentation lookup only: area names come from the methodology and are never changed here. */
 const AREA_ICONS: readonly (readonly [RegExp, MkIconName])[] = [
-  [/^profile|about (the|your) organisation/i, 'organisation'],
+  [/^profile/i, 'organisation'],
+  [/about (the|your) organisation/i, 'organisation'],
   [/ethics|anti-corruption/i, 'culture'],
   [/finance|banking/i, 'payment'],
   [/customers|revenue/i, 'retail'],
