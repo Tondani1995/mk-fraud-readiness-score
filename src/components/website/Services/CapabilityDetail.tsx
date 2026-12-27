@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { MkMark } from '@/components/website/marks/MkMark';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import type { Capability } from '@/lib/website/capabilities';
-import { MkIcon } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { Scene } from '@/components/website/scenes/Scene';
 import { serviceIcon } from './serviceIcon';
 import styles from './Services.module.css';
@@ -23,7 +23,7 @@ export default function CapabilityDetail({ capability }: { capability: Capabilit
       <div className={styles.services}>
         {capability.services.map((service) => (
           <article key={service.name} id={service.anchor} className={styles.service}>
-            <MkIcon name={serviceIcon(service.name)} className={`mk-icon-lg ${styles.serviceIcon}`} />
+            <ObjectIcon name={serviceIcon(service.name)} className={styles.serviceIcon} />
             <h4>{service.name}</h4>
             <div>
               <p>{service.summary}</p>

@@ -38,8 +38,10 @@
 .index a[aria-current]::before {
   opacity: 1;
 }
-.index a:not([aria-current]) svg g:first-child {
-  opacity: 0;
+.index a:not([aria-current], :hover) svg {
+  --mark-top: var(--mid-top);
+  --mark-left: var(--mid-left);
+  --mark-right: var(--mid-right);
 }
 
 .capability {
@@ -53,9 +55,9 @@
   display: grid;
   gap: 2rem;
 }
-.serviceIcon {
-  width: 2.75rem;
-  height: 2.75rem;
+.service .serviceIcon {
+  width: 5rem;
+  height: 5rem;
 }
 .listTitle {
   margin-top: clamp(2.25rem, 4vw, 3.5rem);
@@ -71,7 +73,7 @@
   gap: 0.5rem;
   scroll-margin-top: 9rem;
   border-top: 1px solid var(--mk-rule);
-  padding: 1.5rem 0;
+  padding: 1.125rem 0;
 }
 .service:target {
   box-shadow: inset 3px 0 0 var(--mk-navy);
@@ -116,8 +118,8 @@
     top: 5rem;
   }
   .service {
-    grid-template-columns: 3.5rem minmax(0, 15rem) minmax(0, 1fr);
-    align-items: start;
+    grid-template-columns: 5.5rem minmax(0, 15rem) minmax(0, 1fr);
+    align-items: center;
     gap: 1.75rem;
   }
 }

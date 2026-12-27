@@ -27,8 +27,10 @@
 .layout :is(nav, details) li a[aria-current] {
   color: var(--mk-navy);
 }
-.layout :is(nav, details) li a:not([aria-current]) svg g:first-child {
-  opacity: 0;
+.layout :is(nav, details) li a:not([aria-current], :hover) svg {
+  --mark-top: var(--mid-top);
+  --mark-left: var(--mid-left);
+  --mark-right: var(--mid-right);
 }
 @media (min-width: 1024px) {
   .layout {

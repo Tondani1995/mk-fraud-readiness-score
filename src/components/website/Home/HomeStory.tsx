@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { CAPABILITIES } from '@/lib/website/capabilities';
 import { readinessTrack } from '@/lib/website/readiness-track';
 import { REVIEW_JOURNEY } from '@/lib/website/review-track-copy';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import type { MkIconName } from '@/components/ui/MkIcon';
 import { MkMark } from '@/components/website/marks/MkMark';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { Sheet } from '@/components/website/primitives/Sheet';
 import { SnapshotPreview } from '@/components/website/SnapshotPreview';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { Scene } from '@/components/website/scenes/Scene';
 import { ControlMap } from './ControlMap';
 import { ManagementView } from './ManagementView';
@@ -112,7 +113,7 @@ export function HomeStory() {
             <ol className={styles.journey}>
               {JOURNEY.map(([title, body], index) => (
                 <li key={title}>
-                  <MkIcon name={JOURNEY_ICONS[index] ?? 'document'} className="mk-icon-lg" />
+                  <ObjectIcon name={JOURNEY_ICONS[index] ?? 'document'} />
                   <div>
                     <h3>{title}</h3>
                     <p>{body}</p>

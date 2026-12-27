@@ -4,7 +4,7 @@ import type { MkIconName } from '@/components/ui/MkIcon';
 const SERVICE_ICONS: readonly (readonly [RegExp, MkIconName])[] = [
   [/readiness assessment/i, 'snapshot'],
   [/health check/i, 'identification'],
-  [/AI-enabled fraud readiness/i, 'digital'],
+  [/AI-enabled fraud readiness/i, 'assess'],
   [/AI-enabled fraud awareness/i, 'attention'],
   [/internal|employee/i, 'people'],
   [/supplier|procurement/i, 'thirdParty'],

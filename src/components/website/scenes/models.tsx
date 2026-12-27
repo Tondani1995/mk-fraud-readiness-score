@@ -7,7 +7,8 @@ import { kit, part, type Finish, type Kit, type Tools } from './iso';
  */
 export type ModelName =
   | 'organisation' | 'governance' | 'identification' | 'controls' | 'detection' | 'response' | 'reporting' | 'thirdParty'
-  | 'digital' | 'people' | 'payment' | 'retail' | 'industrial' | 'culture' | 'improvement' | 'document';
+  | 'digital' | 'people' | 'payment' | 'retail' | 'industrial' | 'culture' | 'improvement' | 'document'
+  | 'assess' | 'build' | 'enable' | 'monitor' | 'snapshot' | 'network' | 'privateLink' | 'clock' | 'unknown' | 'attention' | 'recorded';
 type Look = { on?: boolean; dim?: boolean };
 type Part = () => unknown;
 type Parts = (k: Kit, t: Tools, x: number, y: number, z: number, look: Look) => readonly Part[];
@@ -191,6 +192,100 @@ const PARTS: Record<ModelName, Parts> = {
     () => { paper(k, x + 8, y + 2, z + 6.5, 36, 48, 6, { sheets: 2, dim }); k.box({ x: x - 4, y: y + 4, z: z + 7.9, w: 24, d: 6, h: 0.4, m: 'mark', b: 0.1, yaw: 6, dim: dim || !on }); },
     () => { t.rod([x + 28, y - 20, z + 5], [x + 31, y + 14, z + 5], 1.5, { m: 'navy', dim }); t.rod([x + 31, y + 14, z + 5], [x + 31.4, y + 18, z + 4.4], 0.7, { m: 'steel', dim }); },
   ],
+  // The objects MK's icons need beyond the areas of an organisation. They are plainer, to be read small.
+  assess: (k, t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 36, y: y - 20, z, w: 72, d: 44, h: 3, m: 'stone', b: 0.6, dim }); },
+    () => { k.box({ x: x - 26, y: y - 9, z: z + 3, w: 52, d: 4, h: 68, m: 'wood', b: 1.4, dim }); k.box({ x: x - 22, y: y - 4.8, z: z + 7, w: 44, d: 1, h: 56, m: 'paper', b: 0.3, dim }); },
+    () => { k.box({ x: x - 11, y: y - 8, z: z + 63, w: 22, d: 7, h: 9, m: 'steel', b: 1.6, dim }); },
+    ...[0, 1, 2, 3].map((i) => () => { const h = z + 50 - i * 12.5; k.box({ x: x - 18, y: y - 3.8, z: h, w: 8, d: 1.4, h: 8, m: 'navy', on: on && i === 1, b: 0.4, dim }); k.box({ x: x - 6, y: y - 3.8, z: h + 2.4, w: [23, 18, 24, 15][i], d: 0.7, h: 3.2, m: 'slate', b: 0.2, dim }); }),
+    () => { t.rod([x + 32, y + 14, z + 5], [x + 27, y - 2, z + 50], 2.2, { m: 'ochre', dim }); t.rod([x + 32, y + 14, z + 5], [x + 32.3, y + 15, z + 3.6], 1, { m: 'ink', dim }); },
+  ],
+  build: (k, t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 36, y: y - 32, z, w: 72, d: 64, h: 3, m: 'stone', b: 0.6, dim }); },
+    () => { k.box({ x: x - 28, y: y - 14, z: z + 3, w: 42, d: 38, h: 17, m: 'brick', s: 'glazed', b: 0.8, dim }); },
+    () => { k.box({ x: x - 30, y: y - 16, z: z + 20, w: 46, d: 42, h: 2.6, m: 'white', b: 0.6, dim }); k.box({ x: x - 26, y: y - 12, z: z + 22.6, w: 38, d: 34, h: 13, m: 'white', s: 'glazed', b: 0.8, dim }); },
+    () => { for (const [a, b] of [[-2, -2], [2, -2], [-2, 2], [2, 2]]) t.rod([x + 26 + a, y - 22 + b, z + 3], [x + 26 + a, y - 22 + b, z + 78], 0.9, { m: 'safety', dim }); for (let i = 0; i < 9; i += 1) t.rod([x + 24, y - 20, z + 5 + i * 8], [x + 28, y - 20, z + 11 + i * 8], 0.7, { m: 'safety', dim }); },
+    () => { t.rod([x + 36, y - 25, z + 78], [x - 14, y + 7, z + 78], 1.7, { m: 'safety', dim }); k.box({ x: x + 31, y: y - 30, z: z + 71, w: 8, d: 8, h: 7, m: 'ink', b: 0.8, dim }); },
+    () => { t.rod([x - 8, y + 4, z + 78], [x - 8, y + 4, z + 57], 0.5, { m: 'steel', dim }); k.box({ x: x - 24, y: y - 9, z: z + 47, w: 33, d: 28, h: 9, m: 'white', on, b: 1, dim }); },
+  ],
+  enable: (k, _t, x, y, z, { on, dim }) => {
+    const book = (bx: number, by: number, bz: number, w: number, d: number, h: number, m: Finish['m'], yaw: number) => {
+      k.box({ x: bx - w / 2 + 1, y: by - d / 2 + 1, z: bz + 1, w: w - 2.4, d: d - 2.4, h: h - 2, m: 'paper', b: 0.3, yaw, dim });
+      for (const at of [0, h - 1.6]) k.box({ x: bx - w / 2, y: by - d / 2, z: bz + at, w, d, h: 1.6, m, b: 0.5, yaw, dim });
+    };
+    return [
+      () => book(x, y, z, 72, 54, 12, 'navy', 0),
+      () => book(x + 1, y - 1, z + 12, 64, 50, 10, 'camel', 6),
+      () => book(x - 1, y, z + 22, 62, 46, 10, 'olive', -5),
+      () => { for (const side of [-1, 1]) for (const [n, w] of [[0, 27], [1, 24.5], [2, 21]]) k.box({ x: side < 0 ? x - 0.6 - w : x + 0.6, y: y - 20, z: z + 32 + n * 1.3, w, d: 40, h: 1.4, m: 'paper', s: n === 2 ? 'page' : undefined, b: 0.5, dim }); },
+      () => { k.box({ x: x + 5, y: y - 21, z: z + 36, w: 6, d: 44, h: 0.9, m: 'camel', on, b: 0.3, dim }); },
+    ];
+  },
+  monitor: (k, t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 38, y: y - 22, z, w: 76, d: 46, h: 3, m: 'stone', b: 0.6, dim }); },
+    ...[20, 32, 26, 38].map((h, i) => () => { k.box({ x: x - 33 + i * 13.4, y: y - 9, z: z + 3, w: 10, d: 20, h, m: 'navy', b: 1.2, dim }); }),
+    () => { for (const a of [-36, 36]) t.rod([x + a, y + 17, z + 3], [x + a, y + 17, z + 47], 1.1, { m: 'steel', dim }); t.rod([x - 36, y + 17, z + 47], [x + 36, y + 17, z + 47], 1.3, { m: 'steel', dim }); },
+    () => { k.box({ x: x + 20.6, y: y - 9, z: z + 3, w: 10, d: 20, h: 44, m: 'navy', b: 1.2, dim }); k.box({ x: x + 20.6, y: y - 9, z: z + 47, w: 10, d: 20, h: 18, m: 'navy', on, b: 1.2, dim }); },
+  ],
+  snapshot: (k, _t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 37, y: y - 34, z, w: 74, d: 68, h: 3.4, m: 'timber', s: 'timber', b: 0.9, dim }); },
+    () => { paper(k, x, y, z + 3.4, 64, 58, 0, { sheets: 4, dim }); k.box({ x: x - 26, y: y + 17, z: z + 6.2, w: 34, d: 3.4, h: 0.6, m: 'slate', b: 0.2, dim }); k.box({ x: x - 26, y: y + 23, z: z + 6.2, w: 24, d: 2.4, h: 0.6, m: 'mist', b: 0.2, dim }); },
+    ...[18, 34, 25, 46].map((h, i) => () => { k.box({ x: x - 27 + i * 14, y: y - 18, z: z + 6.2, w: 10.4, d: 24, h, m: 'navy', b: 1.2, dim }); }),
+    () => { k.box({ x: x + 13.6, y: y - 19.4, z: z + 52.2, w: 13.2, d: 26.8, h: 6, m: 'navy', on, b: 1.2, dim }); },
+  ],
+  network: (k, t, x, y, z, { on, dim }) => {
+    const store = (sx: number, sy: number, m: Finish['m'], h: number) => { for (let i = 0; i < 3; i += 1) k.drum({ x: sx, y: sy, z: z + 3 + (i * h) / 3, r: 12, h: h / 3 - 1, m, b: 1.4, dim }); };
+    const hub = [x, y, z + 50] as const;
+    return [
+      () => { k.drum({ x, y, z, r: 38, h: 3, m: 'stone', b: 0.8, dim }); },
+      () => store(x - 20, y - 12, 'denim', 30),
+      () => store(x + 18, y - 15, 'ochre', 22),
+      () => store(x + 2, y + 22, 'olive', 16),
+      () => { for (const [a, b, h] of [[-20, -12, 32], [18, -15, 24], [2, 22, 18]]) t.rod([x + a, y + b, z + h], hub, 1.5, { m: 'steel', dim }); },
+      () => { t.ball(...hub, 9.5, { m: on ? 'mark' : 'white', dim }); },
+    ];
+  },
+  privateLink: (k, t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 38, y: y - 30, z, w: 76, d: 62, h: 3.4, m: 'wood', b: 1, dim }); },
+    () => { k.box({ x: x - 32, y: y - 25, z: z + 3.4, w: 62, d: 42, h: 5, m: 'paper', b: 0.8, dim }); },
+    () => { for (const side of [-1, 1]) { t.rod([x - 1 + side * 30, y - 24, z + 8.4], [x - 1, y - 1, z + 8.8], 0.8, { m: 'slate', dim }); t.rod([x - 1 + side * 30, y + 16, z + 8.2], [x - 1 + side * 12, y - 8, z + 8.4], 0.5, { m: 'mist', dim }); } },
+    () => { k.drum({ x: x - 1, y: y - 1, z: z + 8, r: 8.5, h: 3.4, m: 'clay', on, b: 1.2, dim }); },
+    () => { const kx = x - 18; const ky = y + 25; for (let i = 0; i < 16; i += 1) { const a = (i / 8) * Math.PI; const b = ((i + 1) / 8) * Math.PI; t.rod([kx + Math.cos(a) * 5, ky + Math.sin(a) * 4.4, z + 5], [kx + Math.cos(b) * 5, ky + Math.sin(b) * 4.4, z + 5], 1.4, { m: 'gold', dim }); } t.rod([kx + 5, ky, z + 5], [kx + 32, ky, z + 5], 1.5, { m: 'gold', dim }); for (const a of [24, 30]) k.box({ x: kx + a, y: ky, z: z + 4, w: 2.6, d: 5.4, h: 2, m: 'gold', b: 0.4, dim }); },
+  ],
+  clock: (k, t, x, y, z, { on, dim }) => {
+    const cz = z + 38;
+    const hand = (a: number, l: number, r: number, m: Finish['m']) => t.rod([x, y + 10.5, cz], [x + Math.sin(a) * l, y + 10.5, cz + Math.cos(a) * l], r, { m, dim });
+    return [
+      () => { k.box({ x: x - 34, y: y - 16, z, w: 68, d: 34, h: 5, m: 'wood', b: 1.2, dim }); },
+      () => { k.drum({ x, y, z: cz - 7, r: 33, h: 14, m: 'navy', pitch: 90, b: 2.4, dim }); },
+      () => { k.drum({ x, y: y + 7.4, z: cz - 1, r: 28.5, h: 2, m: 'paper', pitch: 90, b: 0.6, dim }); for (let i = 0; i < 12; i += 1) { const a = (i / 6) * Math.PI; t.ball(x + Math.sin(a) * 23.5, y + 8.6, cz + Math.cos(a) * 23.5, i % 3 ? 1.1 : 2, { m: 'slate', dim }); } },
+      () => { hand(0, 19, 1.6, 'ink'); hand(Math.PI / 2.6, 14, 2, 'ink'); },
+      () => { k.drum({ x, y: y + 11.5, z: cz - 1.6, r: 5.4, h: 3.2, m: 'gold', on, pitch: 90, b: 1, dim }); },
+    ];
+  },
+  unknown: (k, _t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 34, y: y - 30, z, w: 68, d: 62, h: 3, m: 'stone', b: 0.6, dim }); },
+    () => { k.box({ x: x - 21, y: y - 24, z: z + 3, w: 42, d: 30, h: 68, m: 'denim', b: 1.6, dim }); },
+    ...[0, 2].map((i) => () => { k.box({ x: x - 18.5, y: y + 5, z: z + 6 + i * 21.6, w: 37, d: 2.6, h: 19, m: 'denim', b: 1, dim }); k.box({ x: x - 7, y: y + 7.4, z: z + 14 + i * 21.6, w: 14, d: 2, h: 3, m: 'steel', b: 0.6, dim }); }),
+    // The middle drawer has been opened, and there is nothing in it.
+    () => { const h = z + 27.6; k.box({ x: x - 17.5, y: y + 5, z: h, w: 35, d: 20, h: 2, m: 'ink', b: 0.4, dim }); for (const side of [-1, 1]) k.box({ x: x + side * 17 - 1, y: y + 5, z: h, w: 2, d: 20, h: 13, m: 'slate', b: 0.4, dim }); k.box({ x: x - 18.5, y: y + 24, z: h, w: 37, d: 2.6, h: 18, m: 'denim', on, b: 1, dim }); k.box({ x: x - 7, y: y + 26.4, z: h + 7.4, w: 14, d: 2, h: 3, m: 'steel', b: 0.6, dim }); },
+  ],
+  attention: (k, t, x, y, z, { on, dim }) => {
+    const corners = [[-31, 17], [31, 17], [0, 71]] as const;
+    return [
+      () => { k.box({ x: x - 26, y: y - 16, z, w: 52, d: 34, h: 4, m: 'stone', on, b: 1.2, dim }); for (const a of [-14, 14]) t.rod([x + a, y, z + 4], [x + a, y, z + 17], 1.8, { m: 'steel', dim }); },
+      () => { for (let i = 0; i < 13; i += 1) { const w = 60 * (1 - (i + 0.4) / 13); k.box({ x: x - w / 2, y: y - 2, z: z + 17 + i * 4.1, w, d: 4, h: 4.6, m: 'paper', b: 0.1, r: 0.1, dim }); } },
+      () => { corners.forEach(([a, h], i) => { const [b, g] = corners[(i + 1) % 3]; t.rod([x + a, y, z + h], [x + b, y, z + g], 4, { m: 'ochre', dim }); }); },
+      () => { t.rod([x, y + 3, z + 51], [x, y + 3, z + 36], 3, { m: 'ink', dim }); t.ball(x, y + 3, z + 27, 3.4, { m: 'ink', dim }); },
+    ];
+  },
+  recorded: (k, t, x, y, z, { on, dim }) => [
+    () => { k.box({ x: x - 37, y: y - 34, z, w: 74, d: 68, h: 3.4, m: 'timber', s: 'timber', b: 0.9, dim }); },
+    () => { paper(k, x - 3, y, z + 3.4, 58, 60, 0, { sheets: 5, dim }); for (const [n, w] of [[0, 40], [1, 46], [2, 32]]) k.box({ x: x - 27, y: y - 25 + n * 6, z: z + 6.9, w, d: 2.4, h: 0.5, m: 'mist', b: 0.2, dim }); },
+    () => { k.box({ x: x - 26, y: y - 5, z: z + 6.9, w: 32, d: 30, h: 2.4, m: 'mist', on, b: 0.9, dim }); },
+    () => { t.rod([x - 19, y + 9, z + 10.6], [x - 12, y + 16, z + 10.6], 2.2, { m: 'navy', dim }); t.rod([x - 12, y + 16, z + 10.6], [x + 0.5, y + 1.5, z + 10.6], 2.2, { m: 'navy', dim }); },
+    () => { k.box({ x: x + 14, y: y - 20, z: z + 7, w: 20, d: 20, h: 7, m: 'ink', b: 1.4, dim }); k.drum({ x: x + 24, y: y - 10, z: z + 14, r: 4.4, h: 17, m: 'wood', b: 1.4, taper: 0.8, dim }); t.ball(x + 24, y - 10, z + 36, 7.6, { m: 'wood', dim }); },
+  ],
 };
 
 /** The plain solids each model stands for, used by the line drawing. */
@@ -198,9 +293,18 @@ function plain(k: Kit, id: ModelName, x: number, y: number, z: number, t: number
   const blocks: Partial<Record<ModelName, readonly (readonly [number, number, number, number, number, number])[]>> = {
     organisation: [[-30, -28, 0, 36, 34, 56], [8, -20, 0, 24, 26, 20]],
     governance: [[-34, -30, 0, 64, 60, 8], [-23, -20, 8, 42, 40, 10], [-12, -10, 18, 20, 20, 20]],
-    controls: [[-26, -22, 0, 52, 44, 48]],
+    controls: [[-34, -28, 0, 68, 56, 3], [-26, -24, 3, 52, 32, 48], [-14, 8, 13, 28, 5, 28]],
     thirdParty: [[-32, -26, 0, 58, 22, 24], [-32, 4, 0, 58, 22, 24]],
     digital: [[-31, -26, 0, 58, 22, 50], [-24, 6, 0, 46, 18, 16]],
+    assess: [[-36, -20, 0, 72, 44, 3], [-26, -9, 3, 52, 6, 68]],
+    build: [[-36, -32, 0, 72, 64, 3], [-28, -14, 3, 42, 38, 17], [-26, -12, 20, 38, 34, 15], [-24, -9, 47, 33, 28, 9]],
+    enable: [[-36, -27, 0, 72, 54, 12], [-32, -25, 12, 64, 50, 10], [-31, -23, 22, 62, 46, 10]],
+    monitor: [[-38, -22, 0, 76, 46, 3], [-33, -9, 3, 10, 20, 20], [-19, -9, 3, 10, 20, 32], [-6, -9, 3, 10, 20, 26], [7, -9, 3, 10, 20, 38], [20, -9, 3, 10, 20, 62]],
+    snapshot: [[-37, -34, 0, 74, 68, 5], [-27, -18, 5, 10, 24, 18], [-13, -18, 5, 10, 24, 34], [1, -18, 5, 10, 24, 25], [15, -18, 5, 10, 24, 50]],
+    privateLink: [[-38, -30, 0, 76, 62, 3], [-32, -25, 3, 62, 42, 5]],
+    clock: [[-34, -16, 0, 68, 34, 5], [-28, -7, 5, 56, 14, 60]],
+    unknown: [[-34, -30, 0, 68, 62, 3], [-21, -24, 3, 42, 30, 68], [-18, 6, 27, 37, 20, 18]],
+    attention: [[-26, -16, 0, 52, 34, 4], [-28, -2, 17, 56, 5, 18], [-19, -2, 35, 38, 5, 18], [-9, -2, 53, 18, 5, 16]],
     improvement: [[-32, -20, 0, 16, 38, 10], [-16, -20, 0, 16, 38, 20], [0, -20, 0, 16, 38, 30], [16, -20, 0, 16, 38, 40]],
   };
   const made: Partial<Record<ModelName, readonly Finish['m'][]>> = {
@@ -209,6 +313,7 @@ function plain(k: Kit, id: ModelName, x: number, y: number, z: number, t: number
   };
   const list = blocks[id] ?? [[-30, -26, 0, 58, 50, 5], [-24, -20, 5, 46, 38, 5], [-18, -14, 10, 34, 26, 5]];
   if (id === 'people') return [k.person({ x: x - 20, y: y - 14, z, dim }), k.person({ x: x + 20, y: y - 12, z, on, dim }), k.person({ x: x - 2, y: y + 20, z, dim })];
+  if (id === 'network') return [k.drum({ x, y, z, r: 38, h: 3, dim }), k.drum({ x: x - 20, y: y - 12, z: z + 3, r: 12, h: 30 * t, m: 'denim', dim }), k.drum({ x: x + 18, y: y - 15, z: z + 3, r: 12, h: 22 * t, m: 'ochre', dim }), k.drum({ x: x + 2, y: y + 22, z: z + 3, r: 12, h: 16 * t, m: 'olive', on, dim })];
   return list.map(([a, b, c, w, d, h], i) => k.box({ x: x + a, y: y + b, z: z + c * t, w, d, h: h * t, m: made[id]?.[i % made[id].length], on: on && i === list.length - 1, dim }));
 }
 

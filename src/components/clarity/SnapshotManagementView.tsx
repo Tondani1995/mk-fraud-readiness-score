@@ -3,7 +3,8 @@ import { useState } from 'react';
 import type { FreeSnapshot } from '@/lib/snapshot/free-snapshot';
 import type { CommercialSnapshotInsights } from '@/lib/snapshot/commercial-insights';
 import { buildManagementView } from '@/lib/snapshot/management-view';
-import { MkIcon, areaIcon } from '@/components/ui/MkIcon';
+import { areaIcon } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { modelFor } from '@/components/website/scenes/models';
 import { ModelStage } from '@/components/website/scenes/ModelStage';
 import { MkMark } from '@/components/website/marks/MkMark';
@@ -81,7 +82,7 @@ export function SnapshotManagementView({
         />
         <div className="mt-12 grid gap-x-16 gap-y-6 lg:grid-cols-2">
           <div className="flex gap-5 border-t border-mk-navy pt-5">
-            <MkIcon name={view.insufficient ? 'unknown' : 'recorded'} />
+            <ObjectIcon name={view.insufficient ? 'unknown' : 'recorded'} className="!h-20 !w-20" />
             <div>
               <h3 className="text-lg">{view.insufficient ? 'Visibility first' : 'Supported foundations'}</h3>
               <p className="mt-1.5 text-base leading-relaxed text-mk-muted">

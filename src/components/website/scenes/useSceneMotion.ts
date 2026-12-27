@@ -70,6 +70,12 @@ export function useSceneMotion(ref: RefObject<Element | null>, { from = 0.98, to
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (!visible && arrive && started) {
+        // Scrolled past before it was finished: it is left whole, never half built.
+        started = -Infinity;
+        now.p = 1;
+        setState({ p: 1, yaw: now.yaw });
+      }
       wake();
     }, { rootMargin: '10% 0px' });
     observer.observe(node);

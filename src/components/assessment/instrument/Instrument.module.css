@@ -164,8 +164,10 @@
   .areas li[aria-current]::before {
     transform: none;
   }
-  .areas li:not([data-complete], [aria-current]) :global(.mk-icon-mark) {
-    opacity: 0;
+  .areas li:not([data-complete], [aria-current]) :global(.mk-icon) {
+    --mark-top: var(--mid-top);
+    --mark-left: var(--mid-left);
+    --mark-right: var(--mid-right);
   }
 }
 
@@ -245,12 +247,9 @@
   .stage[data-direction='back'] {
     animation-name: back;
   }
-  /* The area icon draws itself once, when a new area opens, then its mark settles. */
-  .opening :global(.mk-icon) g:last-child {
-    animation: draw 620ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .opening :global(.mk-icon-mark) {
-    animation: settle 240ms linear 380ms backwards;
+  /* The area icon is set down part by part, once, when a new area opens. */
+  .opening :global(.mk-icon-part) {
+    animation: set-down 420ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i) * 80ms) backwards;
   }
   .complete {
     animation: settle 240ms linear backwards;
@@ -266,9 +265,8 @@
   from { background-position: -45% 0; }
   to { background-position: 145% 0; }
 }
-@keyframes draw {
-  from { stroke-dasharray: 96; stroke-dashoffset: 96; }
-  to { stroke-dasharray: 96; stroke-dashoffset: 0; }
+@keyframes set-down {
+  from { opacity: 0; transform: translateY(-9px); }
 }
 @keyframes settle {
   from { opacity: 0; }

@@ -16,8 +16,8 @@
 .rows > li {
   position: relative;
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
   align-items: center;
   min-height: 9rem;
   padding: 1.25rem 0 1.25rem 1rem;
@@ -48,8 +48,12 @@
 }
 .rows dl > div {
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
-  gap: 0.75rem;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rows dl > div {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
 }
 .rows dt {
   font-size: 0.8125rem;
@@ -99,10 +103,6 @@
     z-index: auto;
     background: none;
   }
-  .rows dl > div {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
   .drawing > div {
     height: auto;
   }
@@ -115,7 +115,7 @@
     min-height: 11.5rem;
   }
 }
-@media (min-width: 1360px) {
+@media (min-width: 1680px) {
   .rows dl > div {
     grid-template-columns: 8rem minmax(0, 1fr);
     gap: 0.75rem;

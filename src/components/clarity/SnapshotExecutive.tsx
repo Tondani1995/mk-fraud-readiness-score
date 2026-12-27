@@ -1,7 +1,7 @@
 import type { FreeSnapshot } from '@/lib/snapshot/free-snapshot';
 import type { CommercialSnapshotInsights } from '@/lib/snapshot/commercial-insights';
 import { MATURITY_BAND_THRESHOLDS } from '@/lib/scoring/maturity-band';
-import { MkIcon } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { MkMark } from '@/components/website/marks/MkMark';
 import { ScoreBlocks } from './SnapshotModels';
 import styles from './Snapshot.module.css';
@@ -27,7 +27,7 @@ export function SnapshotExecutive({
     <section id="position" className="on-navy scroll-mt-28 bg-mk-navy text-white">
       <div className="mk-frame mk-sheet">
         <div className="mk-sheet-margin">
-          <MkIcon name="snapshot" />
+          <ObjectIcon name="snapshot" />
           <div>
             <p className="font-medium">Fraud Readiness Snapshot</p>
             <p className="mk-label mt-1">

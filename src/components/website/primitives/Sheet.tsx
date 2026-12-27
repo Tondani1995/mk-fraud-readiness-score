@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import type { MkIconName } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 
 type Props = {
   id?: string;
@@ -20,7 +21,7 @@ export function Sheet({ id, labelledBy, label, icon, tone = 'paper', sticky = fa
     <section id={id} aria-labelledby={labelledBy} className={`${tones[tone]} scroll-mt-20 ${className}`}>
       <div className="mk-frame mk-sheet">
         <div className="mk-sheet-margin" data-sticky={sticky}>
-          <MkIcon name={icon} />
+          <ObjectIcon name={icon} />
           <p className="mk-label">{label}</p>
         </div>
         <div className="mk-sheet-body">{children}</div>

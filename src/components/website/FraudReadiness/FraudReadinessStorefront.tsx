@@ -1,6 +1,7 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import Link from 'next/link';
 import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { PageOpening } from '@/components/website/primitives/PageOpening';
 import { Sheet } from '@/components/website/primitives/Sheet';
@@ -82,7 +83,7 @@ export function FraudReadinessStorefront() {
         <ul className="mt-10 max-w-[38rem] border-t border-white/25 text-[0.9375rem] leading-relaxed text-white/80">
           {ASSURANCES.map((item) => (
             <li key={item.text} className="flex items-start gap-4 border-b border-white/25 py-3.5">
-              <MkIcon name={item.icon} className="!h-6 !w-6 text-white" />
+              <MkIcon name={item.icon} className="!h-7 !w-7" />
               {item.text}
             </li>
           ))}
@@ -178,9 +179,9 @@ export function FraudReadinessStorefront() {
             </div>
             <dl className="border-b border-mk-rule">
               {SCOPE.map((item) => (
-                <div key={item.title} className="relative border-t border-mk-rule py-6 pl-12">
+                <div key={item.title} className="relative border-t border-mk-rule py-6 pl-24 lg:min-h-[8rem] lg:pl-32">
                   <dt className="text-lg font-medium">
-                    <MkIcon name={item.icon} className="absolute left-0 top-6" />
+                    <ObjectIcon name={item.icon} className="!absolute left-0 top-3" />
                     {item.title}
                   </dt>
                   <dd className="mt-1.5 text-base leading-relaxed text-mk-muted">{item.body}</dd>
