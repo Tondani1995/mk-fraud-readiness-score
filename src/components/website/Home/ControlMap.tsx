@@ -1,10 +1,11 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import type { MkIconName } from '@/components/ui/MkIcon';
 import { part, type Kit } from '@/components/website/scenes/iso';
 import { rail } from '@/components/website/scenes/models';
 import { processObject, type ProcessId } from '@/components/website/scenes/scenes';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { useSceneMotion } from '@/components/website/scenes/useSceneMotion';
 import { Stage } from '@/components/website/scenes/Stage';
 import styles from './ControlMap.module.css';
@@ -94,7 +95,7 @@ export function ControlMap() {
       <ul ref={list} className={styles.rows} aria-label="Example processes, the fraud-relevant decision inside each and the control around it">
         {REGISTER.map((row, index) => (
           <li key={row.id} data-current={current === index || undefined} onPointerEnter={(event) => event.pointerType === 'mouse' && setPointed(index)} onPointerLeave={() => setPointed(null)}>
-            <MkIcon name={row.icon} className="mk-icon-lg" />
+            <ObjectIcon name={row.icon} active={current === index} />
             <div>
               <h3>{row.process}</h3>
               <dl>

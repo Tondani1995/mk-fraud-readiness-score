@@ -4,7 +4,8 @@ import { ClosingPanel } from "@/components/website/primitives/ClosingPanel";
 import { PageOpening } from "@/components/website/primitives/PageOpening";
 import { Sheet } from "@/components/website/primitives/Sheet";
 import { Scene } from "@/components/website/scenes/Scene";
-import { MkIcon, type MkIconName } from "@/components/ui/MkIcon";
+import { type MkIconName } from "@/components/ui/MkIcon";
+import { ObjectIcon } from "@/components/website/scenes/ObjectIcon";
 
 const commitments = [
   {
@@ -89,8 +90,8 @@ export default function About() {
           </h2>
           <ul className="mt-10 border-b border-mk-rule">
             {scope.map((line, index) => (
-              <li key={line} className="grid gap-5 border-t border-mk-rule py-7 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:gap-8">
-                <MkIcon name={scopeIcons[index] ?? "document"} className="mk-icon-lg" />
+              <li key={line} className="grid gap-3 border-t border-mk-rule py-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-8">
+                <ObjectIcon name={scopeIcons[index] ?? "document"} />
                 <p className="max-w-[68ch] text-lg leading-relaxed">{line}</p>
               </li>
             ))}

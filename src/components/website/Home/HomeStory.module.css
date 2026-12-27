@@ -68,10 +68,10 @@
 }
 .journey li {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem 0;
+  gap: 1.25rem;
+  padding: 0.75rem 0;
   border-top: 1px solid rgb(255 255 255 / 0.22);
 }
 .journey h3 {

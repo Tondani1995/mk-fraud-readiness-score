@@ -12,7 +12,7 @@ export default function SnapshotLoading() {
       <main id="main-content" className="mk-frame py-10 md:py-16" aria-busy="true">
         <section className="mk-paper max-w-[52rem] !p-6 sm:!p-10">
           <div className="flex items-center gap-4">
-            <MkIcon name="clock" className="!h-10 !w-10" />
+            <MkIcon name="clock" className="!h-14 !w-14" />
             <p className="mk-label">Private result</p>
           </div>
           <h1 className="mk-heading mt-6 max-w-[18ch]">Preparing your Fraud Readiness Snapshot</h1>

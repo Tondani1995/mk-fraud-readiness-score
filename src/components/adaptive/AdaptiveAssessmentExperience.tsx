@@ -54,7 +54,7 @@ function StateSheet({ icon, status, children }: { icon: MkIconName; status: stri
   return (
     <section className="mk-paper max-w-[52rem] !p-6 sm:!p-10">
       <div className="flex items-center gap-4">
-        <span className={styles.opening}><MkIcon name={icon} className="!h-10 !w-10" /></span>
+        <span className={styles.opening}><MkIcon name={icon} className="!h-14 !w-14" /></span>
         <p className="mk-label">{status}</p>
       </div>
       {children}
@@ -526,7 +526,7 @@ export function AdaptiveAssessmentExperience({ assessmentReference, token, initi
             </div>
           ) : null}
           <div key={areaName} className={`flex items-center gap-3 ${styles.opening}`}>
-            <MkIcon name={currentArea === null ? 'organisation' : areaIcon(areaName)} />
+            <MkIcon name={currentArea === null ? 'organisation' : areaIcon(areaName)} className="!h-11 !w-11" />
             <p className="mk-label">{areaName}</p>
           </div>
           <div key={currentNode.nodeId} className={styles.stage} data-direction={direction} data-question-scope onKeyDown={chooseByKey}>

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import type { snapshotView, ControlItem } from '@/lib/readiness-review/view-model';
 import { unknownItems, type SnapshotBrief } from '@/lib/readiness-review/snapshot-brief';
 import type { SnapshotNarrative } from '@/lib/readiness-review/snapshot-narrative';
-import { MkIcon, areaIcon } from '@/components/ui/MkIcon';
+import { areaIcon } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { AreaRow, ScoreBlocks } from '@/components/clarity/SnapshotModels';
 import { Scene } from '@/components/website/scenes/Scene';
 
@@ -83,7 +84,7 @@ export function RevisedSnapshot({ view, token, cards, ordering, brief, narrative
 
       <div className="review-document-layout">
         <nav aria-label="Snapshot sections" className="review-document-index">
-          <MkIcon name="document" />
+          <ObjectIcon name="snapshot" />
           <p className="mk-label mt-3">In this Snapshot</p>
           <ol className="mt-4 divide-y divide-mk-rule border-y border-mk-rule">
             {SECTIONS.map(([id, label]) => <li key={id}><a href={`#${id}`} className="block py-3 text-sm text-mk-muted hover:text-mk-navy">{label}</a></li>)}
@@ -99,7 +100,7 @@ export function RevisedSnapshot({ view, token, cards, ordering, brief, narrative
               <div><dt className="text-sm text-mk-muted">Scenarios that apply</dt><dd className="mt-2 text-3xl tabular-nums">{score ? score.applicable : '–'}</dd></div>
             </dl>
             <div className="mt-2 divide-y divide-mk-rule">
-              {narrative.signals.map((signal, i) => <div key={i} className="grid gap-4 py-6 sm:grid-cols-[1.75rem_minmax(0,1fr)]"><MkIcon name={areaIcon(signal.title)} /><div><h3 className="text-lg font-medium">{signal.title}</h3><p className="mt-2 text-base leading-relaxed text-mk-muted">{signal.text}</p></div></div>)}
+              {narrative.signals.map((signal, i) => <div key={i} className="grid gap-4 py-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center"><ObjectIcon name={areaIcon(signal.title)} /><div><h3 className="text-lg font-medium">{signal.title}</h3><p className="mt-2 text-base leading-relaxed text-mk-muted">{signal.text}</p></div></div>)}
             </div>
             <div className="mt-4 border-l-[3px] border-mk-navy bg-mk-field p-6">
               <p className="font-medium">What is working</p><p className="mt-2 text-base leading-relaxed text-mk-muted">{narrative.strength}</p>
@@ -117,7 +118,7 @@ export function RevisedSnapshot({ view, token, cards, ordering, brief, narrative
             <AreaRow className="my-6" areas={brief.areas.map((area) => ({ id: area.name, name: area.name, label: String(area.gaps), detail: `${area.gaps} ${area.gaps === 1 ? 'gap' : 'gaps'}, ${area.inPlace} in place, ${area.unknown} not known`, gaps: area.gaps, inPlace: area.inPlace, unknown: area.unknown }))} />
             <p className="text-sm leading-relaxed text-mk-muted">Each block is one control you reported on. The figure above a stack is its number of reported gaps.</p>
             <ul className="mt-4 divide-y divide-mk-rule border-y border-mk-rule">
-              {brief.areas.map((area) => <li key={area.name} className="grid gap-3 py-5 sm:grid-cols-[1.75rem_minmax(0,1fr)]"><MkIcon name={areaIcon(area.name)} /><div className="min-w-0"><div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><h3 className="text-base font-medium">{area.name}</h3><p className="text-sm tabular-nums text-mk-muted">{area.gaps} {area.gaps === 1 ? 'gap' : 'gaps'} · {area.inPlace} in place · {area.unknown} not known</p></div><span className="mt-4 flex h-2 bg-mk-field" aria-hidden><i className="bg-mk-danger" style={{ width: `${area.gaps / maxTotal * 100}%` }} /><i className="bg-mk-accent" style={{ width: `${area.inPlace / maxTotal * 100}%` }} /><i className="border border-dashed border-mk-muted" style={{ width: `${area.unknown / maxTotal * 100}%` }} /></span>{area.gaps > 0 && <ul className="mt-3 space-y-1 text-sm leading-relaxed text-mk-muted">{area.gapTitles.slice(0, 2).map(title => <li key={title}>{title}</li>)}{area.gaps > 2 && <li>{area.gaps - 2} further {area.gaps - 2 === 1 ? 'gap' : 'gaps'} in the full detail.</li>}</ul>}</div></li>)}
+              {brief.areas.map((area) => <li key={area.name} className="grid gap-3 py-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center"><ObjectIcon name={areaIcon(area.name)} className="!h-16 !w-16" /><div className="min-w-0"><div className="flex flex-wrap justify-between gap-x-4 gap-y-1"><h3 className="text-base font-medium">{area.name}</h3><p className="text-sm tabular-nums text-mk-muted">{area.gaps} {area.gaps === 1 ? 'gap' : 'gaps'} · {area.inPlace} in place · {area.unknown} not known</p></div><span className="mt-4 flex h-2 bg-mk-field" aria-hidden><i className="bg-mk-danger" style={{ width: `${area.gaps / maxTotal * 100}%` }} /><i className="bg-mk-accent" style={{ width: `${area.inPlace / maxTotal * 100}%` }} /><i className="border border-dashed border-mk-muted" style={{ width: `${area.unknown / maxTotal * 100}%` }} /></span>{area.gaps > 0 && <ul className="mt-3 space-y-1 text-sm leading-relaxed text-mk-muted">{area.gapTitles.slice(0, 2).map(title => <li key={title}>{title}</li>)}{area.gaps > 2 && <li>{area.gaps - 2} further {area.gaps - 2 === 1 ? 'gap' : 'gaps'} in the full detail.</li>}</ul>}</div></li>)}
             </ul>
           </section>
 

@@ -1,57 +1,125 @@
+import type { CSSProperties } from 'react';
+
 /**
- * MK line icon family.
+ * MK's small icons, for lists, navigation and status lines.
  *
- * Every icon is an ordinary business object with one part marked: the approval on a form, the
- * reading that crosses a threshold, the second party in a relationship. The mark is the sage
- * highlight behind the drawing, so the family says what MK does. One 24-unit grid, one 1.25-unit
- * stroke, rounded corners and ends, matching the models. No shields, padlocks or hoods.
+ * Each is an ordinary business object with one part marked, seen from the same corner as the lit models
+ * and built from a few solids. ObjectIcon shows the same objects larger. Brand tones only: the marked
+ * part is what MK points out. No shields, padlocks or hoods.
  *
- * Icons support a visible label and are hidden from assistive technology.
+ * Icons support a visible label and are hidden from assistive technology. The drawing is worked out once
+ * and served as plain SVG; the motion is CSS in foundation.css.
  */
-type Shape = { mark: React.ReactNode; lines: React.ReactNode };
+type Tone = 'deep' | 'mid' | 'pale' | 'mark';
+type P2 = readonly [number, number];
+type P3 = readonly [number, number, number];
+type Face = { d: readonly P2[]; tone: Tone; side: 'top' | 'left' | 'right' } | { d: readonly P2[]; line: Tone; closed?: boolean };
+/** One part of an icon. Parts are set down in the order they are listed. */
+type Piece = readonly Face[];
+
+const at = ([x, y, z]: P3): P2 => [(x - y) * 0.707, (x + y) * 0.408 - z * 0.816];
+const face = (tone: Tone, side: 'top' | 'left' | 'right', ...points: P3[]): Face => ({ d: points.map(at), tone, side });
+const ringOf = (n: number, f: (cos: number, sin: number) => P3) => Array.from({ length: n }, (_, i) => f(Math.cos((i / n) * Math.PI * 2), Math.sin((i / n) * Math.PI * 2)));
+
+const box = (tone: Tone, x: number, y: number, z: number, w: number, d: number, h: number): Piece => [
+  face(tone, 'left', [x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]),
+  face(tone, 'right', [x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]),
+  face(tone, 'top', [x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]),
+];
+/** An upright drum. Its near side is lit in two halves, as a turned object is. */
+const drum = (tone: Tone, x: number, y: number, z: number, r: number, h: number): Piece => {
+  const arc = (from: number, to: number, height: number) => Array.from({ length: 9 }, (_, i) => { const a = ((from + ((to - from) * i) / 8) * Math.PI) / 180; return [x + Math.cos(a) * r, y + Math.sin(a) * r, height] as const; });
+  return [
+    face(tone, 'left', ...arc(45, 135, z), ...arc(135, 45, z + h)),
+    face(tone, 'right', ...arc(-45, 45, z), ...arc(45, -45, z + h)),
+    face(tone, 'top', ...ringOf(24, (c, s) => [x + c * r, y + s * r, z + h])),
+  ];
+};
+const ball = (tone: Tone, x: number, y: number, z: number, r: number): Piece => {
+  const [cx, cy] = at([x, y, z]);
+  const disc = (dx: number, dy: number, f: number) => Array.from({ length: 24 }, (_, i): P2 => [cx + dx + Math.cos((i / 12) * Math.PI) * f, cy + dy + Math.sin((i / 12) * Math.PI) * f]);
+  return [{ d: disc(0, 0, r), tone, side: 'left' }, { d: disc(r * 0.2, -r * 0.24, r * 0.7), tone, side: 'top' }];
+};
+/** A flat shape, given as x and z, standing with its front towards the reader. */
+const plate = (tone: Tone, y: number, d: number, shape: readonly P2[]): Piece => [
+  ...shape.flatMap(([x1, z1], i): Face[] => {
+    const [x2, z2] = shape[(i + 1) % shape.length];
+    // Listed anticlockwise from the front, an edge can be seen when it faces right or up.
+    const right = z2 - z1; const up = x1 - x2;
+    if (right + up <= 0.01) return [];
+    return [face(tone, up > right ? 'top' : 'right', [x1, y, z1], [x2, y, z2], [x2, y + d, z2], [x1, y + d, z1])];
+  }),
+  { d: shape.map(([x, z]) => at([x, y + d, z])), tone, side: 'left' },
+];
+/** A line on the front of an object, or on top of it. */
+const front = (on: Tone, y: number, ...points: P2[]): Piece => [{ d: points.map(([x, z]) => at([x, y, z])), line: on }];
+const above = (on: Tone, z: number, ...points: P2[]): Piece => [{ d: points.map(([x, y]) => at([x, y, z])), line: on }];
+const join = (...pieces: Piece[]): Piece => pieces.flat();
+const round = (x: number, z: number, r: number) => Array.from({ length: 28 }, (_, i): P2 => [x + Math.cos((i / 14) * Math.PI) * r, z + Math.sin((i / 14) * Math.PI) * r]);
+const someone = (tone: Tone, x: number, y: number, z = 0) => join(drum(tone, x, y, z, 2.7, 7), ball(tone, x, y, z + 10, 2.9));
 
 const ICONS = {
   // Capabilities
-  assess: { mark: <rect x="7" y="10.25" width="10" height="3.5" rx=".7" />, lines: <path d="M5 3.6Q5 2.5 6.1 2.5L13.9 2.5Q15 2.5 15.78 3.28L18.22 5.72Q19 6.5 19 7.6L19 20.4Q19 21.5 17.9 21.5L6.1 21.5Q5 21.5 5 20.4ZM15 2.5L15 5.4Q15 6.5 16.1 6.5L19 6.5M8 8.5L12 8.5M8 12L16 12M8 15.5L16 15.5M8 19L13 19" /> },
-  build: { mark: <rect x="3" y="3" width="18" height="5" rx=".7" />, lines: <path d="M3 4.1Q3 3 4.1 3L19.9 3Q21 3 21 4.1L21 6.9Q21 8 19.9 8L4.1 8Q3 8 3 6.9ZM6 8L6 21M18 8L18 21M6 14.5L18 14.5M2 21L22 21" /> },
-  enable: { mark: <circle cx="17" cy="7" r="3.5" />, lines: <><circle cx="7" cy="7" r="3.5" /><circle cx="17" cy="7" r="3.5" /><path d="M1.5 21L1.5 16.1Q1.5 15 2.6 15L11.4 15Q12.5 15 12.5 16.1L12.5 21M12.5 15L21.4 15Q22.5 15 22.5 16.1L22.5 21M10.5 7L13.5 7" /></> },
-  monitor: { mark: <rect x="13" y="3.5" width="7" height="6" rx=".7" />, lines: <path d="M3 2.5L3 19.9Q3 21 4.1 21L21.5 21M3 9.5L5.5 9.5M7.5 9.5L10 9.5M12 9.5L14.5 9.5M16.5 9.5L19 9.5M5.5 17L8.72 13.78Q9.5 13 10.42 13.61L11.58 14.39Q12.5 15 12.93 13.99L16.29 6.01Q16.5 5.5 16.89 5.89L20.5 9.5" /> },
+  assess: [box('deep', 0, 0, 0, 15, 3, 20), join(box('pale', 1.6, 3, 1.6, 11.8, 0.8, 15), front('pale', 3.9, [3.6, 5], [11, 5]), front('pale', 3.9, [3.6, 13.4], [9.4, 13.4])), box('mark', 3.2, 3.8, 7.4, 8.6, 0.8, 3.6), box('mid', 4.6, -0.6, 18, 5.8, 4.6, 3.6)],
+  build: [box('deep', 0, 0, 0, 17, 17, 3), box('mid', 2.4, 2.4, 3, 12.2, 12.2, 6.4), box('mark', 1.4, 1.4, 12.6, 14.2, 14.2, 4)],
+  enable: [box('deep', 0, 0, 0, 18, 13, 4), box('pale', 1, 0.4, 4, 16, 12, 3.4), box('mid', 0.4, 0, 7.4, 17, 12.6, 3.8), box('mark', 2.4, 1.4, 11.2, 13, 10, 3)],
+  monitor: [box('mid', 0, 0, 0, 4.6, 7, 7), box('mid', 6, 0, 0, 4.6, 7, 11), box('deep', 12, 0, 0, 4.6, 7, 15), box('mark', 12, 0, 15, 4.6, 7, 4.6)],
   // Assessment areas
-  organisation: { mark: <rect x="10" y="16" width="4" height="5" rx=".7" />, lines: <path d="M5 21L5 4.1Q5 3 6.1 3L17.9 3Q19 3 19 4.1L19 21M2 21L22 21M8.5 7L10.5 7M13.5 7L15.5 7M8.5 11.5L10.5 11.5M13.5 11.5L15.5 11.5M10 21L10 17.1Q10 16 11.1 16L12.9 16Q14 16 14 17.1L14 21" /> },
-  governance: { mark: <rect x="8.5" y="3" width="7" height="5" rx=".7" />, lines: <path d="M8.5 4.1Q8.5 3 9.6 3L14.4 3Q15.5 3 15.5 4.1L15.5 6.9Q15.5 8 14.4 8L9.6 8Q8.5 8 8.5 6.9ZM12 8L12 12M5 16L5 13.1Q5 12 6.1 12L17.9 12Q19 12 19 13.1L19 16M12 12L12 16M2 17.1Q2 16 3.1 16L6.9 16Q8 16 8 17.1L8 19.9Q8 21 6.9 21L3.1 21Q2 21 2 19.9ZM9 17.1Q9 16 10.1 16L13.9 16Q15 16 15 17.1L15 19.9Q15 21 13.9 21L10.1 21Q9 21 9 19.9ZM16 17.1Q16 16 17.1 16L20.9 16Q22 16 22 17.1L22 19.9Q22 21 20.9 21L17.1 21Q16 21 16 19.9Z" /> },
-  identification: { mark: <rect x="7.5" y="7.5" width="5" height="5" rx=".7" />, lines: <><circle cx="10" cy="10" r="7" /><path d="M15 15L21.5 21.5M7.5 8.6Q7.5 7.5 8.6 7.5L11.4 7.5Q12.5 7.5 12.5 8.6L12.5 11.4Q12.5 12.5 11.4 12.5L8.6 12.5Q7.5 12.5 7.5 11.4Z" /></> },
-  controls: { mark: <rect x="9" y="4" width="6" height="16" rx=".7" />, lines: <path d="M1.5 12L9 12M15 12L22.5 12M9 5.1Q9 4 10.1 4L13.9 4Q15 4 15 5.1L15 18.9Q15 20 13.9 20L10.1 20Q9 20 9 18.9ZM5.5 9L7.72 11.22Q8.5 12 7.72 12.78L5.5 15M12 9.5L12 14.5" /> },
-  detection: { mark: <rect x="8" y="8" width="8" height="8" rx=".7" />, lines: <path d="M3 3L6 3M10.5 3L13.5 3M18 3L21 3M3 12L6 12M18 12L21 12M3 21L6 21M10.5 21L13.5 21M18 21L21 21M8 9.1Q8 8 9.1 8L14.9 8Q16 8 16 9.1L16 14.9Q16 16 14.9 16L9.1 16Q8 16 8 14.9ZM12 10.5L12 13.5" /> },
-  response: { mark: <circle cx="7.5" cy="12" r="3" />, lines: <><path d="M1.5 12L4.5 12M9.7 10L12.97 6.32Q13.7 5.5 14.8 5.5L22 5.5M9.7 14L12.97 17.68Q13.7 18.5 14.8 18.5L22 18.5M19 2.5L21.22 4.72Q22 5.5 21.22 6.28L19 8.5M19 15.5L21.22 17.72Q22 18.5 21.22 19.28L19 21.5" /><circle cx="7.5" cy="12" r="3" /></> },
-  reporting: { mark: <rect x="6.5" y="10" width="7" height="3.5" rx=".7" />, lines: <path d="M3 4.6Q3 3.5 4.1 3.5L19.9 3.5Q21 3.5 21 4.6L21 15.4Q21 16.5 19.9 16.5L13.1 16.5Q12 16.5 11.18 17.24L7.41 20.63Q7 21 7 20.45L7 17.6Q7 16.5 5.9 16.5L4.1 16.5Q3 16.5 3 15.4ZM7 8L17 8M7 11.75L13 11.75" /> },
-  thirdParty: { mark: <rect x="14" y="7.5" width="8" height="9" rx=".7" />, lines: <path d="M2 8.6Q2 7.5 3.1 7.5L8.9 7.5Q10 7.5 10 8.6L10 15.4Q10 16.5 8.9 16.5L3.1 16.5Q2 16.5 2 15.4ZM14 8.6Q14 7.5 15.1 7.5L20.9 7.5Q22 7.5 22 8.6L22 15.4Q22 16.5 20.9 16.5L15.1 16.5Q14 16.5 14 15.4ZM10 12L14 12M4.5 10.5L7.5 10.5M4.5 13.5L7.5 13.5M16.5 10.5L19.5 10.5M16.5 13.5L19.5 13.5" /> },
-  digital: { mark: <circle cx="8.5" cy="9.25" r="2.25" />, lines: <><path d="M2 4.6Q2 3.5 3.1 3.5L20.9 3.5Q22 3.5 22 4.6L22 16.4Q22 17.5 20.9 17.5L3.1 17.5Q2 17.5 2 16.4ZM12 17.5L12 21M7.5 21L16.5 21M5 14.5c.6-1.6 1.8-2.4 3.5-2.4s2.9.8 3.5 2.4M15 8L19 8M15 11.5L19 11.5" /><circle cx="8.5" cy="9.25" r="2.25" /></> },
-  culture: { mark: <path d="M11.72 9.97Q12 9.5 12.28 9.97L14.72 14.13Q15 14.6 14.45 14.6L9.55 14.6Q9 14.6 9.28 14.13Z" />, lines: <><circle cx="12" cy="8" r="5" /><circle cx="7.8" cy="15.2" r="5" /><circle cx="16.2" cy="15.2" r="5" /></> },
-  people: { mark: <circle cx="12" cy="7" r="4" />, lines: <><circle cx="12" cy="7" r="4" /><path d="M3.5 21.5L3.5 18.6Q3.5 17.5 4.33 16.78L6.67 14.72Q7.5 14 8.6 14L15.4 14Q16.5 14 17.33 14.72L19.67 16.78Q20.5 17.5 20.5 18.6L20.5 21.5M9 18L15 18" /></> },
-  improvement: { mark: <rect x="15" y="6" width="6" height="15" rx=".7" />, lines: <path d="M3 17.1Q3 16 4.1 16L7.9 16Q9 16 9 17.1L9 19.9Q9 21 7.9 21L4.1 21Q3 21 3 19.9ZM9 12.1Q9 11 10.1 11L13.9 11Q15 11 15 12.1L15 19.9Q15 21 13.9 21L10.1 21Q9 21 9 19.9ZM15 7.1Q15 6 16.1 6L19.9 6Q21 6 21 7.1L21 19.9Q21 21 19.9 21L16.1 21Q15 21 15 19.9ZM3 11L9 5M6 4.5L8.4 4.5Q9.5 4.5 9.5 5.6L9.5 8" /> },
+  organisation: [box('deep', 0, 0, 0, 10, 10, 20), join(front('deep', 10, [2.2, 15.6], [7.8, 15.6]), front('deep', 10, [2.2, 11.4], [7.8, 11.4]), front('deep', 10, [2.2, 7.2], [7.8, 7.2])), box('mid', 10, 1, 0, 8.4, 9, 8.6), box('mark', 9.6, 0.4, 8.6, 9.4, 10.2, 2)],
+  governance: [box('deep', 0, 0, 0, 18, 15, 2.6), box('mid', 2, 2, 2.6, 14, 6, 10), join(box('pale', 2.2, 10, 2.6, 2.4, 2.4, 10), box('pale', 7.8, 10, 2.6, 2.4, 2.4, 10), box('pale', 13.4, 10, 2.6, 2.4, 2.4, 10)), box('mark', 0.6, 0.6, 12.6, 16.8, 13.4, 3.6)],
+  identification: [join(box('pale', 0, 0, 0, 19, 19, 2.6), above('pale', 2.6, [2, 14.6], [6.4, 14.6])), join(drum('deep', 15, 4, 2.6, 0.9, 5), ball('deep', 15, 4, 9, 2.6)), join(drum('mid', 3.6, 5, 2.6, 0.9, 5), ball('mid', 3.6, 5, 9, 2.6)), join(drum('deep', 11, 12, 2.6, 1.1, 9), ball('mark', 11, 12, 14, 4))],
+  controls: [box('deep', 0, 0, 0, 17, 13, 18), plate('mid', 13, 1.6, round(8.5, 9, 6.6)), plate('mark', 14.6, 1.8, round(8.5, 9, 3.2))],
+  detection: [box('mid', 3.6, -2, 0, 11, 7, 1.8), box('mid', 7.6, 0.6, 1.8, 3, 1.8, 3), box('deep', 0, 0, 4.6, 18.4, 2.6, 13.6), box('mark', 10, 2.6, 7.2, 5.8, 1, 5.6), front('deep', 2.7, [2.6, 13.4], [7.4, 13.4]), front('deep', 2.7, [2.6, 9], [7.4, 9])],
+  response: [join(box('mid', 5, 2.6, 13, 1.6, 1.6, 3), box('mid', 11.4, 2.6, 13, 1.6, 1.6, 3), box('mid', 5, 2.6, 15.4, 8, 1.6, 1.6)), box('deep', 0, 0, 0, 18, 7, 13), front('deep', 7.1, [0.8, 7.2], [17.2, 7.2]), box('mark', 6.6, 7, 4.6, 4.8, 1.6, 5)],
+  reporting: [box('deep', 0, 0, 0, 13, 11, 13), box('mark', 2.6, 4.4, 13, 8, 1.4, 6.4), join(box('mid', -0.6, 6, 13, 14.2, 5.6, 2.2), box('mid', -0.6, -0.6, 13, 14.2, 4.6, 2.2)), front('deep', 11.1, [3.4, 6.4], [9.6, 6.4])],
+  thirdParty: [box('mid', 0, 0, 0, 20, 8.4, 8), join(box('deep', 0, 9.4, 0, 20, 8.4, 8), ...[4, 8, 12, 16].map((x) => front('deep', 17.9, [x, 1.8], [x, 6.2]))), box('mark', 3, 4.4, 8, 15, 8.4, 7)],
+  digital: [...[0, 1, 2].map((i) => join(box('deep', i * 6.4, 0, 0, 5.6, 9, 17), front('deep', 9.1, [i * 6.4 + 1.5, 12.8], [i * 6.4 + 4.1, 12.8]), front('deep', 9.1, [i * 6.4 + 1.5, 8.6], [i * 6.4 + 4.1, 8.6]))), box('mark', 6.4, 0, 17, 5.6, 9, 2.6)],
+  culture: [box('deep', 0, 0, 0, 18, 2, 13), box('mark', 2.4, 2, 3.4, 13.2, 0.8, 7.4), join(someone('mid', 2.6, 11), someone('mid', 9.4, 12.6), someone('mid', 16.2, 11))],
+  people: [someone('mid', 0, 0), someone('deep', 8, -3), someone('mark', 7, 6)],
+  improvement: [box('mid', 0, 0, 0, 6, 13, 5), box('mid', 6, 0, 0, 6, 13, 10), box('deep', 12, 0, 0, 6, 13, 13), box('mark', 12, 0, 13, 6, 13, 3)],
   // Objects and states
-  document: { mark: <rect x="7" y="15.5" width="7" height="3" rx=".7" />, lines: <path d="M5 3.6Q5 2.5 6.1 2.5L13.9 2.5Q15 2.5 15.78 3.28L18.22 5.72Q19 6.5 19 7.6L19 20.4Q19 21.5 17.9 21.5L6.1 21.5Q5 21.5 5 20.4ZM15 2.5L15 5.4Q15 6.5 16.1 6.5L19 6.5M8 10L16 10M8 13.5L16 13.5M8 17L13 17" /> },
-  snapshot: { mark: <rect x="7" y="11" width="5.5" height="3" rx=".7" />, lines: <path d="M3.5 3.6Q3.5 2.5 4.6 2.5L19.4 2.5Q20.5 2.5 20.5 3.6L20.5 20.4Q20.5 21.5 19.4 21.5L4.6 21.5Q3.5 21.5 3.5 20.4ZM7 7L13 7M7 11L7 14M7 12.5L17 12.5M12.5 11L12.5 14M7 17L7 19M7 18L17 18M15 17L15 19" /> },
-  payment: { mark: <rect x="13.5" y="12" width="5" height="3" rx=".7" />, lines: <path d="M2 6.1Q2 5 3.1 5L20.9 5Q22 5 22 6.1L22 17.9Q22 19 20.9 19L3.1 19Q2 19 2 17.9ZM2 9L22 9M5.5 13.5L10 13.5M13.5 13.1Q13.5 12 14.6 12L17.4 12Q18.5 12 18.5 13.1L18.5 13.9Q18.5 15 17.4 15L14.6 15Q13.5 15 13.5 13.9Z" /> },
-  network: { mark: <circle cx="18.5" cy="6" r="3" />, lines: <><circle cx="5" cy="12" r="3" /><circle cx="18.5" cy="6" r="3" /><circle cx="17" cy="18.5" r="3" /><path d="M7.8 10.8L15.7 7.3M7.6 13.4L14.4 17.2M18.1 9L17.5 15.5" /></> },
-  privateLink: { mark: <rect x="9" y="9.5" width="6" height="5" rx=".7" />, lines: <path d="M2.5 6.1Q2.5 5 3.6 5L20.4 5Q21.5 5 21.5 6.1L21.5 17.9Q21.5 19 20.4 19L3.6 19Q2.5 19 2.5 17.9ZM2.5 5L11.14 11.82Q12 12.5 12.86 11.82L21.5 5" /> },
-  clock: { mark: <path d="M12 12V3.5A8.5 8.5 0 0 1 20.5 12z" />, lines: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7L12 10.9Q12 12 13.1 12L16.5 12" /></> },
-  unknown: { mark: <rect x="10.5" y="15.5" width="3" height="3" rx=".7" />, lines: <path d="M3.5 4.6Q3.5 3.5 4.6 3.5L19.4 3.5Q20.5 3.5 20.5 4.6L20.5 19.4Q20.5 20.5 19.4 20.5L4.6 20.5Q3.5 20.5 3.5 19.4ZM9 9.5c0-1.7 1.2-2.8 3-2.8s3 1 3 2.6c0 2.2-3 2.3-3 4.7M12 16.2L12 18" /> },
-  attention: { mark: <path d="M11.79 9.51Q12 9 12.21 9.51L15.29 16.99Q15.5 17.5 14.95 17.5L9.05 17.5Q8.5 17.5 8.71 16.99Z" />, lines: <path d="M11.73 3.48Q12 3 12.27 3.48L21.73 20.02Q22 20.5 21.45 20.5L2.55 20.5Q2 20.5 2.27 20.02ZM12 9.5L12 14.5M12 16.5L12 18" /> },
-  recorded: { mark: <rect x="4" y="4" width="16" height="16" rx=".7" />, lines: <path d="M4 5.1Q4 4 5.1 4L18.9 4Q20 4 20 5.1L20 18.9Q20 20 18.9 20L5.1 20Q4 20 4 18.9ZM8 12L10.22 14.22Q11 15 11.71 14.16L16.5 8.5" /> },
-  industrial: { mark: <rect x="15" y="15" width="4" height="3" rx=".7" />, lines: <path d="M3.6 21Q2.5 21 2.5 19.9L2.5 11.05Q2.5 10.5 2.96 10.81L8.04 14.19Q8.5 14.5 8.5 13.95L8.5 11.05Q8.5 10.5 8.96 10.81L14.04 14.19Q14.5 14.5 14.5 13.95L14.5 4.1Q14.5 3 15.6 3L17.9 3Q19 3 19 4.1L19 19.9Q19 21 17.9 21ZM5.5 18L8 18M10 18L12.5 18M15 16.1Q15 15 16.1 15L17.9 15Q19 15 19 16.1L19 16.9Q19 18 17.9 18L16.1 18Q15 18 15 16.9Z" /> },
-  retail: { mark: <rect x="8" y="13.5" width="8" height="3" rx=".7" />, lines: <path d="M5 3.05Q5 2.5 5.42 2.86L6.47 3.78Q7.3 4.5 8.15 3.8L8.85 3.2Q9.7 2.5 10.53 3.22L11.17 3.78Q12 4.5 12.83 3.78L13.47 3.22Q14.3 2.5 15.15 3.2L15.85 3.8Q16.7 4.5 17.53 3.78L18.58 2.86Q19 2.5 19 3.05L19 20.95Q19 21.5 18.58 21.14L17.53 20.22Q16.7 19.5 15.85 20.2L15.15 20.8Q14.3 21.5 13.47 20.78L12.83 20.22Q12 19.5 11.17 20.22L10.53 20.78Q9.7 21.5 8.85 20.8L8.15 20.2Q7.3 19.5 6.47 20.22L5.42 21.14Q5 21.5 5 20.95ZM8.5 9L15.5 9M8.5 12L15.5 12M8.5 15L12.5 15" /> },
-  insurance: { mark: <rect x="12.5" y="12.5" width="6" height="6" rx=".7" />, lines: <path d="M3 3L14.9 3Q16 3 16 4.1L16 8M3 3L3 19.9Q3 21 4.1 21L11 21M6.5 7.5L12 7.5M6.5 11L10 11M11 12.1Q11 11 12.1 11L20.4 11Q21.5 11 21.5 12.1L21.5 20.4Q21.5 21.5 20.4 21.5L12.1 21.5Q11 21.5 11 20.4ZM14 16L15.04 17.04Q15.8 17.8 16.52 17.01L18.8 14.5" /> },
-} satisfies Record<string, Shape>;
+  document: [box('deep', 0, 0, 0, 16, 20, 2.6), join(box('pale', 0.8, 0.8, 2.6, 14.4, 18.4, 2.6), above('pale', 5.2, [3.4, 5], [12.4, 5]), above('pale', 5.2, [3.4, 9], [12.4, 9])), box('mark', 2.8, 12.4, 5.2, 10.4, 3.6, 1.2)],
+  snapshot: [box('pale', 0, 0, 0, 19, 16, 2.4), box('mid', 2, 3, 2.4, 4, 8, 6), box('deep', 7.5, 3, 2.4, 4, 8, 10), box('deep', 13, 3, 2.4, 4, 8, 12), box('mark', 13, 3, 14.4, 4, 8, 3)],
+  payment: [box('mid', 0, 0, 0, 20, 10, 3), box('deep', 0.4, 0, 3, 20, 10, 3), join(box('mid', 0, 0, 6, 20, 10, 3), above('mid', 9, [6.4, 1], [6.4, 9]), above('mid', 9, [13.6, 1], [13.6, 9])), drum('deep', 14, 15.4, 0, 4.2, 3.4), drum('mark', 14, 15.4, 3.4, 4.2, 3)],
+  network: [drum('mid', 2, 2, 0, 3.8, 7), drum('mid', 17, 2, 0, 3.8, 7), drum('deep', 8, 15, 0, 3.8, 7), join(above('pale', 14, [9, 6], [9, 6]), [{ d: [[2, 2, 7], [9, 6, 14], [17, 2, 7]].map((q) => at(q as unknown as P3)), line: 'pale' }, { d: [[8, 15, 7], [9, 6, 14]].map((q) => at(q as unknown as P3)), line: 'pale' }]), ball('mark', 9, 6, 15, 3.8)],
+  privateLink: [box('deep', 0, 0, 0, 22, 15, 1.6), join(box('pale', 0, 0, 1.6, 22, 15, 2.2), above('pale', 3.8, [0.8, 0.8], [11, 8.6], [21.2, 0.8])), drum('mark', 11, 8.4, 3.8, 3.2, 1.8)],
+  clock: [plate('deep', 0, 4, round(10, 10, 10)), plate('pale', 4, 0.8, round(10, 10, 7.8)), front('pale', 4.9, [10, 15], [10, 10], [13.6, 8.4]), plate('mark', 4.9, 1, round(10, 10, 1.7))],
+  unknown: [box('deep', 0, 0, 0, 15, 14, 15), front('deep', 14.1, [5, 10.4], [5.8, 12.2], [7.6, 12.8], [9.4, 12], [9.8, 10.2], [8.8, 8.8], [7.5, 7.8], [7.5, 6.2]), front('deep', 14.1, [7.5, 3.4], [7.5, 3.1]), box('mark', -0.8, -0.8, 17.4, 16.6, 15.6, 2.4)],
+  attention: [box('mark', 1, -2.4, 0, 18, 9, 2.4), plate('deep', 0, 4, [[-0.5, 2.4], [20.5, 2.4], [11.2, 20.6], [8.8, 20.6]]), front('deep', 4.1, [10, 14.6], [10, 9]), front('deep', 4.1, [10, 5.8], [10, 5.6])],
+  recorded: [box('deep', 0, 0, 0, 18, 18, 2.6), join(box('mark', 1.4, 1.4, 2.6, 15.2, 15.2, 3), above('mark', 5.6, [4.6, 9.6], [8, 13], [13.6, 5.6]))],
+  industrial: [box('mid', 1, 0, 8, 3.4, 3.4, 12), box('mid', 7, 0, 8, 3.4, 3.4, 9), box('deep', 0, 0, 0, 20, 12, 8.6), box('mark', 11.4, 12, 0, 5.6, 1, 5.6), front('deep', 12.1, [2.4, 5], [8, 5])],
+  retail: [box('deep', 0, 0, 0, 20, 9, 8), box('mid', -0.6, -0.6, 8, 21.2, 10.2, 1.8), box('deep', 11, 1.4, 9.8, 6.4, 5, 5), box('mark', 2.4, 1.8, 9.8, 5.4, 5, 5)],
+  insurance: [box('deep', 0, 0, 0, 15, 3, 20), join(box('pale', 1.4, 3, 1.4, 12.2, 0.8, 17), front('pale', 3.9, [3.8, 15], [11, 15]), front('pale', 3.9, [3.8, 11.4], [9, 11.4])), plate('mark', 3.8, 1.2, round(9.4, 5.8, 3.4))],
+} satisfies Record<string, readonly Piece[]>;
 
 export type MkIconName = keyof typeof ICONS;
 
+type Drawn = readonly { mark: boolean; faces: readonly { d: string; className: string }[] }[];
+/** Sets an icon in the 24-unit grid, centred and as large as it will go. */
+function setInGrid(pieces: readonly Piece[]): Drawn {
+  const all = pieces.flat().flatMap((item) => item.d);
+  const xs = all.map(([x]) => x); const ys = all.map(([, y]) => y);
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const scale = 23 / Math.max(right - left, bottom - top);
+  const place = ([x, y]: P2) => `${(12 + (x - (left + right) / 2) * scale).toFixed(2)} ${(12 + (y - (top + bottom) / 2) * scale).toFixed(2)}`;
+  return pieces.map((piece) => ({
+    mark: piece.some((item) => 'tone' in item && item.tone === 'mark'),
+    faces: piece.map((item) => ({
+      d: `M${item.d.map(place).join('L')}${'tone' in item ? 'Z' : ''}`,
+      className: 'tone' in item ? `mk-${item.tone} mk-${item.side}` : `mk-line mk-on-${item.line}`,
+    })),
+  }));
+}
+const DRAWN = Object.fromEntries(Object.entries(ICONS).map(([name, pieces]) => [name, setInGrid(pieces)])) as Record<MkIconName, Drawn>;
+
 export function MkIcon({ name, className = '' }: { name: MkIconName; className?: string }) {
-  const icon = ICONS[name];
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" data-mk-icon={name} className={`mk-icon ${className}`}>
-      <g className="mk-icon-mark">{icon.mark}</g>
-      <g stroke="currentColor" strokeWidth={1.25}>{icon.lines}</g>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-mk-icon={name} className={`mk-icon ${className}`}>
+      {DRAWN[name].map((piece, i) => (
+        <g key={i} className={piece.mark ? 'mk-icon-part mk-icon-mark' : 'mk-icon-part'} style={{ '--i': i } as CSSProperties}>
+          {piece.faces.map((item, n) => <path key={n} d={item.d} className={item.className} />)}
+        </g>
+      ))}
     </svg>
   );
 }

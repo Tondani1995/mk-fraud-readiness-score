@@ -120,8 +120,10 @@
   color: var(--mk-navy);
   font-weight: 500;
 }
-.review-areas li:not([data-reached]) .mk-icon-mark {
-  opacity: 0;
+.review-areas li:not([data-reached]) .mk-icon {
+  --mark-top: var(--mid-top);
+  --mark-left: var(--mid-left);
+  --mark-right: var(--mid-right);
 }
 @media (max-width: 767px) {
   .assessment-session-entry {
@@ -151,8 +153,8 @@
     clip-path: inset(50%);
   }
   .review-areas li .mk-icon {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
   .review-areas li[aria-current]::before {
     content: '';

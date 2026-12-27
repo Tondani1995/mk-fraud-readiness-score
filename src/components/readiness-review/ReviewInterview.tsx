@@ -77,7 +77,7 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
       <section className="review-completion assessment-session-entry" aria-labelledby="done-title" data-review-complete>
         <div className="question-instrument mk-paper">
           <div className={`flex items-center gap-4 ${styles.opening}`}>
-            <MkIcon name={view.canResume ? 'recorded' : 'snapshot'} className="!h-10 !w-10" />
+            <MkIcon name={view.canResume ? 'recorded' : 'snapshot'} className="!h-14 !w-14" />
             <p className="mk-label">Fraud Readiness Assessment</p>
           </div>
           <h1 id="done-title" tabIndex={-1} className="mk-heading mt-6 max-w-[18ch] outline-none">
@@ -196,7 +196,7 @@ export function ReviewInterview({ token, initial, faultOnce = false }: { token: 
           </aside>
           <section className="question-instrument" aria-label="Current question">
             <div key={reviewing ? 'earlier' : shown.areaName} className={`flex items-center gap-3 ${styles.opening}`}>
-              <MkIcon name={areaIcon(shown.areaName)} />
+              <MkIcon name={areaIcon(shown.areaName)} className="!h-11 !w-11" />
               <p className="mk-label">{reviewing ? `Your earlier answer, ${shown.areaName}` : shown.areaName}</p>
             </div>
             <div

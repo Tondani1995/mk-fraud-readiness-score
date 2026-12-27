@@ -1,7 +1,8 @@
 import { AdaptiveStartForm } from '@/components/adaptive/AdaptiveStartForm';
 import { FraudReadinessTermsGate } from '@/components/adaptive/FraudReadinessTermsGate';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import { type MkIconName } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { ModelStage } from '@/components/website/scenes/ModelStage';
 import { SectionShell } from '@/components/ui/SectionShell';
 import { COMMERCIAL_CATALOGUE } from '@/lib/commercial/product-catalogue';
@@ -11,7 +12,7 @@ import { revisedReleaseEffective } from '@/lib/website/readiness-release';
 import { reviewCampaignEntry, type EntrySearch } from '@/lib/website/assessment-entry-campaign';
 
 const EXPECT: readonly { icon: MkIconName; title: string; body: string }[] = [
-  { icon: 'organisation', title: 'Set the context', body: 'Provide the organisation details that shape the assessment.' },
+  { icon: 'document', title: 'Set the context', body: 'Provide the organisation details that shape the assessment.' },
   { icon: 'assess', title: 'Follow the tailored path', body: 'Answer the relevant control questions without creating an account. Your answers are saved as you go.' },
   { icon: 'snapshot', title: 'Use the result', body: 'Read the private Snapshot, then choose a report or discuss Advisory support. Your private result link is created after submission.' }
 ];
@@ -50,8 +51,8 @@ export default async function StartAssessmentPage(props: { searchParams?: Promis
               <h2 className="mk-label">What to expect</h2>
               <dl className="mt-3 border-b border-mk-rule">
                 {EXPECT.map((item) => (
-                  <div key={item.title} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-5 border-t border-mk-rule py-5">
-                    <MkIcon name={item.icon} />
+                  <div key={item.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 border-t border-mk-rule py-3">
+                    <ObjectIcon name={item.icon} className="!h-20 !w-20" />
                     <div>
                       <dt className="text-[1.0625rem] font-medium">{item.title}</dt>
                       <dd className="mt-1 text-base leading-relaxed text-mk-muted">{item.body}</dd>

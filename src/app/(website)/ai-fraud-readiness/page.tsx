@@ -7,7 +7,8 @@ import { ClosingPanel } from '@/components/website/primitives/ClosingPanel';
 import { PageOpening } from '@/components/website/primitives/PageOpening';
 import { Sheet } from '@/components/website/primitives/Sheet';
 import { Scene } from '@/components/website/scenes/Scene';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import { type MkIconName } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import {
   AI_FRAUD_EVIDENCE,
   AI_FRAUD_SOURCES,
@@ -149,8 +150,8 @@ export default function AiFraudReadinessPage() {
           <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-14">
             {AI_FRAUD_VECTORS.map((vector) => (
               <li key={vector.id} className="flex flex-col border border-mk-rule bg-white p-6 lg:p-8">
-                <MkIcon name={VECTOR_ICONS[vector.id] ?? 'document'} className="mk-icon-lg" />
-                <h3 className="mt-6 text-2xl leading-snug">{vector.name}</h3>
+                <ObjectIcon name={VECTOR_ICONS[vector.id] ?? 'document'} />
+                <h3 className="mt-4 text-2xl leading-snug">{vector.name}</h3>
                 <p className="mt-3 flex-1 text-base leading-relaxed text-mk-muted">{vector.description}</p>
                 <p className="mt-5 border-t border-mk-rule pt-4 text-base leading-relaxed">
                   <span className="mk-label block">Typically lands in</span> {vector.whereItLands}
@@ -194,8 +195,8 @@ export default function AiFraudReadinessPage() {
           </h2>
           <ul className="mt-10 grid gap-x-12 lg:mt-14 lg:grid-cols-2">
             {AI_READINESS_CONDITIONS.map((condition, index) => (
-              <li key={condition.title} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-6 border-t border-mk-rule py-8">
-                <MkIcon name={CONDITION_ICONS[index] ?? 'document'} className="mk-icon-lg" />
+              <li key={condition.title} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-5 border-t border-mk-rule py-6">
+                <ObjectIcon name={CONDITION_ICONS[index] ?? 'document'} />
                 <div>
                   <h3 className="text-xl leading-snug">{condition.title}</h3>
                   <p className="mt-2 text-base leading-relaxed text-mk-muted">{condition.description}</p>

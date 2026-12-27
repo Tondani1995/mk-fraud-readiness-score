@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { Scene } from '@/components/website/scenes/Scene';
 import type { SceneName } from '@/components/website/scenes/scenes';
 
@@ -33,7 +34,7 @@ export function PageOpening({ id, label, icon, title, intro, children, aside, sc
         <div className="mk-frame grid gap-8 py-12 md:py-16 lg:min-h-[38rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
           <div>
             <div className="mb-7 flex items-center gap-4">
-              <MkIcon name={icon} />
+              <MkIcon name={icon} className="!h-10 !w-10" />
               <p className="mk-label">{label}</p>
             </div>
             {statement}
@@ -47,7 +48,7 @@ export function PageOpening({ id, label, icon, title, intro, children, aside, sc
     <section aria-labelledby={id} className="on-navy bg-mk-navy text-white">
       <div className="mk-frame mk-sheet">
         <div className="mk-sheet-margin">
-          <MkIcon name={icon} />
+          <ObjectIcon name={icon} />
           <p className="mk-label">{label}</p>
         </div>
         <div className={`mk-sheet-body ${aside ? 'grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:gap-16' : ''}`}>
