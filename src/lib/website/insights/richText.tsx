@@ -118,18 +118,19 @@ function renderLines(lines: string[], keyPrefix: string) {
 
 export type InsightHeading = { id: string; label: string };
 
-/** Sections of an article are h2, so they follow the page title directly. */
-function renderHeading(level: number, text: string, key: string, headings?: InsightHeading[]) {
+/** Sections of an article are h2, so they follow the page title directly, whichever level its author began at. */
+function renderHeading(level: number, first: number, text: string, key: string, headings?: InsightHeading[]) {
     if (level > 2) {
+        const Minor = first === 1 ? "h4" : first === 2 ? "h3" : "h2";
         return (
-            <h4 key={key} className="mt-8 text-lg font-medium leading-snug text-mk-navy">
+            <Minor key={key} className="mt-8 text-lg font-medium leading-snug text-mk-navy">
                 {renderInline(text, key)}
-            </h4>
+            </Minor>
         );
     }
     const id = `section-${key.replace("block-", "")}`;
     headings?.push({ id, label: stripInsightFormatting(text) });
-    const Heading = level === 1 ? "h2" : "h3";
+    const Heading = level <= first ? "h2" : "h3";
     return (
         <Heading key={key} id={id} className="mt-12 scroll-mt-28 text-2xl leading-snug text-mk-navy lg:text-[1.75rem]">
             {renderInline(text, key)}
@@ -184,6 +185,7 @@ export function renderInsightRichText(text: string, headings?: InsightHeading[])
     const nodes: ReactNode[] = [];
     let index = 0;
     let blockIndex = 0;
+    let first = 0;
 
     while (index < lines.length) {
         const currentLine = lines[index]?.trim() || "";
@@ -197,7 +199,8 @@ export function renderInsightRichText(text: string, headings?: InsightHeading[])
         const headingMatch = getHeadingMatch(currentLine);
 
         if (headingMatch) {
-            nodes.push(renderHeading(headingMatch[1].length, headingMatch[2].trim(), key, headings));
+            first ||= headingMatch[1].length;
+            nodes.push(renderHeading(headingMatch[1].length, first, headingMatch[2].trim(), key, headings));
             index += 1;
             blockIndex += 1;
             continue;
@@ -304,7 +307,8 @@ export function renderInsightRichText(text: string, headings?: InsightHeading[])
             block.split(" ").length <= 8;
 
         if (maybeLegacyHeading) {
-            nodes.push(renderHeading(1, block, key, headings));
+            first ||= 1;
+            nodes.push(renderHeading(1, first, block, key, headings));
             blockIndex += 1;
             continue;
         }

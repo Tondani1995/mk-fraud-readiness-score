@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MkMark } from "@/components/website/marks/MkMark";
 
+import { CtaLink } from "@/components/website/primitives/CtaLink";
 import { PageOpening } from "@/components/website/primitives/PageOpening";
 import { ReadingIndex } from "@/components/website/primitives/ReadingIndex";
 import { Sheet } from "@/components/website/primitives/Sheet";
@@ -151,13 +152,19 @@ export default async function InsightDetailPage(
         <Wrapper>
             <JsonLd data={articleJsonLd} />
             <main className="bg-white">
-                <PageOpening id="insight-heading" label="Insights" icon="document" title={post.title} intro={post.excerpt} scene="papers">
+                <PageOpening id="insight-heading" label="Insights" icon="document" title={post.title} scene="papers">
                     <p className="mt-6 text-sm leading-relaxed text-mk-muted">
                         {[author, date, readTime].filter(Boolean).join(", ")}
                     </p>
-                    <Link href="/insights" className="mk-link mt-4">
-                        <MkMark name="arrowBack" className="h-4 w-4" /> Back to Insights
-                    </Link>
+                    <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <CtaLink href="/contact" variant="secondary" ctaName="speak_to_mk" placement="article_opening">
+                            Discuss this risk with MK
+                        </CtaLink>
+                        <Link href="/insights" className="mk-link">
+                            <MkMark name="arrowBack" className="h-4 w-4" /> Back to Insights
+                        </Link>
+                    </div>
+                    {post.excerpt ? <p className="mk-lede mt-8">{post.excerpt}</p> : null}
                 </PageOpening>
 
                 {headings.length > 1 ? (

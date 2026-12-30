@@ -1,9 +1,9 @@
 /* MK Fraud Intelligence V2: shared tokens and base components.
    Tokens follow the live mkfraud.co.za source (tailwind.config.ts, globals.css) and the
    20 Nov 2026 brand directive: Poppins, #001030, #1D3658, #1D3658. */
-@font-face { font-family: "Poppins"; src: url("/fonts/poppins-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("/fonts/poppins-medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Poppins"; src: url("/fonts/poppins-semibold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-regular-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-medium-latin.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("/fonts/poppins-semibold-latin.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 
 :root {
   --navy: #001030; --navy-2: #1D3658; --sage: #1D3658; --sage-ink: #1D3658; --sage-tint: #F8FAFC;

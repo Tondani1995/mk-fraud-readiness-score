@@ -6,9 +6,9 @@ import "./foundation.css";
 
 const poppins = localFont({
   src: [
-    { path: "../../public/fonts/poppins-regular.ttf", weight: "400", style: "normal" },
-    { path: "../../public/fonts/poppins-medium.ttf", weight: "500", style: "normal" },
-    { path: "../../public/fonts/poppins-semibold.ttf", weight: "600", style: "normal" },
+    { path: "../../public/fonts/poppins-regular-latin.woff2", weight: "400", style: "normal" },
+    { path: "../../public/fonts/poppins-medium-latin.woff2", weight: "500", style: "normal" },
+    { path: "../../public/fonts/poppins-semibold-latin.woff2", weight: "600", style: "normal" },
   ],
   variable: "--font-poppins", display: "swap",
 });

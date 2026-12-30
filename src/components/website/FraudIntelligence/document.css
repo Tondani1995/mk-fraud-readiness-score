@@ -38,9 +38,9 @@
 .mk-fi-product .disc-svg:is([data-stage="2"], [data-stage="3"]) .disc-end .disc-dot { fill: var(--mk-mark); }
 .mk-fi-product .disc-icon, .mk-fi-product .disc-end .disc-icon { stroke: var(--navy); }
 .mk-fi-product .disc-decision > rect:first-child { fill: var(--sage-tint); stroke: var(--navy); }
-.mk-fi-product .disc-caption { margin: 0; color: var(--navy); font-size: 1rem; line-height: 1.6; min-height: 3.2em; }
+.mk-fi-product .disc-caption { margin: 0; color: var(--navy); font-size: 1rem; line-height: 1.5; min-height: 6em; }
 /* The stages, what each one shows and the graph are read together: side by side where there is room, and otherwise with
-   the stages held at the top while the longer path scrolls under them. */
+   the stages directly above a graph short enough to be seen with them, and held at the top if the reader scrolls on. */
 .mk-fi-product .discovery { display: grid; gap: 1rem; }
 .mk-fi-product .disc-controls { display: grid; grid-template-columns: repeat(4, auto); gap: .25rem; }
 @media (max-width: 374px) { .mk-fi-product .disc-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -57,7 +57,7 @@
   .mk-fi-product .disc-side { position: static; padding: 0; gap: 1.25rem; }
   .mk-fi-product .disc-controls { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
   .mk-fi-product .disc-controls button { min-height: 3rem; padding-inline: 1rem; font-size: 1rem; text-align: left; }
-  .mk-fi-product .disc-caption { min-height: 11.5em; }
+  .mk-fi-product .disc-caption { min-height: 11.5em; line-height: 1.6; }
   .mk-fi-product .disc-svg { max-width: 44rem; }
   .mk-fi-product .disc-list { grid-column: 2; }
 }

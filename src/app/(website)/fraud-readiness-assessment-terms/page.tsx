@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Wrapper from "@/components/website/Wrapper";
+import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { PageOpening } from "@/components/website/primitives/PageOpening";
 import { ReadingIndex } from "@/components/website/primitives/ReadingIndex";
 import { FRAUD_READINESS_TERMS_SECTIONS } from "@/lib/legal/fraud-readiness-terms-content";
@@ -35,6 +36,9 @@ export default function FraudReadinessAssessmentTermsPage() {
             </Link>{" "}
             (version {PRIVACY_NOTICE_VERSION})
           </p>
+          <CtaLink href="/fraud-readiness" variant="secondary" ctaName="fraud_readiness" placement="assessment_terms_opening" className="mt-6">
+            About the assessment
+          </CtaLink>
         </PageOpening>
 
         <ReadingIndex
