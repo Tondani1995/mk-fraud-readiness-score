@@ -23,13 +23,13 @@ const readinessLinks = [
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="text-[13px] font-medium text-white/65">{title}</h2>
+      <h2 className="text-sm font-medium text-white/65">{title}</h2>
       <ul className="mt-4 space-y-1">{children}</ul>
     </div>
   );
 }
 
-const linkClass = "inline-flex min-h-10 items-center text-[15px] text-white underline-offset-4 hover:underline";
+const linkClass = "inline-flex min-h-11 items-center text-base text-white underline-offset-4 hover:underline";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -42,7 +42,7 @@ export default function Footer() {
             <Link href="/" aria-label="MK Fraud Insights home" className="inline-flex">
               <Image src="/logo.png" width={944} height={264} alt="MK Fraud Insights" loading="eager" className="h-11 w-auto brightness-0 invert" />
             </Link>
-            <p className="mt-5 text-[15px] leading-7 text-white/70">
+            <p className="mt-5 text-base leading-7 text-white/70">
               Independent fraud risk advisory for South African organisations. We help leadership see where fraud
               exposure sits, whether controls cover it and what to fix first.
             </p>
@@ -103,12 +103,12 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/25 pt-6 text-sm text-white/70 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-12 flex flex-col gap-3 border-t border-white/25 pt-6 text-base text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <p>&copy; {year} Stonda (Pty) Ltd. MK Fraud Insights is a trading name of Stonda (Pty) Ltd.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-1">
-            <TrackedLink href="mailto:hello@mkfraud.co.za" eventName="contact_click" eventParams={{ contact_type: "email", placement: "footer_contact_card" }} className="inline-flex min-h-10 items-center hover:text-white">hello@mkfraud.co.za</TrackedLink>
-            <Link href="/privacy-policy" className="inline-flex min-h-10 items-center hover:text-white">Privacy Policy</Link>
-            <Link href="/terms-of-use" className="inline-flex min-h-10 items-center hover:text-white">Terms of use</Link>
+            <TrackedLink href="mailto:hello@mkfraud.co.za" eventName="contact_click" eventParams={{ contact_type: "email", placement: "footer_contact_card" }} className="inline-flex min-h-11 items-center hover:text-white">hello@mkfraud.co.za</TrackedLink>
+            <Link href="/privacy-policy" className="inline-flex min-h-11 items-center hover:text-white">Privacy Policy</Link>
+            <Link href="/terms-of-use" className="inline-flex min-h-11 items-center hover:text-white">Terms of use</Link>
           </div>
         </div>
       </div>

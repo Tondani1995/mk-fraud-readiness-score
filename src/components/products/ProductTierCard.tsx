@@ -43,7 +43,7 @@ export function ProductTierCard({
       className="flex h-full flex-col rounded-panel border border-mk-rule bg-white p-6 text-mk-navy md:p-7"
     >
       <p className="mk-label">{phase}</p>
-      <Scene name={TIER_SCENE[tier]} className="mt-2 aspect-[4/3]" />
+      <Scene name={TIER_SCENE[tier]} className="mt-2 aspect-[4/3] max-w-[26rem]" />
       <p className="mt-6 text-[1.0625rem] font-medium">{label}</p>
       <h3 id={`${tier}-product-title`} className="mt-1.5 text-[1.625rem] !font-normal leading-tight">
         {tagline}

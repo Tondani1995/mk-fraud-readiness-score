@@ -9,7 +9,7 @@
 export const REVIEW_JOURNEY: readonly (readonly [string, string])[] = [
   [
     'Assessment interview',
-    'One person answers for the organisation in about twenty minutes. Each answer is saved as it is chosen and the next question follows straight away. Answering “I don’t know” is accepted: the question stays open and is not counted in the score.'
+    'One person answers for the organisation, in an estimated 20 minutes. The next question opens once each answer is saved, and an answer that could not be saved stays open to try again. Answering “I don’t know” is accepted: the question stays open and is not counted in the score.'
   ],
   [
     'Private Snapshot',
@@ -30,10 +30,10 @@ export const REVIEW_PREVIEW_CAPTION =
 
 export const REVIEW_STOREFRONT = {
   heroBody:
-    'Complete the free MK Fraud Readiness review interview and receive a private Snapshot with your MK Fraud Readiness score, what your organisation reported, what is still unknown and which material questions remain open.',
+    'Complete the free MK Fraud Readiness review interview and receive a private Snapshot of what your organisation reported, what is still unknown and which material questions remain open, with an MK Fraud Readiness score where enough answers are known to calculate one.',
   steps: [
-    ['Assessment interview', 'One person answers for the organisation in about twenty minutes. Each answer is saved as it is chosen, and “I don’t know” is accepted.'],
-    ['Private Snapshot', 'The Snapshot shows your MK Fraud Readiness score, the gaps you reported and where your exposure sits as soon as the interview ends.'],
+    ['Assessment interview', 'One person answers for the organisation, in an estimated 20 minutes. The next question opens once each answer is saved, and “I don’t know” is accepted.'],
+    ['Private Snapshot', 'Once the last answer is saved, the Snapshot shows the gaps you reported, where your exposure sits and, where enough answers are known, your MK Fraud Readiness score.'],
     ['Report or Advisory', 'Essential and Comprehensive are ordered from the Snapshot and written from the same answers. Evidence work and remediation are scoped with MK as Advisory.']
   ] as const,
   productsIntro:
@@ -61,5 +61,5 @@ export const REVIEW_METHODOLOGY = {
       description: 'Your answers remain your own statements, and nothing in the Snapshot has been tested. Where MK examines evidence in an Advisory engagement, its conclusions are recorded beside your answers and never replace them.'
     }
   ],
-  aiDisclosure: 'Generative AI is not used to produce, interpret or change the review or its Snapshot. Essential and Comprehensive reports are drafted with generative AI from the same facts: every figure in them is inserted from the facts rather than written by the AI, and each report is checked against MK’s report rules and released by MK.'
+  aiDisclosure: 'Generative AI does not choose the questions, set the score or change any finding. It may word the short narrative at the top of a Snapshot, using only the figures the ruleset has already produced; that wording is checked against them before it is shown, and is replaced by standard text if it fails. Essential and Comprehensive reports are drafted with generative AI from the same facts: every figure in them is inserted from the facts rather than written by the AI, and each report is checked against MK’s report rules and released by MK.'
 } as const;

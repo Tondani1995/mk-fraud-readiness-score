@@ -24,7 +24,6 @@ export default function MethodologyTrust({ tone = 'light' }: { tone?: 'light' | 
       tone={tone === 'dark' ? 'navy' : 'paper'}
       labelledBy="methodology-heading"
     >
-      <Scene name="result" className="mb-12 max-w-[64rem] lg:mb-16" />
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <h2 id="methodology-heading" className="mk-heading max-w-[14ch]">{METHODOLOGY_HEADLINE}</h2>
@@ -33,6 +32,7 @@ export default function MethodologyTrust({ tone = 'light' }: { tone?: 'light' | 
             AI does not determine your assessment result. Where it is used, it operates downstream of the validated
             assessment logic.
           </p>
+          <Scene name="result" className="mt-10 hidden lg:block" />
         </div>
         <div>
           <dl className="border-b border-mk-rule">
@@ -43,7 +43,7 @@ export default function MethodologyTrust({ tone = 'light' }: { tone?: 'light' | 
               </div>
             ))}
           </dl>
-          <p className={`mt-5 text-sm leading-relaxed ${tone === 'dark' ? 'text-white/70' : 'text-mk-muted'}`}>
+          <p className={`mt-5 text-base leading-relaxed ${tone === 'dark' ? 'text-white/70' : 'text-mk-muted'}`}>
             {REVIEW ? REVIEW_METHODOLOGY.aiDisclosure : METHODOLOGY_AI_DISCLOSURE}
           </p>
         </div>

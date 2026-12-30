@@ -13,6 +13,8 @@ body.app { background: #fff; }
 .rail .foot, .rail .foot a { color: var(--muted); }
 .topbar { position: static; padding: 1.25rem 2rem; }
 .view { padding: 2.5rem 2rem 4rem; gap: 1.5rem; background: #fff; border-radius: 0; }
+/* Drawn inside the edge, so the sidebar and header cannot hide part of it. */
+.view:focus-visible { box-shadow: inset 0 0 0 3px var(--navy); border-radius: 0; }
 .view-head { border-top: 1px solid var(--line); padding-top: 1rem; }
 .view-head h1 { font-weight: 400; font-size: clamp(1.75rem, 1.2rem + 1.75vw, 3rem); }
 .eyebrow { font-size: .8125rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
@@ -25,7 +27,12 @@ body.app { background: #fff; }
 .workspace-note { background: #fff; border-top: 1px solid var(--line); color: var(--muted); }
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); }
-  .rail { height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+  .rail { height: auto; position: sticky; top: 0; z-index: 20; max-height: 100dvh; overflow-y: auto; flex-flow: row wrap; align-items: center; gap: 10px; padding: 10px 1rem; border-right: 0; border-bottom: 1px solid var(--line); }
+  .rail nav, .rail .foot, .rail .product { display: none; }
+  .rail.menu-open nav, .rail.menu-open .foot { display: grid; width: 100%; }
+  .rail.menu-open .foot { margin-top: 0; padding-bottom: .75rem; }
+  .rail .foot :is(a, summary) { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; }
+  .menu-toggle { display: inline-flex; min-height: 44px; margin-left: auto; color: var(--ink); border-color: var(--muted); background: #fff; }
   .topbar { padding: 1.25rem; }
   .view { padding: 1.5rem 1.25rem 3rem; }
 }
@@ -34,4 +41,20 @@ body.app { background: #fff; }
   .topbar { padding-inline: 1rem; }
   .topbar .tenant, .topbar .controls { min-width: 0; width: 100%; }
   .topbar select { max-width: 100%; min-width: 0; }
+}
+
+/* Reading text is never smaller than 16px, and every text link is a comfortable target. */
+.view :is(p, .small, .sub, .decision-title, .decision-empty, figcaption), .workspace-note, .workspace-note p { font-size: 1rem; line-height: 1.55; }
+.view table :is(p, .small) { font-size: .875rem; }
+.exec-metric small { font-size: .9375rem; }
+.section-line > a, .view details > summary, .rail .foot :is(a, summary, button) { min-height: 44px; }
+.section-line > a, .rail .foot :is(a, button) { display: inline-flex; align-items: center; gap: .375rem; }
+.section-line > a { font-size: 1rem; }
+.view details > summary { padding-block: .625rem; }
+/* The longer list of reviews reads across in two columns, with the supervisor's decisions beside it. */
+@media (min-width: 1180px) {
+  .decision-columns { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+  .decision-columns > div:first-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .75rem; align-content: start; }
+  .decision-columns > div:first-child > :is(h3, .decision-empty) { grid-column: 1 / -1; }
+  .decision-columns > div:first-child > .decision-item { margin: 0; }
 }

@@ -67,9 +67,26 @@ roleSel.addEventListener("change", () => {
   ctx.announce(`Now acting as ${ANALYSTS[ctx.role]}`); route();
 });
 const toggle = document.getElementById("railToggle");
-toggle.addEventListener("click", () => {
-  const nav = document.getElementById("railNav"), open = !nav.classList.contains("open");
-  nav.classList.toggle("open", open); toggle.setAttribute("aria-expanded", String(open));
+const rail = document.querySelector(".rail"), railNav = document.getElementById("railNav");
+const menuOpen = () => railNav.classList.contains("open");
+// On a narrow screen the sections sit behind one button. Escape, a press outside, or moving focus past the last item
+// closes them; focus returns to the button unless it has already gone somewhere the reader can see.
+function setMenu(open, returnFocus = false) {
+  railNav.classList.toggle("open", open); rail.classList.toggle("menu-open", open);
+  toggle.setAttribute("aria-expanded", String(open)); toggle.textContent = open ? "Close menu" : "Menu";
+  if (returnFocus) toggle.focus();
+}
+const insideMenu = (node) => rail.contains(node) || !!node?.closest?.("dialog");
+toggle.addEventListener("click", () => setMenu(!menuOpen()));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menuOpen() && !document.querySelector("dialog[open]")) { event.preventDefault(); setMenu(false, true); }
+});
+document.addEventListener("pointerdown", (event) => { if (menuOpen() && !insideMenu(event.target)) setMenu(false); });
+rail.addEventListener("focusout", (event) => { if (menuOpen() && event.relatedTarget && !insideMenu(event.relatedTarget)) setMenu(false); });
+// Choosing the section already open changes no address, so the menu closes here rather than on the route.
+railNav.addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (menuOpen() && link && !event.metaKey && !event.ctrlKey && !event.shiftKey && link.getAttribute("aria-current") === "page") setMenu(false, true);
 });
 // Viewing clock only; historical evidence dates and scenario/SLA calculations are unchanged.
 const decisionTime=document.getElementById("asOf");
@@ -113,8 +130,7 @@ async function renderRoute() {
   });
   document.title = `${TITLES[r.name]} · ${org.name} | MK Risk Intelligence`;
 
-  document.getElementById("railNav").classList.remove("open");
-  toggle.setAttribute("aria-expanded","false");
+  setMenu(false);
   view.setAttribute("aria-busy", "true");
   const key = `${r.name}/${r.arg || ""}?${r.query.toString()}`;
   try {
@@ -127,7 +143,9 @@ async function renderRoute() {
     view.innerHTML = '<div class="panel"><h1>Unable to open this view</h1><p class="muted">The demonstration could not load this section. Return to the executive view or reload the page.</p><p><a class="btn secondary small" href="#/overview">Return to executive view</a></p></div>';
   }
   view.setAttribute("aria-busy", "false");
-  if (route.last !== key) { view.focus({ preventScroll: true }); window.scrollTo(0, 0); ctx.announce(`${TITLES[r.name]} loaded`); }
+  // Focus follows a change of section. On arrival it stays at the top of the page, where a reader expects to start.
+  if (route.last && route.last !== key) view.focus({ preventScroll: true });
+  if (route.last !== key) { window.scrollTo(0, 0); ctx.announce(`${TITLES[r.name]} loaded`); }
   route.last = key;
 }
 document.querySelector(".skip")?.addEventListener("click", e=>{e.preventDefault();view.focus();});

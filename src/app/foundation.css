@@ -65,11 +65,82 @@
   color: rgb(255 255 255 / 0.74);
 }
 
+/* Opening of an inner page: a white document head, with the page's own work beside the statement. */
+.mk-opening {
+  background: #fff;
+  color: var(--mk-navy);
+  border-bottom: 1px solid var(--mk-rule);
+}
+.mk-opening > .mk-frame {
+  padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) clamp(2.25rem, 1.5rem + 2.5vw, 4rem);
+}
+.mk-opening-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: clamp(1.25rem, 2vw, 2rem);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.mk-opening .mk-display {
+  max-width: 17ch;
+  font-size: clamp(2.125rem, 1.4rem + 2.3vw, 3.75rem);
+  text-wrap: balance;
+}
+.mk-opening .mk-display[data-long='true'] {
+  max-width: 24ch;
+  font-size: clamp(2rem, 1.4rem + 1.8vw, 3.25rem);
+}
+.mk-opening-body {
+  display: grid;
+  gap: 2rem;
+}
+.mk-opening-body > * {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .mk-opening-body[data-beside='true'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    column-gap: clamp(2.5rem, 5vw, 5.5rem);
+    align-items: center;
+  }
+  .mk-opening-body[data-aside='true'] {
+    align-items: start;
+  }
+}
+
+/* A choice that narrows a list: the chosen one is filled, so it never depends on a shade of grey. */
+.mk-filter {
+  min-height: 2.75rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--mk-muted);
+  border-radius: var(--mk-radius-control);
+  background: #fff;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+.mk-filter > span {
+  margin-left: 0.25rem;
+  color: var(--mk-muted);
+}
+.mk-filter:hover {
+  border-color: var(--mk-navy);
+  background: var(--mk-field);
+}
+.mk-filter[aria-pressed='true'] {
+  border-color: var(--mk-navy);
+  background: var(--mk-navy);
+  color: #fff;
+}
+.mk-filter[aria-pressed='true'] > span {
+  color: inherit;
+}
+
 /* The sheet: a margin for orientation and a body for the argument. One column below 1024px. */
 .mk-sheet {
   display: grid;
   gap: 1.5rem;
-  padding-block: clamp(3.25rem, 2rem + 4vw, 6rem);
+  padding-block: clamp(2.75rem, 2rem + 2.6vw, 4.75rem);
 }
 /* Neighbouring white sections share one interval instead of stacking two. */
 section.bg-white + section.bg-white > .mk-sheet {
@@ -348,6 +419,13 @@ section.bg-white + section.bg-white > .mk-sheet {
   border-color: var(--mk-navy);
 }
 
+/* A native list with the arrow set in from the edge. */
+.mk-select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23001030' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 1rem center / 0.75rem;
+}
+
 /* Focus is always the same two-tone ring, so it is visible on white, field and navy. */
 .mk-product :is(a, button, input, select, textarea, summary):focus-visible,
 .mk-site :is(a, button, input, select, textarea, summary):focus-visible {
@@ -358,6 +436,16 @@ section.bg-white + section.bg-white > .mk-sheet {
 .on-navy :is(a, button, input, select, textarea, summary):focus-visible {
   outline-color: #fff;
   box-shadow: none;
+}
+/* Whatever is handed focus (a heading, a message, a section reached by a link) shows where a keyboard user now is.
+   Pointer users see nothing. */
+:is(.mk-product, .mk-site) [tabindex='-1']:focus-visible:not(dialog, main) {
+  outline: 2px solid var(--mk-navy);
+  outline-offset: 6px;
+  border-radius: var(--mk-radius-small);
+}
+.on-navy [tabindex='-1']:focus-visible:not(dialog, main) {
+  outline-color: #fff;
 }
 
 /* Disclosures use one drawn plus/minus in place of the browser triangle. */

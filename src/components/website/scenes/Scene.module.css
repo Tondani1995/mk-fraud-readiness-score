@@ -93,6 +93,20 @@
   fill: var(--mk-mark);
   stroke: var(--ink);
 }
+/* The route in red is the breach itself. Lightened on navy so the served drawing still shows it. */
+.scene .route[data-tone='danger'] path {
+  stroke: var(--mk-danger);
+  stroke-width: 3.5;
+}
+.scene .route[data-tone='danger'] circle {
+  fill: var(--mk-danger);
+}
+:global(.on-navy) .scene .route[data-tone='danger'] path {
+  stroke: color-mix(in srgb, var(--mk-danger) 55%, #fff);
+}
+:global(.on-navy) .scene .route[data-tone='danger'] circle {
+  fill: color-mix(in srgb, var(--mk-danger) 55%, #fff);
+}
 
 /* A model: the served line drawing, the lit canvas that replaces it, and what is written over it. */
 .stage {

@@ -178,20 +178,21 @@ export function solidKit(at: Kit['at'], { dark = false, lift }: Options = {}): S
     });
     return null;
   };
-  const route: Kit['route'] = (points, t = 1) => {
+  const route: Kit['route'] = (points, t = 1, tone = 'mark') => {
     if (t <= 0.004) return null;
     const lengths = points.slice(1).map((b, i) => Math.hypot(b[0] - points[i][0], b[1] - points[i][1], b[2] - points[i][2]));
     let left = lengths.reduce((sum, v) => sum + v, 0) * t;
     let from = points[0] as Vec3;
-    const look: Finish = { m: 'mark' };
+    const look: Finish = { m: tone };
+    const thick = tone === 'danger' ? 2.6 : 1.7;
     for (let i = 0; i < lengths.length && left > 0; i += 1) {
       const share = Math.min(1, left / (lengths[i] || 1));
       const to = points[i + 1].map((v, n) => mix(points[i][n], v, share)) as unknown as Vec3;
-      rod(from, to, 1.7, look);
+      rod(from, to, thick, look);
       from = to;
       left -= lengths[i];
     }
-    ball(...from, 4.4, { m: 'mark' });
+    ball(...from, tone === 'danger' ? 6 : 4.4, look);
     return null;
   };
   /** A person made of glass: the look of someone, with nobody inside it. */

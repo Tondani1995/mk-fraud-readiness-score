@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MkMark } from "@/components/website/marks/MkMark";
 import { Sheet } from "@/components/website/primitives/Sheet";
-
+import { formatInsightDate, insightTopics, newestInsightsFirst } from "@/lib/website/insights/listing";
 
 type Insight = {
     _id: string;
@@ -18,144 +18,110 @@ type Insight = {
     readTime?: string;
 };
 
-function formatDate(iso?: string) {
-    if (!iso) return "";
-    const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("en-ZA", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    });
-}
-
+/**
+ * Every published article, served with the page and narrowed by topic. The list refreshes itself once; if that fails,
+ * the articles already on the page stay, and an empty page offers another attempt.
+ */
 export default function LatestInsightsSection({
-    title = "Browse insights by category",
-    subtitle = "Select a category to filter content. New posts are added regularly.",
+    initial = [],
+    title = "All articles",
+    subtitle = "Choose a topic, or browse everything MK has published.",
     limit,
 }: {
+    initial?: Insight[];
     title?: string;
     subtitle?: string;
     limit?: number;
 }) {
-    const [items, setItems] = useState<Insight[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [items, setItems] = useState<Insight[]>(() => newestInsightsFirst(initial).slice(0, limit));
+    const [state, setState] = useState<"ready" | "loading" | "failed">(initial.length ? "ready" : "loading");
+    const [topic, setTopic] = useState("all");
 
-    const [activeCategory, setActiveCategory] = useState<string>("all");
-
-    useEffect(() => {
-        let alive = true;
-
-        async function load() {
-            setLoading(true);
-            setError(null);
-            try {
-                const res = await fetch("/api/insights", { cache: "no-store" });
-                if (!res.ok) throw new Error("Failed to load insights");
-                const data = await res.json();
-
-                const list: Insight[] = Array.isArray(data)
-                    ? data
-                    : Array.isArray(data?.data)
-                        ? data.data
-                        : Array.isArray(data?.insights)
-                            ? data.insights
-                            : [];
-
-                const published = list
-                    .filter((p) => !p.status || p.status === "published")
-                    .sort((a, b) => {
-                        const da = new Date(a.updatedAt || a.createdAt || 0).getTime();
-                        const db = new Date(b.updatedAt || b.createdAt || 0).getTime();
-                        return db - da;
-                    });
-
-                const finalList = typeof limit === "number" ? published.slice(0, limit) : published;
-                if (alive) setItems(finalList);
-            } catch (e: any) {
-                if (alive) setError(e?.message || "Something went wrong");
-            } finally {
-                if (alive) setLoading(false);
-            }
+    const load = useCallback(async (signal?: AbortSignal) => {
+        setState((current) => (current === "ready" ? current : "loading"));
+        try {
+            const res = await fetch("/api/insights", { cache: "no-store", signal });
+            if (!res.ok) throw new Error("Failed to load insights");
+            const data = await res.json();
+            const list: Insight[] = Array.isArray(data) ? data : data?.data ?? data?.insights ?? [];
+            setItems((current) => (list.length ? newestInsightsFirst(list).slice(0, limit) : current));
+            setState("ready");
+        } catch {
+            if (!signal?.aborted) setState((current) => (current === "ready" ? current : "failed"));
         }
-
-        load();
-        return () => {
-            alive = false;
-        };
     }, [limit]);
 
-    const categories = useMemo(() => {
-        const tagSet = new Set<string>();
-        for (const it of items) {
-            (it.tags || []).forEach((t) => tagSet.add(String(t)));
-        }
+    useEffect(() => {
+        const request = new AbortController();
+        void load(request.signal);
+        return () => request.abort();
+    }, [load]);
 
-        const dynamic = Array.from(tagSet)
-            .slice(0, 8)
-            .map((t) => ({ id: t.toLowerCase(), label: t, tag: t }));
+    const topics = useMemo(() => insightTopics(items), [items]);
+    const chosen = topics.find((t) => t.id === topic) ?? null;
+    const shown = chosen ? items.filter((it) => it.tags?.some((t) => t.toLowerCase() === chosen.id)) : items;
 
-        return [{ id: "all", label: "All" }, ...dynamic];
-    }, [items]);
-
-    const filteredInsights = useMemo(() => {
-        if (activeCategory === "all") return items;
-        const selected = categories.find((c) => c.id === activeCategory);
-        if (!selected || !("tag" in selected)) return items;
-        return items.filter((it) => (it.tags || []).includes((selected as any).tag));
-    }, [items, activeCategory, categories]);
+    // The topic lives in the address, so a filtered list can be shared and survives going back to it.
+    useEffect(() => {
+        const wanted = new URLSearchParams(window.location.search).get("topic")?.toLowerCase();
+        if (wanted) setTopic(wanted);
+    }, []);
+    const choose = (id: string) => {
+        setTopic(id);
+        const url = new URL(window.location.href);
+        if (id === "all") url.searchParams.delete("topic");
+        else url.searchParams.set("topic", id);
+        window.history.replaceState(window.history.state, "", url);
+    };
 
     return (
         <Sheet id="latest" label={title} icon="reporting" labelledBy="latest-insights-heading">
             <h2 id="latest-insights-heading" className="mk-heading">{title}</h2>
             <p className="mk-lede mt-4">{subtitle}</p>
 
-            {categories.length > 1 ? (
-                <div role="group" aria-label="Filter insights by topic" className="mt-8 flex flex-wrap gap-2">
-                    {categories.map((category) => (
-                        <button
-                            key={category.id}
-                            type="button"
-                            aria-pressed={activeCategory === category.id}
-                            onClick={() => setActiveCategory(category.id)}
-                            className="min-h-11 border border-mk-rule bg-white px-4 text-left text-sm text-mk-muted hover:border-mk-navy hover:text-mk-navy aria-pressed:border-mk-navy aria-pressed:bg-mk-field aria-pressed:font-medium aria-pressed:text-mk-navy"
-                        >
-                            {category.label}
-                        </button>
-                    ))}
+            {topics.length > 1 ? (
+                <div role="group" aria-label="Filter articles by topic" className="mt-7 flex flex-wrap gap-2">
+                    {[{ id: "all", label: "All topics", count: items.length }, ...topics].map((option) => {
+                        const on = (chosen?.id ?? "all") === option.id;
+                        return (
+                            <button key={option.id} type="button" aria-pressed={on} onClick={() => choose(option.id)} className="mk-filter">
+                                {option.label} <span className="tabular-nums">{option.count}</span>
+                            </button>
+                        );
+                    })}
                 </div>
             ) : null}
 
-            <div className="mt-8" aria-busy={loading}>
-                {loading ? (
+            <div className="mt-6" aria-busy={state === "loading"}>
+                {state === "failed" ? (
+                    <div className="border-l-[3px] border-mk-danger py-1 pl-5" role="alert">
+                        <p className="text-base">The articles could not be loaded. Check your connection and try again.</p>
+                        <button type="button" onClick={() => void load()} className="mk-action mt-4" data-tone="secondary">Try again</button>
+                    </div>
+                ) : state === "loading" ? (
                     <p className="border-t border-mk-rule py-8 text-base text-mk-muted" role="status">Opening the articles.</p>
-                ) : error ? (
-                    <p className="border-l-4 border-mk-danger py-2 pl-5 text-base" role="alert">
-                        Insights could not be loaded just now. Please refresh the page.
-                    </p>
-                ) : filteredInsights.length === 0 ? (
-                    <p className="border-t border-mk-rule py-8 text-base">No insights in this topic yet.</p>
                 ) : (
-                    <ul className="border-b border-mk-rule">
-                        {filteredInsights.map((insight) => (
-                            <li key={insight._id || insight.slug} className="border-t border-mk-rule">
-                                <Link href={`/insights/${insight.slug}`} className="mk-row group grid gap-x-8 gap-y-3 py-8 md:grid-cols-[9rem_minmax(0,1fr)_1.5rem]">
-                                    <span className="mk-label">
-                                        {formatDate(insight.updatedAt || insight.createdAt)}
-                                        {insight.tags?.[0] ? <span className="block font-normal">{insight.tags[0]}</span> : null}
-                                    </span>
-                                    <span>
-                                        <span role="heading" aria-level={3} className="block max-w-[30ch] text-2xl leading-snug">
-                                            {insight.title.replace(/:\s*$/, "")}
+                    <>
+                        <p role="status" className="pb-3 text-base text-mk-muted">
+                            {shown.length} {shown.length === 1 ? "article" : "articles"}{chosen ? ` on ${chosen.label}` : ""}, newest first
+                        </p>
+                        <ul className="border-b border-mk-rule">
+                            {shown.map((insight) => (
+                                <li key={insight._id || insight.slug} className="border-t border-mk-rule">
+                                    <Link href={`/insights/${insight.slug.trim()}`} className="mk-row group grid gap-x-8 gap-y-2 py-6 md:grid-cols-[10rem_minmax(0,1fr)_1.5rem]">
+                                        <span className="mk-label">{formatInsightDate(insight.updatedAt || insight.createdAt)}</span>
+                                        <span>
+                                            <span role="heading" aria-level={3} className="block max-w-[52ch] text-[1.375rem] leading-snug">
+                                                {insight.title.replace(/:\s*$/, "")}
+                                            </span>
+                                            <span className="mt-2 line-clamp-2 max-w-[72ch] text-base leading-relaxed text-mk-muted">{insight.excerpt}</span>
                                         </span>
-                                        <span className="mt-3 line-clamp-2 max-w-[68ch] text-base leading-relaxed text-mk-muted">{insight.excerpt}</span>
-                                    </span>
-                                    <MkMark name="arrow" className="mt-1.5 hidden h-5 w-5 md:block" />
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                                        <MkMark name="arrow" className="mt-1.5 hidden h-5 w-5 md:block" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </>
                 )}
             </div>
         </Sheet>

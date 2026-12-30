@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { reviewCustomerExperience, reviewEngineBuild, reviewHarnessStatus } from '@/lib/readiness-review/harness';
 import { reviewStoreKind } from '@/lib/readiness-review/database-config';
-import { ModelStage } from '@/components/website/scenes/ModelStage';
+import { MkIcon } from '@/components/ui/MkIcon';
+import { readinessFacts } from '@/lib/website/readiness-facts';
 import { ReviewStartForm } from '@/components/readiness-review/ReviewStartForm';
 
 export const dynamic = 'force-dynamic';
@@ -19,18 +20,32 @@ export default function ReviewStartPage() {
     return (
       <article className="assessment-session-entry review-start-spatial" data-review-start>
         <section className="review-start-intro">
-        <p className="mk-label">Fraud Readiness Assessment</p>
-        <h1 className="mk-heading mt-4">Assess your organisation&rsquo;s fraud readiness</h1>
-        <p className="mk-lede mt-5 max-w-[56ch]">
-          Answer each question as things stand in your organisation today. It takes about 15 to 20 minutes, your answers are saved as you go, and your Fraud Readiness Snapshot is
-          ready as soon as you finish.
-        </p>
-        <ModelStage model="organisation" turn className="mt-6 aspect-[2/1] sm:aspect-[3/2] max-w-[30rem]" />
-        <p className="mt-6 border-t border-mk-rule pt-5 text-base leading-relaxed text-mk-muted">Keep the link of the page that opens: it returns you to where you stopped.</p>
+          <p className="mk-label">Fraud Readiness Assessment</p>
+          <h1 className="mk-heading mt-3">Assess your organisation&rsquo;s fraud readiness</h1>
+          <p className="mk-lede mt-4 max-w-[56ch]">
+            Answer each question as things stand in your organisation today. Most reviews are estimated to take about 20 minutes, and
+            you can stop and return to the answers already saved.
+          </p>
         </section>
-        <section className="review-start-card mk-paper !p-6 sm:!p-10" aria-label="Organisation details">
-          <h2 className="text-[1.625rem] !font-normal leading-tight">Tell us about your organisation</h2>
+        <section className="review-start-card mk-paper !p-5 sm:!p-9" aria-labelledby="review-start-form-title">
+          <h2 id="review-start-form-title" className="text-[1.625rem] !font-normal leading-tight">Tell us about your organisation</h2>
+          <p className="mt-2 text-base leading-relaxed text-mk-muted">
+            There is no account or password. Your name, work email and organisation identify whose result this is, so the assessment is not anonymous.
+          </p>
           <ReviewStartForm production />
+        </section>
+        <section className="review-start-facts" aria-labelledby="review-start-facts-title">
+          <h2 id="review-start-facts-title" className="text-lg font-medium">Before you start</h2>
+          <dl className="mt-3 border-b border-mk-rule">
+            {readinessFacts('use', 'output', 'time', 'basis').map((fact) => (
+              <div key={fact.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 border-t border-mk-rule py-4">
+                <MkIcon name={fact.icon} className="!h-7 !w-7 row-span-2" />
+                <dt className="text-base font-medium">{fact.term}</dt>
+                <dd className="text-base leading-relaxed text-mk-muted">{fact.detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-base leading-relaxed text-mk-muted">Keep the link of the page that opens. It is how you return to your answers and your result.</p>
         </section>
       </article>
     );

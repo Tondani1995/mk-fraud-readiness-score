@@ -13,6 +13,7 @@ function check(label, fn) {
   console.log(`  ok - ${label}`);
 }
 
+const sheet = await read('src/components/website/primitives/Sheet.tsx');
 const storefront = await read('src/components/website/FraudReadiness/FraudReadinessStorefront.tsx');
 const scoreLanding = await read('src/app/(website)/fraud-readiness-score/page.tsx');
 const publicLanding = await read('src/app/(website)/fraud-readiness/page.tsx');
@@ -128,7 +129,9 @@ check('the narrow layout has width containment and no horizontal overflow escape
   assert.match(globalCss, /overflow-x:\s*(?:hidden|clip)/);
   assert.match(storefront, /grid gap-5 [^\"']*xl:grid-cols-3/);
   // mk-frame (globals.css) is the shared width-contained frame: width 100% with a fluid max-width.
-  assert.match(storefront, /w-full max-w-7xl|\bmk-frame\b/);
+  // The storefront is composed of Sheet sections, and Sheet is what applies the frame.
+  assert.match(storefront, /w-full max-w-7xl|\bmk-frame\b|<Sheet /);
+  assert.match(sheet, /className="mk-frame mk-sheet"/);
   assert.match(globalCss, /\.mk-frame\s*\{[^}]*width:\s*100%[^}]*max-width:/);
   assert.match(tierCard, /min-w-0|flex h-full/);
 });

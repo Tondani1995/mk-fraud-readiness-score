@@ -52,7 +52,7 @@ function wrap(label, max = 20, rows = 2) {
 const WIDE = 640;
 function layout(width, n) {
   if (width < WIDE) {
-    const W = Math.max(240, Math.round(width)), row = 98, top = 46;
+    const W = Math.max(240, Math.round(width)), row = 84, top = 46;
     return {
       W, H: 0, narrow: true, row, chars: Math.floor((W - 84) / 7.9),
       pos: Array.from({ length: n }, (_, i) => ({ x: 34, y: top + i * row })),
@@ -180,6 +180,8 @@ export function mountHero(root, h) {
   function set(s, announce = true) {
     stage = s;
     view.svg.dataset.stage = String(s);
+    // The space for the decision opens with the decision, so the earlier stages end where their records end.
+    view.svg.setAttribute("viewBox", `0 0 ${view.L.W} ${s < 3 ? view.L.dec.y - 8 : view.L.H}`);
     view.nodes.forEach((g, i) => {
       const p = s === 0 ? view.L.frag[i] : view.L.pos[i];
       g.setAttribute("transform", `translate(${p.x} ${p.y})`);

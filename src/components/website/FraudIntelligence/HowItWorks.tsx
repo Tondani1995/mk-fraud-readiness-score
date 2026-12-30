@@ -35,12 +35,14 @@ export function HowItWorks() {
         accountable review. The sector demonstrations use a conservative subset where stronger evidence is
         unavailable.
       </p>
-      <div className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-16">
+      <div className="mt-10 grid gap-4 xl:grid-cols-2">
         {STEPS.map((step) => (
-          <article key={step.scene} className="border border-mk-rule bg-white p-6 lg:p-8">
-            <Scene name={step.scene} className="h-52 lg:h-64" />
-            <h3 className="mt-6 text-2xl leading-snug">{step.title}</h3>
-            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-mk-muted">{step.body}</p>
+          <article key={step.scene} className="grid gap-x-6 gap-y-4 rounded-card border border-mk-rule bg-white p-6 sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-center">
+            <Scene name={step.scene} className="h-32 w-36" />
+            <div>
+              <h3 className="text-xl leading-snug">{step.title}</h3>
+              <p className="mt-2 max-w-[56ch] text-base leading-relaxed text-mk-muted">{step.body}</p>
+            </div>
           </article>
         ))}
       </div>

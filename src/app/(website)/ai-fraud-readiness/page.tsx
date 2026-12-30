@@ -77,10 +77,10 @@ export default function AiFraudReadinessPage() {
           }
         >
           <div className="mt-8 flex flex-wrap gap-3">
-            <CtaLink href="/contact" variant="primaryOnDark" arrow ctaName="speak_to_mk_about_ai_fraud" placement="ai_fraud_hero">
+            <CtaLink href="/contact" arrow ctaName="speak_to_mk_about_ai_fraud" placement="ai_fraud_hero">
                 Speak to MK about AI fraud
               </CtaLink>
-              <CtaLink href="/fraud-readiness" variant="secondaryOnDark" ctaName="explore_fraud_readiness" placement="ai_fraud_hero">
+              <CtaLink href="/fraud-readiness" variant="secondary" ctaName="explore_fraud_readiness" placement="ai_fraud_hero">
                 Explore Fraud Readiness
               </CtaLink>
           </div>

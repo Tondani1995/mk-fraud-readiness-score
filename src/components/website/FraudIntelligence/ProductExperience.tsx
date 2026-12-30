@@ -8,10 +8,11 @@ import { RelationshipScene } from "./RelationshipScene";
 // The markup holds the ways into the workspace (shown in the page opening; the picker they open is further down),
 // then the worked example, then everything after "How it works", which HowItWorks.tsx draws.
 const WORKED_EXAMPLE_AT = productMarkup.indexOf("<link rel");
-const HOW_IT_WORKS_AT = WORKED_EXAMPLE_AT + 1704;
+const HOW_IT_WORKS = "<!-- how-it-works -->";
+const HOW_IT_WORKS_AT = productMarkup.indexOf(HOW_IT_WORKS);
 const entryMarkup = productMarkup.slice(0, WORKED_EXAMPLE_AT);
 const workedExampleMarkup = productMarkup.slice(WORKED_EXAMPLE_AT, HOW_IT_WORKS_AT);
-const lowerMarkup = productMarkup.slice(HOW_IT_WORKS_AT);
+const lowerMarkup = productMarkup.slice(HOW_IT_WORKS_AT + HOW_IT_WORKS.length);
 
 declare global {
   interface Window { mkFiMountProduct?: (root: HTMLElement) => () => void }
@@ -52,7 +53,7 @@ export default function ProductExperience() {
         intro="Examine supplier relationships, payment discrepancies and operating exceptions using authorised records. Start with a scoped paid proof of value that establishes the evidence, limitations and accountable decisions."
         aside={<RelationshipScene arrive />}>
         <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3" dangerouslySetInnerHTML={{ __html: entryMarkup }} />
-        <p className="mt-5 text-sm leading-relaxed text-white/75">Explore fictional industrial, retail and insurance organisations. The demonstrations use synthetic records.</p>
+        <p className="mt-5 text-base leading-relaxed text-mk-muted">Explore fictional industrial, retail and insurance organisations. The demonstrations use synthetic records.</p>
       </PageOpening>
       <div className="mk-fi-product" dangerouslySetInnerHTML={{ __html: workedExampleMarkup }} />
       <HowItWorks />

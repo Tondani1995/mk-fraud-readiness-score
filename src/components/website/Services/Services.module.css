@@ -46,88 +46,181 @@
 
 .capability {
   scroll-margin-top: 9rem;
-  padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+  padding-block: clamp(2.5rem, 1.75rem + 3vw, 5rem);
 }
 .capability + .capability {
   border-top: 1px solid var(--mk-navy);
 }
+.name {
+  margin-bottom: 0.625rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
 .opening {
   display: grid;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
 }
-.service .serviceIcon {
-  width: 5rem;
-  height: 5rem;
+.opening .object {
+  display: none;
+}
+.capability h3 {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* The two halves of the decision: whether this is the right place, and what comes out of it. */
+.decision {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+.decision ul {
+  margin-top: 0.75rem;
+  border-bottom: 1px solid var(--mk-rule);
+}
+.decision li {
+  border-top: 1px solid var(--mk-rule);
+  padding: 0.75rem 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.outputs {
+  border-radius: var(--mk-radius-panel);
+  background: var(--mk-field);
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+.outputs ul {
+  border-bottom: 0;
+}
+.outputs li {
+  font-weight: 500;
+}
+.outputs p {
+  border-top: 1px solid var(--mk-rule);
+  padding: 0.75rem 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--mk-muted);
+}
+.next {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+.next p {
+  max-width: 58ch;
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--mk-muted);
 }
 .listTitle {
-  margin-top: clamp(2.25rem, 4vw, 3.5rem);
-  padding-bottom: 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--mk-muted);
+  margin-top: 2.25rem;
+  padding-bottom: 0.625rem;
 }
 .services {
   border-bottom: 1px solid var(--mk-rule);
 }
 .service {
-  display: grid;
-  gap: 0.5rem;
   scroll-margin-top: 9rem;
   border-top: 1px solid var(--mk-rule);
-  padding: 1.125rem 0;
+}
+.service summary > span {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.service summary {
+  padding-block: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.service[open] summary,
+.service summary:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+.service > div {
+  padding: 0 0 1.25rem 3rem;
+}
+.service p {
+  max-width: 66ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--mk-muted);
 }
 .service:target {
   box-shadow: inset 3px 0 0 var(--mk-navy);
   padding-left: 1.25rem;
 }
-.service:target h4 {
-  text-decoration: underline;
-  text-decoration-color: var(--mk-mark);
-  text-decoration-thickness: 0.5em;
-  text-underline-offset: -0.3em;
-  text-decoration-skip-ink: none;
-}
-.service h4 {
-  font-size: 1.1875rem;
-  line-height: 1.4;
+
+/* The opening choice */
+.choices h2 {
+  padding-bottom: 0.75rem;
+  font-size: 1.0625rem;
   font-weight: 500;
 }
-.service p {
-  max-width: 62ch;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--mk-muted);
-}
-.detail {
+.choices ul {
   border-bottom: 1px solid var(--mk-rule);
 }
-.detail details + details {
+.choices li {
   border-top: 1px solid var(--mk-rule);
 }
-.detail ul {
-  padding-bottom: 1.25rem;
+.choices a {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 1rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9375rem 0.5rem 0.9375rem 0.25rem;
 }
-.detail li {
-  max-width: 70ch;
-  padding: 0.5rem 0 0.5rem 1.25rem;
-  border-left: 1px solid var(--mk-rule);
-  font-size: 1rem;
-  line-height: 1.6;
+.choices a:hover {
+  background: var(--mk-field);
+}
+.choiceQuestion {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.choiceName {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+  color: var(--mk-muted);
 }
 @media (min-width: 768px) {
   .index {
     top: 5rem;
   }
-  .service {
-    grid-template-columns: 5.5rem minmax(0, 15rem) minmax(0, 1fr);
-    align-items: center;
-    gap: 1.75rem;
+  .decision {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+  .outputs {
+    padding: 1.5rem 1.5rem 0.5rem;
   }
 }
-@media (min-width: 1180px) {
+/* The enquiry sits beside the text only where both keep a readable width. */
+@media (min-width: 1280px) {
+  .next {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 2.5rem;
+  }
+}
+@media (min-width: 900px) {
   .opening {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 9rem;
     align-items: center;
     column-gap: 3rem;
+  }
+  .opening .object {
+    display: block;
+    width: 9rem;
+    height: 9rem;
   }
 }
 @media (min-width: 1024px) {

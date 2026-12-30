@@ -4,7 +4,7 @@ import { Menu, X } from "lucide-react";
 import { MkMark } from "@/components/website/marks/MkMark";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { trackEvent } from "@/lib/website/gtag";
 import motion from '@/components/ui/motion.module.css';
@@ -21,6 +21,9 @@ const links = [
   { name: "About", href: "/about" },
 ];
 
+// Every page draws its own menu, so where the last menu was going is remembered here and picked up by the next one.
+const visit: { to: string | null } = { to: null };
+
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -28,11 +31,14 @@ function isActive(pathname: string | null, href: string) {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const menuId = useId();
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  // The page chosen in the menu, until it has opened. The menu stays up and says so, however long that takes.
+  const [opening, setOpening] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 8);
@@ -41,21 +47,82 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close the sheet on navigation.
+  // Close the sheet once the chosen page is there, and put focus on its heading, where the ring shows a keyboard user
+  // that they have arrived. Nothing is styled here: the heading takes the site's own focus-visible ring.
   useEffect(() => {
     setMobileOpen(false);
+    setOpening(null);
+    if (visit.to !== pathname) return;
+    // The heading may still be on its way, so it is waited for. A visitor who moves on first is left where they are.
+    let frame = 0;
+    const stop = () => { observer.disconnect(); cancelAnimationFrame(frame); clearTimeout(limit); };
+    const find = () => {
+      const heading = document.querySelector<HTMLElement>("main h1");
+      if (!heading) return;
+      stop();
+      visit.to = null;
+      frame = requestAnimationFrame(() => {
+        const at = document.activeElement;
+        if (at && at !== document.body && !at.closest("header")) return;
+        heading.closest<HTMLElement>("main")!.inert = false;
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      });
+    };
+    const observer = new MutationObserver(find);
+    const limit = setTimeout(stop, 15000);
+    observer.observe(document.body, { childList: true, subtree: true });
+    find();
+    return stop;
   }, [pathname]);
+
+  // A page brought back by the browser's Back button must not still say that something is opening.
+  useEffect(() => {
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      visit.to = null;
+      setOpening(null);
+      setMobileOpen(false);
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, []);
+
+  // Escape or the close button while a page is still opening means staying here, so the pending visit is replaced.
+  const closeMenu = () => {
+    if (visit.to) {
+      visit.to = null;
+      router.replace(window.location.pathname + window.location.search + window.location.hash, { scroll: false });
+    }
+    setOpening(null);
+    setMobileOpen(false);
+    menuTriggerRef.current?.focus();
+  };
+  const closeMenuRef = useRef(closeMenu);
+  closeMenuRef.current = closeMenu;
+
+  const choose = (event: React.MouseEvent<HTMLAnchorElement>, href = event.currentTarget.pathname) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (pathname === href) {
+      setMobileOpen(false);
+      menuTriggerRef.current?.focus();
+      return;
+    }
+    visit.to = href;
+    setOpening(href);
+  };
 
   // While the sheet is open: lock page scroll and allow Escape to close it.
   useEffect(() => {
     if (!mobileOpen) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const covered = Array.from(document.querySelectorAll<HTMLElement>("main, footer")).filter((node) => !node.inert);
+    covered.forEach((node) => { node.inert = true; });
     menuRef.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMobileOpen(false);
-        menuTriggerRef.current?.focus();
+        closeMenuRef.current();
       }
       if (event.key === "Tab") {
         const items = [
@@ -80,6 +147,7 @@ export default function Navbar() {
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      covered.forEach((node) => { node.inert = false; });
       window.removeEventListener("keydown", onKey);
     };
   }, [mobileOpen]);
@@ -139,7 +207,7 @@ export default function Navbar() {
           ref={menuTriggerRef}
           type="button"
           className="-mr-2 flex h-12 w-12 items-center self-center justify-center rounded-brand text-mk-navy hover:bg-mk-field xl:hidden"
-          onClick={() => setMobileOpen((open) => !open)}
+          onClick={() => (mobileOpen ? closeMenu() : setMobileOpen(true))}
           aria-expanded={mobileOpen}
           aria-controls={menuId}
           aria-label={mobileOpen ? "Close menu" : "Open menu"}
@@ -165,49 +233,52 @@ export default function Navbar() {
                 <li key={link.name} className="border-b border-mk-line">
                   <Link
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(event) => choose(event, link.href)}
                     aria-current={active ? "page" : undefined}
                     className="flex min-h-16 items-center justify-between py-3 text-2xl text-mk-navy"
                   >
                     {link.name}
-                    <MkMark name="arrow" className={`h-5 w-5 ${active ? "text-mk-accent" : "text-mk-muted"}`} />
+                    {opening === link.href
+                      ? <span className="text-base text-mk-muted">Opening…</span>
+                      : <MkMark name="arrow" className={`h-5 w-5 ${active ? "text-mk-accent" : "text-mk-muted"}`} />}
                   </Link>
                 </li>
               );
             })}
           </ul>
+          <p role="status" className="sr-only">{opening ? "Opening the page." : ""}</p>
           <div className="mt-auto grid gap-3 border-t border-mk-rule bg-mk-field px-5 pb-8 pt-6 sm:px-6">
             <Link
               href="/score/start"
-              onClick={() => {
+              onClick={(event) => {
                 trackEvent("cta_click", {
                   cta_name: "assess_your_organisation",
                   placement: "navbar_mobile",
                 });
-                setMobileOpen(false);
+                choose(event);
               }}
               className="mk-action"
             >
-              Assess your organisation{" "}
+              {opening?.startsWith("/score") ? "Opening…" : "Assess your organisation"}{" "}
               <MkMark name="arrow" className="h-4 w-4" />
             </Link>
             <Link
               href="/contact"
-              onClick={() => {
+              onClick={(event) => {
                 trackEvent("cta_click", {
                   cta_name: "speak_to_mk",
                   placement: "navbar_mobile",
                 });
-                setMobileOpen(false);
+                choose(event, "/contact");
               }}
               className="mk-action"
               data-tone="secondary"
             >
-              Speak to MK
+              {opening === "/contact" ? "Opening…" : "Speak to MK"}
             </Link>
             <a
               href="mailto:hello@mkfraud.co.za"
-              className="pt-1 text-center text-sm text-mk-muted"
+              className="flex min-h-11 items-center justify-center text-base text-mk-muted"
             >
               hello@mkfraud.co.za
             </a>
