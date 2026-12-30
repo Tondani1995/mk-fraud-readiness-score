@@ -15,7 +15,7 @@ body {
   outline: 2px solid var(--mk-muted);
   outline-offset: 4px;
 }
-:where(button, a, input, select, textarea) {
+:where(button), :where(a), :where(input), :where(select), :where(textarea) {
   -webkit-tap-highlight-color: transparent;
 }
 .clarity-container {
@@ -40,8 +40,8 @@ body {
   background: var(--mk-muted);
   border-radius: 50%;
 }
-.mk-site :is(h1, h2, h3),
-.mk-product :is(h1, h2, h3) {
+.mk-site h1, .mk-site h2, .mk-site h3,
+.mk-product h1, .mk-product h2, .mk-product h3 {
   text-wrap: balance;
 }
 .mk-site a,
@@ -51,8 +51,8 @@ body {
     color 0.18s,
     border-color 0.18s;
 }
-.mk-site :is(a, button)[class*='rounded'],
-.mk-product :is(a, button, input, textarea, select)[class*='rounded'] {
+.mk-site a[class*='rounded'], .mk-site button[class*='rounded'],
+.mk-product a[class*='rounded'], .mk-product button[class*='rounded'], .mk-product input[class*='rounded'], .mk-product textarea[class*='rounded'], .mk-product select[class*='rounded'] {
   border-radius: var(--mk-radius-control);
 }
 .hero-kicker {
@@ -745,7 +745,7 @@ body {
   border-radius: var(--mk-radius-control);
   min-height: 50px;
 }
-.mk-product :is(input[type='radio'], input[type='checkbox']) {
+.mk-product input[type='radio'], .mk-product input[type='checkbox'] {
   accent-color: var(--mk-muted);
   width: 18px;
   height: 18px;
@@ -1734,7 +1734,7 @@ body {
   font-family: var(--font-sans), Arial, sans-serif;
   font-optical-sizing: auto;
 }
-:where(.mk-site, .mk-product, .review-hub, .report-prototype) :is(h1, h2, h3) {
+:where(.mk-site, .mk-product, .review-hub, .report-prototype) h1, :where(.mk-site, .mk-product, .review-hub, .report-prototype) h2, :where(.mk-site, .mk-product, .review-hub, .report-prototype) h3 {
   font-family: var(--font-heading), Arial, sans-serif;
   font-style: normal;
   letter-spacing: -0.01em;
@@ -2831,8 +2831,8 @@ body {
   --mk-motion-collapse: 100ms;
   --mk-motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.mk-site :is(a, button)[class*='rounded'],
-.mk-product :is(a, button, input, textarea, select)[class*='rounded'],
+.mk-site a[class*='rounded'], .mk-site button[class*='rounded'],
+.mk-product a[class*='rounded'], .mk-product button[class*='rounded'], .mk-product input[class*='rounded'], .mk-product textarea[class*='rounded'], .mk-product select[class*='rounded'],
 .mk-site button,
 .mk-product button {
   border-radius: var(--mk-radius-control);

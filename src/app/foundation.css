@@ -61,7 +61,8 @@
   color: var(--mk-muted);
   max-width: 60ch;
 }
-.on-navy :is(.mk-label, .mk-lede) {
+.on-navy .mk-label,
+.on-navy .mk-lede {
   color: rgb(255 255 255 / 0.74);
 }
 
@@ -499,7 +500,8 @@ section.bg-white + section.bg-white > .mk-sheet {
 .on-navy .mk-paper {
   border-color: #fff;
 }
-.on-navy .mk-paper :is(.mk-label, .mk-lede) {
+.on-navy .mk-paper .mk-label,
+.on-navy .mk-paper .mk-lede {
   color: var(--mk-muted);
 }
 /* A 0 to 100 reading: hairline scale, quarter ticks, solid extent and a marker. */

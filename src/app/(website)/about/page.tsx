@@ -86,7 +86,8 @@ export default async function About() {
           label="About MK Fraud Insights"
           icon="organisation"
           title="Specialist fraud risk advice for organisations beyond the banks."
-          intro="MK Fraud Insights is an independent South African fraud strategy and risk advisory practice. We help leadership teams understand where fraud exposure sits, whether their controls genuinely address it and what to prioritise."
+          /* Seven lines on a phone once Poppins has loaded; held from the start so that the button below does not move. */
+          intro={<p className="max-[400px]:min-h-[7lh]">MK Fraud Insights is an independent South African fraud strategy and risk advisory practice. We help leadership teams understand where fraud exposure sits, whether their controls genuinely address it and what to prioritise.</p>}
           aside={
             <div className="mk-paper">
               <h2 className="text-[1.375rem] leading-snug">Examine the work first</h2>

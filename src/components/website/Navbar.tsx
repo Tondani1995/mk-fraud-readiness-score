@@ -23,6 +23,14 @@ const links = [
 
 // Every page draws its own menu, so where the last menu was going is remembered here and picked up by the next one.
 const visit: { to: string | null } = { to: null };
+// Whether the visitor last used a key. A browser may drop the focus ring when a script moves focus after a click, so
+// it is told to show the ring whenever a key brought the visitor there.
+const last = { byKey: false };
+function place(node: HTMLElement | null | undefined, options: FocusOptions = {}) {
+  node?.focus({ ...options, ...(last.byKey ? { focusVisible: true } : {}) } as FocusOptions);
+}
+/** How long a chosen page may take before the menu says so and offers the choice again. */
+const SLOW_MS = 10000;
 
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
@@ -39,6 +47,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   // The page chosen in the menu, until it has opened. The menu stays up and says so, however long that takes.
   const [opening, setOpening] = useState<string | null>(null);
+  const [stalled, setStalled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 8);
@@ -47,11 +56,23 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const byKey = () => { last.byKey = true; };
+    const byPointer = () => { last.byKey = false; };
+    window.addEventListener("keydown", byKey, true);
+    window.addEventListener("pointerdown", byPointer, true);
+    return () => {
+      window.removeEventListener("keydown", byKey, true);
+      window.removeEventListener("pointerdown", byPointer, true);
+    };
+  }, []);
+
   // Close the sheet once the chosen page is there, and put focus on its heading, where the ring shows a keyboard user
   // that they have arrived. Nothing is styled here: the heading takes the site's own focus-visible ring.
   useEffect(() => {
     setMobileOpen(false);
     setOpening(null);
+    setStalled(false);
     if (visit.to !== pathname) return;
     // The heading may still be on its way, so it is waited for. A visitor who moves on first is left where they are.
     let frame = 0;
@@ -66,7 +87,7 @@ export default function Navbar() {
         if (at && at !== document.body && !at.closest("header")) return;
         heading.closest<HTMLElement>("main")!.inert = false;
         heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
+        place(heading, { preventScroll: true });
       });
     };
     const observer = new MutationObserver(find);
@@ -88,6 +109,13 @@ export default function Navbar() {
     return () => window.removeEventListener("pageshow", restored);
   }, []);
 
+  // A page that has not come is not left saying that it is opening. If it does arrive later, it still opens.
+  useEffect(() => {
+    if (!opening) return;
+    const slow = setTimeout(() => { setOpening(null); setStalled(true); }, SLOW_MS);
+    return () => clearTimeout(slow);
+  }, [opening]);
+
   // Escape or the close button while a page is still opening means staying here, so the pending visit is replaced.
   const closeMenu = () => {
     if (visit.to) {
@@ -95,8 +123,9 @@ export default function Navbar() {
       router.replace(window.location.pathname + window.location.search + window.location.hash, { scroll: false });
     }
     setOpening(null);
+    setStalled(false);
     setMobileOpen(false);
-    menuTriggerRef.current?.focus();
+    place(menuTriggerRef.current);
   };
   const closeMenuRef = useRef(closeMenu);
   closeMenuRef.current = closeMenu;
@@ -105,10 +134,11 @@ export default function Navbar() {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (pathname === href) {
       setMobileOpen(false);
-      menuTriggerRef.current?.focus();
+      place(menuTriggerRef.current);
       return;
     }
     visit.to = href;
+    setStalled(false);
     setOpening(href);
   };
 
@@ -119,7 +149,7 @@ export default function Navbar() {
     document.body.style.overflow = "hidden";
     const covered = Array.from(document.querySelectorAll<HTMLElement>("main, footer")).filter((node) => !node.inert);
     covered.forEach((node) => { node.inert = true; });
-    menuRef.current?.querySelector<HTMLAnchorElement>("a[href]")?.focus();
+    place(menuRef.current?.querySelector<HTMLAnchorElement>("a[href]"));
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         closeMenuRef.current();
@@ -134,13 +164,13 @@ export default function Navbar() {
           ),
         ].filter((item): item is HTMLElement => Boolean(item));
         const first = items[0];
-        const last = items[items.length - 1];
+        const end = items[items.length - 1];
         if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
-          last?.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
+          place(end);
+        } else if (!event.shiftKey && document.activeElement === end) {
           event.preventDefault();
-          first?.focus();
+          place(first);
         }
       }
     };
@@ -246,7 +276,9 @@ export default function Navbar() {
               );
             })}
           </ul>
-          <p role="status" className="sr-only">{opening ? "Opening the page." : ""}</p>
+          <p role="status" className={stalled ? "px-5 py-4 text-base text-mk-navy sm:px-6" : "sr-only"}>
+            {opening ? "Opening the page." : stalled ? "The page has not opened yet. Check your connection, then choose it again." : ""}
+          </p>
           <div className="mt-auto grid gap-3 border-t border-mk-rule bg-mk-field px-5 pb-8 pt-6 sm:px-6">
             <Link
               href="/score/start"

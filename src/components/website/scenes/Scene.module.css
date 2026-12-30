@@ -14,7 +14,9 @@
   --left: #061634;
   --right: #0a1c3b;
 }
-.scene :is(path, ellipse, circle) {
+.scene path,
+.scene ellipse,
+.scene circle {
   stroke: var(--ink);
   stroke-width: 1.35;
   stroke-linejoin: round;

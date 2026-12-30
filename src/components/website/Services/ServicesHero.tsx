@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ServiceMark } from './ServiceMark';
+import { NamedIcon } from '@/components/website/primitives/NamedIcon';
 import { MkMark } from '@/components/website/marks/MkMark';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { PageOpening } from '@/components/website/primitives/PageOpening';
@@ -27,7 +27,7 @@ export default function ServicesHero() {
             {CAPABILITIES.map((capability) => (
               <li key={capability.id}>
                 <a href={`#${capability.id}`}>
-                  <ServiceMark name={capability.id} />
+                  <NamedIcon name={capability.id} />
                   <span>
                     <span className={styles.choiceQuestion}>{capability.question}</span>
                     <span className={styles.choiceName}>{capability.name}</span>

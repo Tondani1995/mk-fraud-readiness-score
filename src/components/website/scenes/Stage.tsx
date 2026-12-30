@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { kit, type Kit } from './iso';
-import { solidKit } from './solid';
-import { getEngine, groupAt, onEngineLost, project, type Camera, type Instance, type Vec3, type View } from './engine';
+import { afterPaint } from './afterPaint';
+import type { Camera, Instance, Vec3, View } from './engine';
 import styles from './Scene.module.css';
 
 const ELEVATION = 35.264;
+let lit: typeof import('./lit') | null = null;
 const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export type StageTag = { id: string; at: Vec3; content: ReactNode; active?: boolean };
@@ -44,7 +45,7 @@ export function Stage({ view, yaw, draw, name, className = '', lens = 0.00055, n
   const [solid, setSolid] = useState(false);
   const live = useRef({
     turn: 0, tilt: 0, goalTurn: 0, goalTilt: 0, hover: null as string | null, held: null as null | { id: number; x: number; y: number; far: number; speed: number },
-    lifts: new Map<string, number>(), size: null as null | { w: number; h: number; bx: number; by: number; ratio: number }, seen: false, frame: 0, rest: 0,
+    lifts: new Map<string, number>(), size: null as null | { w: number; h: number; bx: number; by: number; ratio: number }, seen: false, ready: false, frame: 0, rest: 0,
     list: [] as Instance[], camera: null as Camera | null, dragged: false,
   });
   const latest = useRef({ view, yaw, draw, lens, tags, raised });
@@ -61,8 +62,10 @@ export function Stage({ view, yaw, draw, name, className = '', lens = 0.00055, n
   };
 
   const paint = useCallback(() => {
-    const engine = getEngine();
     const state = live.current;
+    if (!state.ready || !lit) return;
+    const { project, solidKit } = lit;
+    const engine = lit.getEngine();
     const node = canvas.current;
     const placed = fit();
     if (!engine || !node || !placed || !state.seen || !state.size) return;
@@ -126,7 +129,7 @@ export function Stage({ view, yaw, draw, name, className = '', lens = 0.00055, n
   }, [paint]);
   const wake = useCallback(() => { if (!live.current.frame) live.current.frame = requestAnimationFrame(step); }, [step]);
 
-  // Measure, and notice when the model is near the screen. The renderer is only built when one is.
+  // Measure, and notice when the model is near the screen. The renderer is only built when one is, after the first paint.
   useEffect(() => {
     const node = host.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
@@ -141,11 +144,26 @@ export function Stage({ view, yaw, draw, name, className = '', lens = 0.00055, n
       if (canvas.current) Object.assign(canvas.current.style, { left: `${-bx}px`, top: `${-by}px`, width: `${box.width + bx * 2}px`, height: `${box.height + by * 2}px` });
       paint();
     };
+    let withdraw = () => {};
+    let gone = false;
+    const light = () => {
+      state.ready = true;
+      if (lit?.getEngine()) setSolid(true);
+      measure();
+    };
     const seen = new IntersectionObserver(([entry]) => {
       state.seen = entry.isIntersecting;
+      withdraw();
       if (!state.seen) return;
-      if (getEngine()) setSolid(true);
-      measure();
+      if (state.ready) light();
+      else withdraw = afterPaint(() => {
+        if (lit) light();
+        // If the renderer cannot be fetched the line drawing stays, and it is asked for again next time the model is near.
+        else import('./lit').then((loaded) => {
+          lit = loaded;
+          if (!gone && state.seen) withdraw = afterPaint(light);
+        }).catch(() => {});
+      });
     }, { rootMargin: '25% 0px' });
     seen.observe(node);
     // Measuring moves the canvas, so it waits for the next frame rather than resizing inside the observer.
@@ -153,8 +171,8 @@ export function Stage({ view, yaw, draw, name, className = '', lens = 0.00055, n
     const resized = new ResizeObserver(() => { cancelAnimationFrame(queued); queued = requestAnimationFrame(measure); });
     resized.observe(node);
     window.addEventListener('resize', measure);
-    const forget = onEngineLost(() => setSolid(false));
-    return () => { seen.disconnect(); resized.disconnect(); cancelAnimationFrame(queued); window.removeEventListener('resize', measure); forget(); cancelAnimationFrame(state.frame); state.frame = 0; window.clearTimeout(state.rest); };
+    const forget = lit?.onEngineLost(() => setSolid(false));
+    return () => { gone = true; withdraw(); seen.disconnect(); resized.disconnect(); cancelAnimationFrame(queued); window.removeEventListener('resize', measure); forget?.(); cancelAnimationFrame(state.frame); state.frame = 0; window.clearTimeout(state.rest); };
   }, [paint, solid]);
   useBrowserLayoutEffect(() => { if (solid && !live.current.frame) paint(); });
 
@@ -163,9 +181,9 @@ export function Stage({ view, yaw, draw, name, className = '', lens = 0.00055, n
   const over = (event: ReactPointerEvent) => {
     const placed = fit();
     const state = live.current;
-    if (!placed || !host.current || !state.size || !state.camera) return null;
+    if (!placed || !host.current || !state.size || !state.camera || !lit) return null;
     const box = host.current.getBoundingClientRect();
-    return groupAt(state.list, state.camera, (event.clientX - box.left + state.size.bx) / placed.scale + placed.frame.x, (event.clientY - box.top + state.size.by) / placed.scale + placed.frame.y);
+    return lit.groupAt(state.list, state.camera, (event.clientX - box.left + state.size.bx) / placed.scale + placed.frame.x, (event.clientY - box.top + state.size.by) / placed.scale + placed.frame.y);
   };
   const [named, setNamed] = useState<string | null>(null);
   const hold = (group: string | null) => {

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ServiceMark } from './ServiceMark';
+import { NamedIcon } from '@/components/website/primitives/NamedIcon';
 import { MkMark } from '@/components/website/marks/MkMark';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
@@ -78,7 +78,7 @@ export default function CapabilityDetail({ capability }: { capability: Capabilit
           <details key={service.name} id={service.anchor} className={`mk-disclosure ${styles.service}`}>
             <summary>
               <span>
-                <ServiceMark name={serviceIcon(service.name)} />
+                <NamedIcon name={serviceIcon(service.name)} />
                 {service.name}
               </span>
             </summary>

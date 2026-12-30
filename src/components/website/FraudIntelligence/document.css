@@ -5,11 +5,13 @@
 }
 .mk-fi-product .wrap { width: min(var(--mk-frame), 100% - 2 * var(--mk-gutter)); }
 .mk-fi-product .small { font-size: 1rem; line-height: 1.6; }
-.mk-fi-product .library-workspace-link a, .mk-fi-product .foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.mk-fi-product :is(.library-workspace-link, .foot, .commercial-portfolio h3) a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+/* One of the three headings is not a link, and it keeps the same height so that they line up. */
+.mk-fi-product .commercial-portfolio h3 { display: flex; align-items: center; min-height: 2.75rem; }
 .mk-fi-product select { padding-right: 2.75rem; background-position: right 1rem center; }
 .mk-fi-product section { padding-block: clamp(3.25rem, 6vw, 6rem); }
 .mk-fi-product section:nth-of-type(even) { background: #fff; }
-.mk-fi-product :is(.eyebrow, .fi-margin) { font-size: .8125rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.mk-fi-product .eyebrow, .mk-fi-product .fi-margin { font-size: .8125rem; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .mk-fi-product h2 { font-weight: 400; font-size: clamp(1.75rem, 1.2rem + 1.75vw, 3rem); line-height: 1.16; letter-spacing: -.018em; }
 .mk-fi-product :is(.card, .step, .role, .scn, .model, .risk-discipline-card, .commercial-proof, .library-disclosure) { border-radius: var(--mk-radius-card); box-shadow: none; }
 .mk-fi-product .btn { border-radius: var(--mk-radius-control); min-height: 3.25rem; padding: .75rem 1.5rem; background: var(--navy); border-color: var(--navy); }

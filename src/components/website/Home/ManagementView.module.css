@@ -4,6 +4,10 @@
   display: grid;
   gap: 1.5rem;
 }
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
 
 /* The organisation */
 .cutaway {
@@ -66,9 +70,9 @@
   font-weight: 500;
 }
 
-/* On a phone the floors sit closer together than two lines of text, so each floor shows its name alone and carries the
+/* On a small screen the floors sit closer together than two lines of text, so each floor shows its name alone and carries the
    mark there. What happened on it stays in the page for a screen reader, and the card below states it in full. */
-@media (max-width: 639px) {
+@media (max-width: 639px), (max-width: 1023px) and (min-height: 600px) {
   .layer {
     transform: translateY(-50%);
   }
@@ -94,6 +98,11 @@
     background: #fff;
     color: var(--mk-danger);
   }
+}
+
+/* The result, carried with the model on small screens only. */
+.carried {
+  display: none;
 }
 
 /* The case */
@@ -288,14 +297,116 @@
   color: rgb(255 255 255 / 0.8);
 }
 
-@media (min-width: 640px) {
-  .case {
-    padding: 1.5rem 1.5rem 0.75rem;
+/* Below a laptop width the case is longer than the screen. The model shortens and stays at the top while the switches pass
+   under it, so a reader sees the payment stop or go through as each one is pressed. A screen too short to hold both
+   scrolls normally. */
+@media (max-width: 1023px) {
+  .play {
+    gap: 1rem;
   }
+}
+@media (max-width: 1023px) and (min-height: 600px) {
+  .play {
+    display: block;
+  }
+  .cutaway {
+    --bar: 4rem;
+    --stage: clamp(10.5rem, 29svh, 24rem);
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
+    /* The model and its names sit in the middle; the result runs the width of the card under it. */
+    grid-template-columns: minmax(0, 1fr) calc(var(--stage) * 0.703) minmax(0, 13rem) minmax(0, 1fr);
+    grid-template-rows: var(--stage) auto;
+    padding-top: 0.375rem;
+    background: var(--mk-navy);
+  }
+  .model {
+    grid-column: 2;
+  }
+  .layers {
+    grid-column: 3;
+  }
+  .model,
+  .model > * {
+    height: 100%;
+  }
+  .carried {
+    display: grid;
+    align-items: center;
+    grid-column: 1 / -1;
+    margin-top: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border-left: 4px solid var(--mk-danger);
+    border-radius: var(--mk-radius-small);
+    background: #fff;
+    color: var(--mk-danger);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .carried span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .carried span[data-shown] {
+    visibility: visible;
+  }
+  .view[data-held='true'] .carried {
+    border-color: var(--mk-success);
+    color: var(--mk-success);
+  }
+  /* Said once to the eye, beside the model, and kept here for a screen reader. */
+  .outcomeTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .carried {
+    box-shadow: 0 0.5rem 0.75rem -0.625rem rgb(0 16 48 / 0.45);
+  }
+  /* The lower left of the picture is empty, and there the button leaves the lines to the names clear. */
+  .model button {
+    right: auto;
+    left: 0;
+  }
+  .case {
+    margin-top: 0.75rem;
+  }
+  /* The explanation varies in length, so it follows the switches: pressing one never moves it from under a finger. */
+  .controls {
+    order: 1;
+  }
+  .reset {
+    order: 2;
+  }
+  .outcome {
+    order: 3;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .control input {
+    scroll-margin-block: calc(4rem + clamp(10.5rem, 29svh, 24rem) + 7.5rem) 5rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 600px) {
+  .cutaway {
+    --bar: 5rem;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 599px) {
   .cutaway {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     width: min(100%, 38rem);
     margin-inline: auto;
+  }
+}
+@media (min-width: 640px) {
+  .case {
+    padding: 1.5rem 1.5rem 0.75rem;
   }
   .layer dt {
     font-size: 0.9375rem;
@@ -313,6 +424,9 @@
   }
 }
 @media (min-width: 1024px) {
+  .play {
+    display: contents;
+  }
   .view {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
     align-items: center;

@@ -1,6 +1,7 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import Link from 'next/link';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import type { MkIconName } from '@/components/ui/MkIcon';
+import { NamedIcon } from '@/components/website/primitives/NamedIcon';
 import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { PageOpening } from '@/components/website/primitives/PageOpening';
@@ -63,7 +64,7 @@ export function FraudReadinessStorefront() {
         <ul className="mt-8 max-w-[38rem] border-b border-mk-rule text-base leading-relaxed">
           {readinessFacts('time', 'identity', 'use').map((fact) => (
             <li key={fact.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-4 border-t border-mk-rule py-3">
-              <MkIcon name={fact.icon} className="!h-7 !w-7" />
+              <NamedIcon name={fact.icon} className="!h-7 !w-7" />
               <span><span className="font-medium">{fact.term}.</span> <span className="text-mk-muted">{fact.short}</span></span>
             </li>
           ))}
@@ -75,7 +76,7 @@ export function FraudReadinessStorefront() {
         <dl className="mt-8 grid gap-x-12 border-b border-mk-rule md:grid-cols-2">
           {readinessFacts('identity', 'use', 'output', 'time', 'basis', 'cost').map((fact) => (
             <div key={fact.id} className="grid grid-cols-[2rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-4 border-t border-mk-rule py-5">
-              <MkIcon name={fact.icon} className="!h-8 !w-8 row-span-2" />
+              <NamedIcon name={fact.icon} className="!h-8 !w-8 row-span-2" />
               <dt className="text-lg font-medium">{fact.term}</dt>
               <dd className="mt-1 text-base leading-relaxed text-mk-muted">{fact.detail}</dd>
             </div>
@@ -88,20 +89,23 @@ export function FraudReadinessStorefront() {
         </div>
       </Sheet>
 
-      <Sheet label="How it works" icon="network" labelledBy="journey-heading">
-        <h2 id="journey-heading" className="mk-heading max-w-[20ch]">From your answers to a management decision</h2>
-        <ol className="mt-8 grid gap-x-10 md:grid-cols-3" data-assessment-journey>
-          {journey.map(([title, body], index) => (
-            <li key={title} className="flex gap-5 border-t border-mk-navy py-5 md:block">
-              <ObjectIcon name={JOURNEY_ICONS[index] ?? 'document'} className="!h-20 !w-20 shrink-0 lg:!h-24 lg:!w-24" />
-              <div>
-                <h3 className="text-xl leading-snug md:mt-4">{title}</h3>
-                <p className="mt-2 max-w-[40ch] text-base leading-relaxed text-mk-muted">{body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Sheet>
+      {/* Three steps across the full frame, so each has room for its object. */}
+      <section aria-labelledby="journey-heading" className="bg-white text-mk-navy">
+        <div className="mk-frame py-[clamp(2.75rem,2rem+3vw,5rem)]">
+          <h2 id="journey-heading" className="mk-heading max-w-[20ch]">From your answers to a management decision</h2>
+          <ol className="mt-8 grid gap-x-10 md:grid-cols-3" data-assessment-journey>
+            {journey.map(([title, body], index) => (
+              <li key={title} className="flex gap-5 border-t border-mk-navy py-5 md:block">
+                <ObjectIcon name={JOURNEY_ICONS[index] ?? 'document'} className="!h-20 !w-20 shrink-0 lg:!h-24 lg:!w-24" />
+                <div>
+                  <h3 className="text-xl leading-snug md:mt-4">{title}</h3>
+                  <p className="mt-2 max-w-[40ch] text-base leading-relaxed text-mk-muted">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <Sheet id="products" label="After your Snapshot" icon="document" tone="field" labelledBy="products-heading">
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">

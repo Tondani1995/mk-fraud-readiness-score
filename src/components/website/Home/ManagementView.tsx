@@ -36,17 +36,23 @@ const LAYERS: readonly { id: ProcessId; name: string; fact: (s: Settings) => str
   { id: 'governance', name: 'Governance', fact: (s) => (s.owner ? 'Owner of the check is named' : 'No one owns the check') },
 ];
 
+const TITLES = {
+  lasting: 'The payment waits, and the next one will too.',
+  once: 'The payment waits, for this request.',
+  paid: 'R486 200 goes to the new account on Friday.',
+};
+
 function outcome(s: Settings) {
   if (s.call) {
     return s.owner
       ? {
           held: true,
-          title: 'The payment waits, and the next one will too.',
+          title: TITLES.lasting,
           text: 'The change is held until the supplier confirms it on a number already on record. One person answers for that call, so management can ask for the evidence that it took place.',
         }
       : {
           held: true,
-          title: 'The payment waits, for this request.',
+          title: TITLES.once,
           text: 'The change is held until the supplier confirms it on a number already on record. Nobody owns the call, so the next request depends on whoever happens to handle it.',
         };
   }
@@ -59,7 +65,7 @@ function outcome(s: Settings) {
         : 'Nothing stands between the email and the payment run.';
   return {
     held: false,
-    title: 'R486 200 goes to the new account on Friday.',
+    title: TITLES.paid,
     text: s.owner ? `${checks} A named owner can be asked about it afterwards, although the check still depends on the email.` : checks,
   };
 }
@@ -148,60 +154,70 @@ export function ManagementView() {
 
   return (
     <figure className={styles.view} data-management-view data-held={result.held} aria-labelledby={`${base}-title`}>
-      <div className={styles.cutaway}>
-        <div ref={drawing} className={styles.model}>
-          <Stage view={VIEW} yaw={yaw} lens={0} draw={draw} names={NAMES} turn onPick={(id) => {
-            const control = CONTROLS.find((item) => item.layer === id);
-            if (control) flip(control.id);
-          }}>
-            {LAYERS.map((layer, index) => {
-              const y = 77.5 - height(index) * 0.816;
-              return <line key={layer.id} className={styles.leader} x1={130} y1={y} x2={VIEW.x + VIEW.w} y2={y} data-on={operating[index] || undefined} opacity={part(p, 0.7, 1)} />;
-            })}
-          </Stage>
-        </div>
-        <dl className={styles.layers} style={{ opacity: part(p, 0.6, 1) }}>
-          {LAYERS.map((layer, index) => (
-            <div key={layer.id} className={styles.layer} style={{ '--level': `${levelOf(index)}%` } as React.CSSProperties}>
-              <dt>{layer.name}</dt>
-              <dd data-on={operating[index] || undefined} data-lost={(layer.id === 'finance' && !result.held) || undefined}>
-                <span>{layer.fact(settings)}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div className={styles.case}>
-        <figcaption>
-          <h2 id={`${base}-title`}>A supplier asks to change its bank details.</h2>
-          <p>
-            Fictional example. Method illustration using example processes and controls. This is not an assessment result.
+      {/* Below a laptop width the model stays in view above the switches that change it. */}
+      <div className={styles.play}>
+        <div className={styles.cutaway}>
+          <div ref={drawing} className={styles.model}>
+            <Stage view={VIEW} yaw={yaw} lens={0} draw={draw} names={NAMES} turn onPick={(id) => {
+              const control = CONTROLS.find((item) => item.layer === id);
+              if (control) flip(control.id);
+            }}>
+              {LAYERS.map((layer, index) => {
+                const y = 77.5 - height(index) * 0.816;
+                return <line key={layer.id} className={styles.leader} x1={130} y1={y} x2={VIEW.x + VIEW.w} y2={y} data-on={operating[index] || undefined} opacity={part(p, 0.7, 1)} />;
+              })}
+            </Stage>
+          </div>
+          <dl className={styles.layers} style={{ opacity: part(p, 0.6, 1) }}>
+            {LAYERS.map((layer, index) => (
+              <div key={layer.id} className={styles.layer} style={{ '--level': `${levelOf(index)}%` } as React.CSSProperties}>
+                <dt>{layer.name}</dt>
+                <dd data-on={operating[index] || undefined} data-lost={(layer.id === 'finance' && !result.held) || undefined}>
+                  <span>{layer.fact(settings)}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {/* The same words head the explanation below, where they are read out. Here they travel with the model. */}
+          <p className={styles.carried} aria-hidden="true">
+            {/* Each result keeps its place, so the strip has one height and the switches below it never move. */}
+            {Object.values(TITLES).map((title) => (
+              <span key={title} data-shown={title === result.title || undefined}>{title}</span>
+            ))}
           </p>
-        </figcaption>
-
-        <div id={`${base}-outcome`} className={styles.outcome}>
-          <p className={styles.outcomeTitle}>{result.title}</p>
-          <p className={styles.outcomeText}>{result.text}</p>
         </div>
 
-        <fieldset className={styles.controls}>
-          <legend>Switch a control on or off to see what changes</legend>
-          {CONTROLS.map((control) => (
-            <label key={control.id} className={styles.control}>
-              <input type="checkbox" role="switch" checked={settings[control.id]} onChange={() => flip(control.id)} aria-describedby={`${base}-outcome`} />
-              <span className={styles.controlText}>
-                <span className={styles.controlLabel}>{control.label}</span>
-                <span className={styles.where}>{control.where}</span>
-              </span>
-              <span className={styles.state} aria-hidden="true">{settings[control.id] ? 'On' : 'Off'}</span>
-            </label>
-          ))}
-        </fieldset>
-        <button type="button" className={styles.reset} disabled={!changed} onClick={() => apply(START)}>
-          Return to the original request
-        </button>
-        <p className="sr-only" role="status">{said}</p>
+        <div className={styles.case}>
+          <figcaption>
+            <h2 id={`${base}-title`}>A supplier asks to change its bank details.</h2>
+            <p>
+              Fictional example. Method illustration using example processes and controls. This is not an assessment result.
+            </p>
+          </figcaption>
+
+          <div id={`${base}-outcome`} className={styles.outcome}>
+            <p className={styles.outcomeTitle}>{result.title}</p>
+            <p className={styles.outcomeText}>{result.text}</p>
+          </div>
+
+          <fieldset className={styles.controls}>
+            <legend>Switch a control on or off to see what changes</legend>
+            {CONTROLS.map((control) => (
+              <label key={control.id} className={styles.control}>
+                <input type="checkbox" role="switch" checked={settings[control.id]} onChange={() => flip(control.id)} aria-describedby={`${base}-outcome`} />
+                <span className={styles.controlText}>
+                  <span className={styles.controlLabel}>{control.label}</span>
+                  <span className={styles.where}>{control.where}</span>
+                </span>
+                <span className={styles.state} aria-hidden="true">{settings[control.id] ? 'On' : 'Off'}</span>
+              </label>
+            ))}
+          </fieldset>
+          <button type="button" className={styles.reset} disabled={!changed} onClick={() => apply(START)}>
+            Return to the original request
+          </button>
+          <p className="sr-only" role="status">{said}</p>
+        </div>
       </div>
 
       <div className={styles.readings}>

@@ -12,6 +12,9 @@ body.app { background: #fff; }
 .rail nav a:hover { background: var(--surface); color: var(--ink); }
 .rail .foot, .rail .foot a { color: var(--muted); }
 .topbar { position: static; padding: 1.25rem 2rem; }
+/* While a section opens, the note below it and the clock above it hold the places they are about to need. */
+.view[aria-busy=true] { min-height: 100vh; }
+#asOf:empty::before { content: "\00a0"; }
 .view { padding: 2.5rem 2rem 4rem; gap: 1.5rem; background: #fff; border-radius: 0; }
 /* Drawn inside the edge, so the sidebar and header cannot hide part of it. */
 .view:focus-visible { box-shadow: inset 0 0 0 3px var(--navy); border-radius: 0; }
@@ -26,7 +29,7 @@ body.app { background: #fff; }
 .bar :is(.track, .fill) { border-radius: 3px; }
 .workspace-note { background: #fff; border-top: 1px solid var(--line); color: var(--muted); }
 @media (max-width: 900px) {
-  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .app-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .rail { height: auto; position: sticky; top: 0; z-index: 20; max-height: 100dvh; overflow-y: auto; flex-flow: row wrap; align-items: center; gap: 10px; padding: 10px 1rem; border-right: 0; border-bottom: 1px solid var(--line); }
   .rail nav, .rail .foot, .rail .product { display: none; }
   .rail.menu-open nav, .rail.menu-open .foot { display: grid; width: 100%; }
@@ -41,6 +44,8 @@ body.app { background: #fff; }
   .topbar { padding-inline: 1rem; }
   .topbar .tenant, .topbar .controls { min-width: 0; width: 100%; }
   .topbar select { max-width: 100%; min-width: 0; }
+  /* Sector and mode each keep a line, so the bar is the same height for all three organisations. */
+  .organisation-meta #orgMode { flex-basis: 100%; }
 }
 
 /* Reading text is never smaller than 16px, and every text link is a comfortable target. */

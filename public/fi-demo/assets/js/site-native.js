@@ -43,7 +43,8 @@ const drawPatterns = (names = {}) => {
 };
 drawPatterns();
 
-// Scenario library: loaded when it approaches the viewport.
+// Scenario library: loaded once the page has settled, or sooner if the reader is already near it. It adds height above the
+// enquiry form, so it has to be in place before a link to that form is followed.
 let lib = null, page = 0;
 function renderLibrary() {
   const rows=filterScenarios(lib.scenarios,{sector:$("envFilter").value,discipline:$("disciplineFilter").value,maturity:$("maturityFilter").value,query:$("libSearch").value});
@@ -59,8 +60,30 @@ function renderLibrary() {
       <span class="small muted">${esc(s.hypothesis || s.metric || "")}</span>
       <span class="meta"><span class="chip sage">${esc(label(PROFILE, s.policy.profile))}</span>${s.source_table ? '<span class="chip">Worked from source records</span>' : ""}<span class="chip">${esc(VALIDATION_TIERS.find(t=>t.id===validationTier(s)).name)}</span></span></a>`).join("") || '<p class="muted">No scenarios match.</p>';
 }
-const libObs = new IntersectionObserver(async (entries) => {
-  if (disposed || !entries.some((e) => e.isIntersecting) || lib) return;
+// Until they move, a reader who followed a link to a section is kept at it, and one who reloaded returns to where they were.
+// The position is a number kept for this tab only.
+const PLACE = "mk-risk-intelligence-place";
+let moved = false, place = 0;
+try {
+  const [visit] = performance.getEntriesByType("navigation");
+  if (!window.mkFiSeen && ["reload", "back_forward"].includes(visit?.type) && new URL(visit.name).pathname === location.pathname) place = Number(sessionStorage.getItem(PLACE)) || 0;
+  addEventListener("pagehide", () => { try { sessionStorage.setItem(PLACE, String(Math.round(scrollY))); } catch {} }, {signal: controller.signal});
+} catch {}
+window.mkFiSeen = true;
+// The saved position is one in the finished page, so the browser does not adjust it while the page is still growing.
+const anchoring = (value) => { document.documentElement.style.overflowAnchor = value; };
+if (place) anchoring("none");
+for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) addEventListener(type, () => { moved = true; }, {signal: controller.signal, passive: true});
+function holdPlace() {
+  if (moved) return;
+  const linked = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  if (place) scrollTo({ top: place, behavior: "instant" });
+  else if (linked) linked.scrollIntoView({ behavior: "instant" });
+}
+let libAsked = false;
+async function loadLibrary() {
+  if (disposed || libAsked) return;
+  libAsked = true;
   libObs.disconnect();
   try {
     lib = await load("library/index.json");
@@ -79,12 +102,18 @@ const libObs = new IntersectionObserver(async (entries) => {
     $("libPrev").addEventListener("click", () => { page--; renderLibrary(); }, {signal: controller.signal});
     $("libNext").addEventListener("click", () => { page++; renderLibrary(); }, {signal: controller.signal});
     renderLibrary();
-  } catch { if (disposed) return; $("libraryGrid").innerHTML = '<p class="muted">The scenario library could not be loaded.</p>'; }
-}, { rootMargin: "400px" });
+    holdPlace();
+    // Browsers settle the page in their own time, so the place is confirmed twice more.
+    for (const wait of [60, 400]) setTimeout(() => { if (!disposed) holdPlace(); }, wait);
+    setTimeout(anchoring, 600, "");
+  } catch { anchoring(""); if (disposed) return; $("libraryGrid").innerHTML = '<p class="muted">The scenario library could not be loaded.</p>'; }
+}
+const libObs = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) loadLibrary(); }, { rootMargin: "400px" });
 libObs.observe($("libraryDisclosure"));
 libObs.observe($("patternList"));
+const settled = window.requestIdleCallback ? requestIdleCallback(loadLibrary, { timeout: 1500 }) : setTimeout(loadLibrary, 800);
 
 
-return () => { disposed = true; controller.abort(); disposeChooser(); libObs.disconnect(); heroCleanup?.(); };
+return () => { disposed = true; anchoring(""); controller.abort(); disposeChooser(); libObs.disconnect(); (window.cancelIdleCallback ?? clearTimeout)(settled); heroCleanup?.(); };
 }
 window.mkFiMountProduct = mountProduct;
