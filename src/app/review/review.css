@@ -88,6 +88,21 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* The question takes focus each time it changes. A rule beside it shows where a keyboard user is, without boxing the text. */
+.mk-product [data-question-stage] h1 {
+  position: relative;
+}
+.mk-product [data-question-stage] h1[tabindex='-1']:focus-visible {
+  outline: none;
+}
+.mk-product [data-question-stage] h1:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: 0.2em auto 0.2em -0.75rem;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--mk-navy);
+}
 .instrument-navigation {
   display: flex;
   flex-wrap: wrap;
@@ -108,7 +123,6 @@
   font-size: 1rem;
   line-height: 1.6;
   color: var(--mk-danger);
-  outline: none;
 }
 
 /* Areas: a labelled margin list where there is room, a strip of the same icons on a phone. */
@@ -238,7 +252,7 @@
   }
 }
 .review-return {
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--mk-muted);
 }
@@ -247,6 +261,9 @@
   display: grid;
   gap: 2.5rem;
   align-items: start;
+}
+.review-start-facts {
+  max-width: 40rem;
 }
 .review-completion {
   display: grid;
@@ -258,12 +275,20 @@
 }
 @media (min-width: 1024px) {
   .review-start-spatial,
-  .review-completion:has(.review-answer-history) {
+  .review-completion {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     column-gap: clamp(3rem, 7vw, 8rem);
   }
-  .review-completion:has(.review-answer-history) {
+  .review-completion {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+  /* The form stands beside the introduction and what to know; on a phone it follows the introduction. */
+  .review-start-spatial {
+    row-gap: 1.75rem;
+    grid-template-rows: auto 1fr;
+  }
+  .review-start-card {
+    grid-area: 1 / 2 / span 2;
   }
 }
 

@@ -1,17 +1,23 @@
+/* The case on paper, the organisation beside it, and the reading that follows from both. */
 .view {
   margin: 0;
   display: grid;
-}
-.statement {
-  padding-block: clamp(2.25rem, 1.5rem + 2vw, 3.5rem) 1rem;
-}
-.cutaway {
-  position: relative;
-  display: grid;
   gap: 1.5rem;
 }
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The organisation */
+.cutaway {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+}
 .model {
-  width: min(100%, 22rem);
+  width: 100%;
+  max-width: 21rem;
   margin-inline: auto;
 }
 .leader {
@@ -23,178 +29,463 @@
   stroke: var(--mk-mark);
 }
 .layers {
+  position: relative;
+  align-self: stretch;
   margin: 0;
 }
 .layer {
-  border-top: 1px solid rgb(255 255 255 / 0.22);
-  padding: 0.75rem 0;
+  position: absolute;
+  top: var(--level);
+  left: 0.75rem;
+  right: 0;
+  transform: translateY(-0.6rem);
 }
 .layer dt {
-  font-size: 0.9375rem;
-  line-height: 1.45;
+  font-size: 0.875rem;
+  line-height: 1.35;
   font-weight: 500;
 }
 .layer dd {
-  margin: 0.125rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: rgb(255 255 255 / 0.74);
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: rgb(255 255 255 / 0.78);
 }
-.factValue {
+.layer dd span {
   background: linear-gradient(var(--mk-mark), var(--mk-mark)) 0 50% / 0% 100% no-repeat;
   padding: 0.05em 0.3em;
   margin-left: -0.3em;
   border-radius: 3px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  transition: background-size 320ms cubic-bezier(0.2, 0.7, 0.2, 1), color 160ms ease 80ms;
+  transition: background-size 240ms cubic-bezier(0.2, 0.7, 0.2, 1), color 160ms ease;
 }
-.layer dd[data-marked='true'] .factValue {
+.layer dd[data-on] span {
   background-size: 100% 100%;
   color: var(--mk-navy);
 }
-
-/* The opening shows the case, the drawing and the questions together. */
-.statement h1 {
-  font-size: clamp(2.5rem, 1.35rem + 2.7vw, 4.25rem);
-}
-.readings {
-  margin-top: 1.5rem;
-}
-.readingsTitle {
-  padding-bottom: 0.875rem;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: rgb(255 255 255 / 0.74);
-}
-.reading {
-  position: relative;
-  border-top: 1px solid rgb(255 255 255 / 0.3);
-}
-.reading::before {
-  content: '';
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--mk-mark);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.reading[data-open='true']::before {
-  transform: none;
-}
-.reading h3 {
-  margin: 0;
-}
-.reading button {
-  display: block;
-  width: 100%;
-  min-height: 3.5rem;
-  padding: 1.125rem 1rem 1rem 0;
-  text-align: left;
-  font-size: 1.125rem;
-  line-height: 1.4;
-  color: rgb(255 255 255 / 0.74);
-}
-.reading button:hover,
-.reading[data-open='true'] button {
-  color: #fff;
-}
-.note p {
-  max-width: 48ch;
-  padding: 0 1rem 1.25rem 0;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  color: rgb(255 255 255 / 0.8);
-}
-.caption {
-  padding-block: 1rem 1.5rem;
-  font-size: 0.75rem;
-  line-height: 1.6;
-  color: rgb(255 255 255 / 0.66);
+.layer dd[data-lost] span {
+  background: #fff;
+  color: var(--mk-danger);
+  font-weight: 500;
 }
 
-@media (min-width: 640px) {
-  .cutaway {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 0;
-  }
-  /* One line each, so a label can never run into the layer below it. */
-  .layer dt,
-  .layer dd {
-    white-space: nowrap;
-  }
-  .layer dd {
-    font-size: 0.8125rem;
-  }
-  .model {
-    width: 100%;
-  }
-  .layers {
-    position: relative;
-  }
+/* On a small screen the floors sit closer together than two lines of text, so each floor shows its name alone and carries the
+   mark there. What happened on it stays in the page for a screen reader, and the card below states it in full. */
+@media (max-width: 639px), (max-width: 1023px) and (min-height: 600px) {
   .layer {
-    position: absolute;
-    top: var(--level);
-    left: 0.875rem;
-    right: 0;
-    border: 0;
-    padding: 0;
-    transform: translateY(-0.65rem);
+    transform: translateY(-50%);
   }
-  /* The first layer carries two facts, so it opens upwards into the free space above it. */
-  .layer:first-child {
-    transform: translateY(-3.2rem);
+  .layer dt {
+    width: fit-content;
+    padding: 0.1em 0.3em;
+    margin-left: -0.3em;
+    border-radius: 3px;
   }
-  .factLabel {
+  .layer dd {
     position: absolute;
-    clip-path: inset(50%);
     width: 1px;
     height: 1px;
     overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .layer:has(dd[data-on]) dt {
+    background: var(--mk-mark);
+    color: var(--mk-navy);
+  }
+  .layer:has(dd[data-lost]) dt {
+    background: #fff;
+    color: var(--mk-danger);
   }
 }
-@media (min-width: 900px) {
-  .questions {
+
+/* The result, carried with the model on small screens only. */
+.carried {
+  display: none;
+}
+
+/* The case */
+.case {
+  display: grid;
+  align-content: start;
+  background: #fff;
+  color: var(--mk-navy);
+  border-radius: var(--mk-radius-panel);
+  padding: 1.25rem 1.125rem 0.75rem;
+}
+.case h2 {
+  font-size: clamp(1.3125rem, 1.15rem + 0.6vw, 1.625rem);
+  line-height: 1.25;
+}
+.case figcaption p {
+  margin-top: 0.375rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--mk-muted);
+}
+.controls {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.controls legend {
+  padding: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--mk-muted);
+}
+.control {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2rem;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.375rem;
+  padding: 0.4375rem 0.5rem 0.4375rem 0.75rem;
+  border-top: 1px solid var(--mk-rule);
+  cursor: pointer;
+  background: linear-gradient(var(--mk-mark-wash), var(--mk-mark-wash)) 0 0 / 0% 100% no-repeat;
+  transition: background-size 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.control:last-of-type {
+  border-bottom: 1px solid var(--mk-rule);
+}
+.control:has(input:checked) {
+  background-size: 100% 100%;
+}
+.control:hover .controlLabel {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+.control:has(input:focus-visible) {
+  outline: 2px solid var(--mk-navy);
+  outline-offset: 2px;
+  z-index: 1;
+  border-radius: var(--mk-radius-small);
+}
+.control input {
+  /* Reaching a switch by keyboard keeps the consequence above it, and the switches after it, in view. */
+  scroll-margin-block: 20rem 14rem;
+  appearance: none;
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  border: 1.5px solid var(--mk-muted);
+  border-radius: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.control input::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.1875rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--mk-muted);
+  transform: translateY(-50%);
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1), background-color 160ms ease;
+}
+.control input:checked {
+  background: var(--mk-navy);
+  border-color: var(--mk-navy);
+}
+.control input:checked::before {
+  background: #fff;
+  transform: translate(1.1875rem, -50%);
+}
+.control input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.controlText {
+  display: grid;
+}
+.controlLabel {
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 500;
+}
+.where {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--mk-muted);
+}
+.state {
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* What the settings do to the payment */
+.outcome {
+  position: relative;
+  margin-top: 0.875rem;
+  padding-left: 1rem;
+}
+.outcome::before {
+  content: '';
+  position: absolute;
+  inset: 0.125rem auto 0.125rem 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--mk-danger);
+}
+.view[data-held='true'] .outcome::before {
+  background: var(--mk-success);
+}
+.outcomeTitle {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--mk-danger);
+}
+.view[data-held='true'] .outcomeTitle {
+  color: var(--mk-success);
+}
+.outcomeText {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.reset {
+  justify-self: start;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+  text-decoration-thickness: 1px;
+}
+.reset:disabled {
+  color: var(--mk-muted);
+  text-decoration: none;
+  cursor: default;
+}
+
+/* The reading */
+.readings h3 {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.74);
+}
+.readings dl {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0.75rem 0 0;
+}
+.readings dl > div {
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+  padding-top: 0.875rem;
+}
+.readings dt {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.readings dd {
+  margin: 0.375rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.8);
+}
+
+/* Below a laptop width the case is longer than the screen. The model shortens and stays at the top while the switches pass
+   under it, so a reader sees the payment stop or go through as each one is pressed. A screen too short to hold both
+   scrolls normally. */
+@media (max-width: 1023px) {
+  .play {
+    gap: 1rem;
+  }
+}
+@media (max-width: 1023px) and (min-height: 600px) {
+  .play {
+    display: block;
+  }
+  .cutaway {
+    --bar: 4rem;
+    --stage: clamp(10.5rem, 29svh, 24rem);
+    position: sticky;
+    top: var(--bar);
+    z-index: 2;
+    /* The model and its names sit in the middle; the result runs the width of the card under it. */
+    grid-template-columns: minmax(0, 1fr) calc(var(--stage) * 0.703) minmax(0, 13rem) minmax(0, 1fr);
+    grid-template-rows: var(--stage) auto;
+    padding-top: 0.375rem;
+    background: var(--mk-navy);
+  }
+  .model {
+    grid-column: 2;
+  }
+  .layers {
+    grid-column: 3;
+  }
+  .model,
+  .model > * {
+    height: 100%;
+  }
+  .carried {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 2rem;
-    /* Holds the longest reading, so choosing a question never moves the page. */
-    min-height: 13.5rem;
-  }
-  .readings,
-  .caption {
+    align-items: center;
     grid-column: 1 / -1;
+    margin-top: 0.375rem;
+    padding: 0.5rem 0.875rem;
+    border-left: 4px solid var(--mk-danger);
+    border-radius: var(--mk-radius-small);
+    background: #fff;
+    color: var(--mk-danger);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .carried span {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+  .carried span[data-shown] {
+    visibility: visible;
+  }
+  .view[data-held='true'] .carried {
+    border-color: var(--mk-success);
+    color: var(--mk-success);
+  }
+  /* Said once to the eye, beside the model, and kept here for a screen reader. */
+  .outcomeTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .carried {
+    box-shadow: 0 0.5rem 0.75rem -0.625rem rgb(0 16 48 / 0.45);
+  }
+  /* The lower left of the picture is empty, and there the button leaves the lines to the names clear. */
+  .model button {
+    right: auto;
+    left: 0;
+  }
+  .case {
+    margin-top: 0.75rem;
+  }
+  /* The explanation varies in length, so it follows the switches: pressing one never moves it from under a finger. */
+  .controls {
+    order: 1;
+  }
+  .reset {
+    order: 2;
+  }
+  .outcome {
+    order: 3;
+    margin: 0.5rem 0 0.75rem;
+  }
+  .control input {
+    scroll-margin-block: calc(4rem + clamp(10.5rem, 29svh, 24rem) + 7.5rem) 5rem;
   }
 }
-@media (min-width: 1024px) {
-  .view {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    column-gap: clamp(2rem, 3vw, 4rem);
-  }
+@media (min-width: 768px) and (max-width: 1023px) and (min-height: 600px) {
   .cutaway {
-    align-self: center;
-    padding-top: 1.5rem;
+    --bar: 5rem;
   }
 }
-@media (min-width: 1280px) {
-  .view {
-    grid-template-columns: minmax(0, 0.76fr) minmax(0, 1fr);
-    column-gap: 2rem;
-  }
+
+@media (min-width: 640px) and (max-height: 599px) {
   .cutaway {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr);
-    padding-top: 0;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    width: min(100%, 38rem);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 640px) {
+  .case {
+    padding: 1.5rem 1.5rem 0.75rem;
+  }
+  .layer dt {
+    font-size: 0.9375rem;
   }
   .layer dd {
     font-size: 0.875rem;
   }
 }
+@media (min-width: 768px) {
+  .readings dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    /* Holds the longest answer, so a switch never moves the page. */
+    min-height: 9.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .play {
+    display: contents;
+  }
+  .view {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    align-items: center;
+    gap: 2rem clamp(1.5rem, 3vw, 3.5rem);
+  }
+  .cutaway {
+    width: 100%;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .model {
+    max-width: 22rem;
+  }
+  .outcome {
+    /* Room for the longest explanation, so the panel keeps its height between settings. */
+    min-height: 8.25rem;
+  }
+  .readings {
+    grid-column: 1 / -1;
+  }
+}
+/* On a small laptop the three answers stand under the model, beside the case, so neither column is left empty. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .view {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 1.25rem 2rem;
+  }
+  .cutaway {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  }
+  .layer dd {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .case {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+  .readings {
+    grid-column: 1;
+  }
+  .readings dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-height: 19.75rem;
+  }
+  .outcome {
+    min-height: 12.875rem;
+  }
+  .control input {
+    scroll-margin-block: 28rem 2rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .factValue,
-  .reading::before {
+  .layer dd span,
+  .control,
+  .control input,
+  .control input::before {
     transition: none;
   }
 }

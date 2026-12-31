@@ -13,7 +13,7 @@ import { reviewCampaignEntry, type EntrySearch } from '@/lib/website/assessment-
 
 const EXPECT: readonly { icon: MkIconName; title: string; body: string }[] = [
   { icon: 'document', title: 'Set the context', body: 'Provide the organisation details that shape the assessment.' },
-  { icon: 'assess', title: 'Follow the tailored path', body: 'Answer the relevant control questions without creating an account. Your answers are saved as you go.' },
+  { icon: 'assess', title: 'Follow the tailored path', body: 'Answer the relevant control questions without creating an account. The page confirms when an answer is saved, and lets you try again if it is not.' },
   { icon: 'snapshot', title: 'Use the result', body: 'Read the private Snapshot, then choose a report or discuss Advisory support. Your private result link is created after submission.' }
 ];
 

@@ -8,7 +8,7 @@
   --font: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --step--1: .8125rem; --step-0: 1rem; --step-1: 1.125rem; --step-2: 1.375rem; --step-3: clamp(1.6rem, 2.6vw, 2.1rem); --step-4: clamp(2.2rem, 4.4vw, 3.6rem);
 }
-.mk-fi-product *, .mk-fi-product *::before, .mk-fi-product *::after { box-sizing: border-box; }
+.mk-fi-product * { box-sizing: border-box; }
 .mk-fi-product { -webkit-text-size-adjust: 100%; }
 .mk-fi-product { margin: 0; font-family: var(--font); font-size: var(--step-0); line-height: 1.6; color: var(--ink); background: var(--paper); }
 .mk-fi-product h1, .mk-fi-product h2, .mk-fi-product h3, .mk-fi-product h4 { margin: 0; font-weight: 500; line-height: 1.2; letter-spacing: 0; color: var(--ink); }
@@ -181,7 +181,7 @@
 .mk-fi-product .disc-svg[data-stage="2"] .disc-elabel, .mk-fi-product .disc-svg[data-stage="3"] .disc-elabel { opacity: 1; }
 .mk-fi-product .disc-elabel text { fill: #F8FAFC; font-size: 12px; font-weight: 500; paint-order: stroke; stroke: #001030; stroke-width: 4px; stroke-linejoin: round; }
 .mk-fi-product .disc-elabel .disc-src { fill: #9FB4C8; font-size: 10.5px; font-weight: 400; }
-.mk-fi-product .disc-node { transition: transform .9s cubic-bezier(.4,0,.2,1); }
+.mk-fi-product .disc-node, .mk-fi-product .disc-layer { transition: transform .9s cubic-bezier(.4,0,.2,1); }
 .mk-fi-product .disc-card { transition: opacity .5s ease; }
 .mk-fi-product .disc-card rect { fill: #0E2347; stroke: #2C4569; }
 .mk-fi-product .disc-sys { fill: #fff; font-size: 11.5px; font-weight: 600; }
@@ -218,7 +218,7 @@
 .mk-fi-product .disc-list ol { padding-left: 18px; margin: 8px 0 0; display: grid; gap: 4px; }
 .mk-fi-product .disc-list .muted { color: #9FB4C8; }
 @media (prefers-reduced-motion: reduce) {
-.mk-fi-product .disc-node, .mk-fi-product .disc-edge, .mk-fi-product .disc-elabel, .mk-fi-product .disc-card, .mk-fi-product .disc-entity, .mk-fi-product .disc-decision, .mk-fi-product .disc-glow { transition: none !important; }
+.mk-fi-product .disc-node, .mk-fi-product .disc-layer, .mk-fi-product .disc-edge, .mk-fi-product .disc-elabel, .mk-fi-product .disc-card, .mk-fi-product .disc-entity, .mk-fi-product .disc-decision, .mk-fi-product .disc-glow { transition: none !important; }
 }
 @media (max-width: 760px) {
 .mk-fi-product .disc-replay { margin-left: 0; }

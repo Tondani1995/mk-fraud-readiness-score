@@ -8,8 +8,9 @@ import { loadPublishedInsights } from '@/lib/website/insights/repository';
 export const revalidate = 3600;
 
 /**
- * Homepage sequence: what MK does, why it matters, how MK helps, the flagship assessment, why MK
- * is credible, and when to bring MK in. Service detail, product tiers and pricing live deeper.
+ * Homepage sequence: the decision MK helps with, shown on one supplier request; the free assessment
+ * and what comes back from it; the four points of entry; what stands behind the advice; and when to
+ * bring MK in. Service detail, product tiers and pricing live deeper.
  */
 export default async function HomePg() {
   const insights = await loadPublishedInsights();
@@ -18,8 +19,8 @@ export default async function HomePg() {
     <Wrapper>
       <main className="bg-white">
         <HomeStory />
-        <ProductFeature />
         <ProofSection insights={insights} />
+        <ProductFeature />
         <TriggersSection />
       </main>
     </Wrapper>

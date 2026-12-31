@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { consentedReviewCampaignContent } from '@/lib/website/assessment-entry-campaign';
 
 /** Fictional confirmation in every test environment; organisation name and terms acceptance for a real organisation. */
@@ -10,6 +10,8 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const problem = useRef<HTMLDivElement | null>(null);
+  useEffect(() => { if (error) problem.current?.focus(); }, [error]);
   return (
     <form
       className="mt-7"
@@ -39,7 +41,8 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
           window.location.assign(`/review/s/${production ? json.respondent : json.links}`);
         } catch (e) {
           setBusy(false);
-          setError(e instanceof Error ? e.message : 'The session could not be created.');
+          // The browser's own wording for a lost connection means nothing to a customer; only MK's messages are passed on.
+          setError(e instanceof Error && e.name === 'Error' ? e.message : 'The assessment could not be opened. Check the connection and try again.');
         }
       }}
     >
@@ -73,13 +76,22 @@ export function ReviewStartForm({ production = false }: { production?: boolean }
           <input name="roleTitle" autoComplete="organization-title" maxLength={120} className="mt-2 block min-h-[3.25rem] w-full border border-mk-muted bg-white px-4 py-2.5 text-base font-normal text-mk-navy hover:border-mk-navy" value={contact.roleTitle} onChange={(e) => setContact({ ...contact, roleTitle: e.target.value })} />
         </label>
       )}
+      {production && (
+        <p className="mt-6 text-base leading-relaxed text-mk-muted">
+          MK can see your assessment and its result, and is told when it starts, finishes or is left unfinished.
+        </p>
+      )}
       <label className="mt-6 flex items-start gap-3 border-t border-mk-rule pt-6 text-base leading-relaxed">
         <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#001030]" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
         {production
           ? <span>I accept the <a className="font-medium text-mk-navy underline underline-offset-4" href="/fraud-readiness-assessment-terms" target="_blank" rel="noreferrer">Fraud Readiness Assessment Terms</a> and acknowledge the <a className="font-medium text-mk-navy underline underline-offset-4" href="/privacy-policy" target="_blank" rel="noreferrer">Privacy Notice</a>.</span>
           : <span>This organisation is fictional, and I will not enter information about a real organisation or person.</span>}
       </label>
-      {error && <p role="alert" className="mt-4 text-base text-mk-danger">{error}</p>}
+      {error && (
+        <div ref={problem} tabIndex={-1} role="alert" className="instrument-recovery" data-review-start-problem>
+          <p className="min-w-0 flex-1">{error}<span className="mt-1 block text-mk-navy">What you entered is still here, and you can try again.</span></p>
+        </div>
+      )}
       <div className="mt-6">
         <button type="submit" disabled={busy} className="mk-action max-sm:w-full disabled:opacity-60">
           {busy ? 'Starting…' : production ? 'Start the assessment' : 'Create a fictional review'}

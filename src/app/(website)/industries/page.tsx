@@ -1,3 +1,4 @@
+import { CtaLink } from "@/components/website/primitives/CtaLink";
 import Link from "next/link";
 import Wrapper from "@/components/website/Wrapper";
 import { ClosingPanel } from "@/components/website/primitives/ClosingPanel";
@@ -129,13 +130,13 @@ export default function Industries() {
                     intro="It follows operational patterns, incentives, and control weaknesses. We focus on how fraud manifests in real operating environments."
                 >
                     <div className="mt-8 flex flex-wrap gap-3">
-                        <Link href="/contact" className="mk-action" data-tone="primaryOnDark">Book a strategy call</Link>
-                        <Link href="/services" className="mk-action" data-tone="secondaryOnDark">View services</Link>
+                        <Link href="/contact" className="mk-action">Speak to MK</Link>
+                        <Link href="/services" className="mk-action" data-tone="secondary">View services</Link>
                     </div>
                 </PageOpening>
 
                 <ReadingIndex label="Operating environments" items={industries.map((industry) => ({ id: industry.key, label: industry.title }))}>
-                    <h2 className="mk-heading max-w-[18ch]">Choose your operating environment</h2>
+                    <h2 className="mk-heading">Choose your operating environment</h2>
                     <p className="mk-lede mt-6">
                         Across industries, fraud thrives where controls are misaligned with how work
                         actually gets done. We help you identify those gaps and close them practically.
@@ -149,7 +150,7 @@ export default function Industries() {
                         >
                             <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12">
                                 <div>
-                                    <h3 id={`${industry.key}-title`} className="mk-heading max-w-[14ch]">{industry.title}</h3>
+                                    <h3 id={`${industry.key}-title`} className="mk-heading max-w-[22ch] text-balance">{industry.title}</h3>
                                     <p className="mt-5 max-w-[46ch] text-lg leading-relaxed text-mk-muted">{industry.summary}</p>
                                     <Link href="/contact" className="mk-link mt-4">Discuss this risk</Link>
                                 </div>
@@ -183,8 +184,8 @@ export default function Industries() {
                     body="Speak to MK about how fraud manifests in your operating environment and how we can help you build effective defences."
                     placement="industries_closing"
                 >
-                    <Link href="/contact" className="mk-action" data-tone="primaryOnDark">Book a strategy call</Link>
-                    <Link href="/services" className="mk-action" data-tone="secondaryOnDark">Explore services</Link>
+                    <CtaLink href="/contact" variant="primaryOnDark" ctaName="speak_to_mk" placement="industries_closing" arrow>Speak to MK</CtaLink>
+                    <CtaLink href="/services" variant="secondaryOnDark" ctaName="view_services" placement="industries_closing">View services</CtaLink>
                 </ClosingPanel>
             </main>
         </Wrapper>

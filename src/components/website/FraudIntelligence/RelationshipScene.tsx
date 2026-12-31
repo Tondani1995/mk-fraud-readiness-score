@@ -9,7 +9,8 @@ import styles from './RelationshipScene.module.css';
 
 /**
  * Three records held in three systems, and the one value they share. The records are a readable
- * list; the drawing lifts them apart and runs a single line through the value.
+ * list; the drawing lifts them apart and runs a single line through the value. Only the drawing follows
+ * the scroll: the words are always fully legible, wherever the reader stops.
  */
 const RECORDS = [
   { system: 'Supplier master', record: 'New bank account on an existing supplier', field: 'Account ending 0926' },
@@ -50,7 +51,7 @@ export function RelationshipScene({ arrive = false }: { arrive?: boolean }) {
         </div>
         <ol className={styles.records}>
           {RECORDS.map((item, index) => (
-            <li key={item.system} style={{ '--level': `${level(index)}%`, opacity: part(p, 0.4 + index * 0.1, 0.6 + index * 0.1) } as React.CSSProperties}>
+            <li key={item.system} style={{ '--level': `${level(index)}%` } as React.CSSProperties}>
               <p className="mk-label">{item.system}</p>
               <p>{item.record}</p>
               <p className="mt-1.5 text-mk-navy"><span className="mk-marked font-medium">{item.field}</span></p>

@@ -60,37 +60,37 @@ const someone = (tone: Tone, x: number, y: number, z = 0) => join(drum(tone, x, 
 
 const ICONS = {
   // Capabilities
-  assess: [box('deep', 0, 0, 0, 15, 3, 20), join(box('pale', 1.6, 3, 1.6, 11.8, 0.8, 15), front('pale', 3.9, [3.6, 5], [11, 5]), front('pale', 3.9, [3.6, 13.4], [9.4, 13.4])), box('mark', 3.2, 3.8, 7.4, 8.6, 0.8, 3.6), box('mid', 4.6, -0.6, 18, 5.8, 4.6, 3.6)],
-  build: [box('deep', 0, 0, 0, 17, 17, 3), box('mid', 2.4, 2.4, 3, 12.2, 12.2, 6.4), box('mark', 1.4, 1.4, 12.6, 14.2, 14.2, 4)],
-  enable: [box('deep', 0, 0, 0, 18, 13, 4), box('pale', 1, 0.4, 4, 16, 12, 3.4), box('mid', 0.4, 0, 7.4, 17, 12.6, 3.8), box('mark', 2.4, 1.4, 11.2, 13, 10, 3)],
-  monitor: [box('mid', 0, 0, 0, 4.6, 7, 7), box('mid', 6, 0, 0, 4.6, 7, 11), box('deep', 12, 0, 0, 4.6, 7, 15), box('mark', 12, 0, 15, 4.6, 7, 4.6)],
+  assess: () => [box('deep', 0, 0, 0, 15, 3, 20), join(box('pale', 1.6, 3, 1.6, 11.8, 0.8, 15), front('pale', 3.9, [3.6, 5], [11, 5]), front('pale', 3.9, [3.6, 13.4], [9.4, 13.4])), box('mark', 3.2, 3.8, 7.4, 8.6, 0.8, 3.6), box('mid', 4.6, -0.6, 18, 5.8, 4.6, 3.6)],
+  build: () => [box('deep', 0, 0, 0, 17, 17, 3), box('mid', 2.4, 2.4, 3, 12.2, 12.2, 6.4), box('mark', 1.4, 1.4, 12.6, 14.2, 14.2, 4)],
+  enable: () => [box('deep', 0, 0, 0, 18, 13, 4), box('pale', 1, 0.4, 4, 16, 12, 3.4), box('mid', 0.4, 0, 7.4, 17, 12.6, 3.8), box('mark', 2.4, 1.4, 11.2, 13, 10, 3)],
+  monitor: () => [box('mid', 0, 0, 0, 4.6, 7, 7), box('mid', 6, 0, 0, 4.6, 7, 11), box('deep', 12, 0, 0, 4.6, 7, 15), box('mark', 12, 0, 15, 4.6, 7, 4.6)],
   // Assessment areas
-  organisation: [box('deep', 0, 0, 0, 10, 10, 20), join(front('deep', 10, [2.2, 15.6], [7.8, 15.6]), front('deep', 10, [2.2, 11.4], [7.8, 11.4]), front('deep', 10, [2.2, 7.2], [7.8, 7.2])), box('mid', 10, 1, 0, 8.4, 9, 8.6), box('mark', 9.6, 0.4, 8.6, 9.4, 10.2, 2)],
-  governance: [box('deep', 0, 0, 0, 18, 15, 2.6), box('mid', 2, 2, 2.6, 14, 6, 10), join(box('pale', 2.2, 10, 2.6, 2.4, 2.4, 10), box('pale', 7.8, 10, 2.6, 2.4, 2.4, 10), box('pale', 13.4, 10, 2.6, 2.4, 2.4, 10)), box('mark', 0.6, 0.6, 12.6, 16.8, 13.4, 3.6)],
-  identification: [join(box('pale', 0, 0, 0, 19, 19, 2.6), above('pale', 2.6, [2, 14.6], [6.4, 14.6])), join(drum('deep', 15, 4, 2.6, 0.9, 5), ball('deep', 15, 4, 9, 2.6)), join(drum('mid', 3.6, 5, 2.6, 0.9, 5), ball('mid', 3.6, 5, 9, 2.6)), join(drum('deep', 11, 12, 2.6, 1.1, 9), ball('mark', 11, 12, 14, 4))],
-  controls: [box('deep', 0, 0, 0, 17, 13, 18), plate('mid', 13, 1.6, round(8.5, 9, 6.6)), plate('mark', 14.6, 1.8, round(8.5, 9, 3.2))],
-  detection: [box('mid', 3.6, -2, 0, 11, 7, 1.8), box('mid', 7.6, 0.6, 1.8, 3, 1.8, 3), box('deep', 0, 0, 4.6, 18.4, 2.6, 13.6), box('mark', 10, 2.6, 7.2, 5.8, 1, 5.6), front('deep', 2.7, [2.6, 13.4], [7.4, 13.4]), front('deep', 2.7, [2.6, 9], [7.4, 9])],
-  response: [join(box('mid', 5, 2.6, 13, 1.6, 1.6, 3), box('mid', 11.4, 2.6, 13, 1.6, 1.6, 3), box('mid', 5, 2.6, 15.4, 8, 1.6, 1.6)), box('deep', 0, 0, 0, 18, 7, 13), front('deep', 7.1, [0.8, 7.2], [17.2, 7.2]), box('mark', 6.6, 7, 4.6, 4.8, 1.6, 5)],
-  reporting: [box('deep', 0, 0, 0, 13, 11, 13), box('mark', 2.6, 4.4, 13, 8, 1.4, 6.4), join(box('mid', -0.6, 6, 13, 14.2, 5.6, 2.2), box('mid', -0.6, -0.6, 13, 14.2, 4.6, 2.2)), front('deep', 11.1, [3.4, 6.4], [9.6, 6.4])],
-  thirdParty: [box('mid', 0, 0, 0, 20, 8.4, 8), join(box('deep', 0, 9.4, 0, 20, 8.4, 8), ...[4, 8, 12, 16].map((x) => front('deep', 17.9, [x, 1.8], [x, 6.2]))), box('mark', 3, 4.4, 8, 15, 8.4, 7)],
-  digital: [...[0, 1, 2].map((i) => join(box('deep', i * 6.4, 0, 0, 5.6, 9, 17), front('deep', 9.1, [i * 6.4 + 1.5, 12.8], [i * 6.4 + 4.1, 12.8]), front('deep', 9.1, [i * 6.4 + 1.5, 8.6], [i * 6.4 + 4.1, 8.6]))), box('mark', 6.4, 0, 17, 5.6, 9, 2.6)],
-  culture: [box('deep', 0, 0, 0, 18, 2, 13), box('mark', 2.4, 2, 3.4, 13.2, 0.8, 7.4), join(someone('mid', 2.6, 11), someone('mid', 9.4, 12.6), someone('mid', 16.2, 11))],
-  people: [someone('mid', 0, 0), someone('deep', 8, -3), someone('mark', 7, 6)],
-  improvement: [box('mid', 0, 0, 0, 6, 13, 5), box('mid', 6, 0, 0, 6, 13, 10), box('deep', 12, 0, 0, 6, 13, 13), box('mark', 12, 0, 13, 6, 13, 3)],
+  organisation: () => [box('deep', 0, 0, 0, 10, 10, 20), join(front('deep', 10, [2.2, 15.6], [7.8, 15.6]), front('deep', 10, [2.2, 11.4], [7.8, 11.4]), front('deep', 10, [2.2, 7.2], [7.8, 7.2])), box('mid', 10, 1, 0, 8.4, 9, 8.6), box('mark', 9.6, 0.4, 8.6, 9.4, 10.2, 2)],
+  governance: () => [box('deep', 0, 0, 0, 18, 15, 2.6), box('mid', 2, 2, 2.6, 14, 6, 10), join(box('pale', 2.2, 10, 2.6, 2.4, 2.4, 10), box('pale', 7.8, 10, 2.6, 2.4, 2.4, 10), box('pale', 13.4, 10, 2.6, 2.4, 2.4, 10)), box('mark', 0.6, 0.6, 12.6, 16.8, 13.4, 3.6)],
+  identification: () => [join(box('pale', 0, 0, 0, 19, 19, 2.6), above('pale', 2.6, [2, 14.6], [6.4, 14.6])), join(drum('deep', 15, 4, 2.6, 0.9, 5), ball('deep', 15, 4, 9, 2.6)), join(drum('mid', 3.6, 5, 2.6, 0.9, 5), ball('mid', 3.6, 5, 9, 2.6)), join(drum('deep', 11, 12, 2.6, 1.1, 9), ball('mark', 11, 12, 14, 4))],
+  controls: () => [box('deep', 0, 0, 0, 17, 13, 18), plate('mid', 13, 1.6, round(8.5, 9, 6.6)), plate('mark', 14.6, 1.8, round(8.5, 9, 3.2))],
+  detection: () => [box('mid', 3.6, -2, 0, 11, 7, 1.8), box('mid', 7.6, 0.6, 1.8, 3, 1.8, 3), box('deep', 0, 0, 4.6, 18.4, 2.6, 13.6), box('mark', 10, 2.6, 7.2, 5.8, 1, 5.6), front('deep', 2.7, [2.6, 13.4], [7.4, 13.4]), front('deep', 2.7, [2.6, 9], [7.4, 9])],
+  response: () => [join(box('mid', 5, 2.6, 13, 1.6, 1.6, 3), box('mid', 11.4, 2.6, 13, 1.6, 1.6, 3), box('mid', 5, 2.6, 15.4, 8, 1.6, 1.6)), box('deep', 0, 0, 0, 18, 7, 13), front('deep', 7.1, [0.8, 7.2], [17.2, 7.2]), box('mark', 6.6, 7, 4.6, 4.8, 1.6, 5)],
+  reporting: () => [box('deep', 0, 0, 0, 13, 11, 13), box('mark', 2.6, 4.4, 13, 8, 1.4, 6.4), join(box('mid', -0.6, 6, 13, 14.2, 5.6, 2.2), box('mid', -0.6, -0.6, 13, 14.2, 4.6, 2.2)), front('deep', 11.1, [3.4, 6.4], [9.6, 6.4])],
+  thirdParty: () => [box('mid', 0, 0, 0, 20, 8.4, 8), join(box('deep', 0, 9.4, 0, 20, 8.4, 8), ...[4, 8, 12, 16].map((x) => front('deep', 17.9, [x, 1.8], [x, 6.2]))), box('mark', 3, 4.4, 8, 15, 8.4, 7)],
+  digital: () => [...[0, 1, 2].map((i) => join(box('deep', i * 6.4, 0, 0, 5.6, 9, 17), front('deep', 9.1, [i * 6.4 + 1.5, 12.8], [i * 6.4 + 4.1, 12.8]), front('deep', 9.1, [i * 6.4 + 1.5, 8.6], [i * 6.4 + 4.1, 8.6]))), box('mark', 6.4, 0, 17, 5.6, 9, 2.6)],
+  culture: () => [box('deep', 0, 0, 0, 18, 2, 13), box('mark', 2.4, 2, 3.4, 13.2, 0.8, 7.4), join(someone('mid', 2.6, 11), someone('mid', 9.4, 12.6), someone('mid', 16.2, 11))],
+  people: () => [someone('mid', 0, 0), someone('deep', 8, -3), someone('mark', 7, 6)],
+  improvement: () => [box('mid', 0, 0, 0, 6, 13, 5), box('mid', 6, 0, 0, 6, 13, 10), box('deep', 12, 0, 0, 6, 13, 13), box('mark', 12, 0, 13, 6, 13, 3)],
   // Objects and states
-  document: [box('deep', 0, 0, 0, 16, 20, 2.6), join(box('pale', 0.8, 0.8, 2.6, 14.4, 18.4, 2.6), above('pale', 5.2, [3.4, 5], [12.4, 5]), above('pale', 5.2, [3.4, 9], [12.4, 9])), box('mark', 2.8, 12.4, 5.2, 10.4, 3.6, 1.2)],
-  snapshot: [box('pale', 0, 0, 0, 19, 16, 2.4), box('mid', 2, 3, 2.4, 4, 8, 6), box('deep', 7.5, 3, 2.4, 4, 8, 10), box('deep', 13, 3, 2.4, 4, 8, 12), box('mark', 13, 3, 14.4, 4, 8, 3)],
-  payment: [box('mid', 0, 0, 0, 20, 10, 3), box('deep', 0.4, 0, 3, 20, 10, 3), join(box('mid', 0, 0, 6, 20, 10, 3), above('mid', 9, [6.4, 1], [6.4, 9]), above('mid', 9, [13.6, 1], [13.6, 9])), drum('deep', 14, 15.4, 0, 4.2, 3.4), drum('mark', 14, 15.4, 3.4, 4.2, 3)],
-  network: [drum('mid', 2, 2, 0, 3.8, 7), drum('mid', 17, 2, 0, 3.8, 7), drum('deep', 8, 15, 0, 3.8, 7), join(above('pale', 14, [9, 6], [9, 6]), [{ d: [[2, 2, 7], [9, 6, 14], [17, 2, 7]].map((q) => at(q as unknown as P3)), line: 'pale' }, { d: [[8, 15, 7], [9, 6, 14]].map((q) => at(q as unknown as P3)), line: 'pale' }]), ball('mark', 9, 6, 15, 3.8)],
-  privateLink: [box('deep', 0, 0, 0, 22, 15, 1.6), join(box('pale', 0, 0, 1.6, 22, 15, 2.2), above('pale', 3.8, [0.8, 0.8], [11, 8.6], [21.2, 0.8])), drum('mark', 11, 8.4, 3.8, 3.2, 1.8)],
-  clock: [plate('deep', 0, 4, round(10, 10, 10)), plate('pale', 4, 0.8, round(10, 10, 7.8)), front('pale', 4.9, [10, 15], [10, 10], [13.6, 8.4]), plate('mark', 4.9, 1, round(10, 10, 1.7))],
-  unknown: [box('deep', 0, 0, 0, 15, 14, 15), front('deep', 14.1, [5, 10.4], [5.8, 12.2], [7.6, 12.8], [9.4, 12], [9.8, 10.2], [8.8, 8.8], [7.5, 7.8], [7.5, 6.2]), front('deep', 14.1, [7.5, 3.4], [7.5, 3.1]), box('mark', -0.8, -0.8, 17.4, 16.6, 15.6, 2.4)],
-  attention: [box('mark', 1, -2.4, 0, 18, 9, 2.4), plate('deep', 0, 4, [[-0.5, 2.4], [20.5, 2.4], [11.2, 20.6], [8.8, 20.6]]), front('deep', 4.1, [10, 14.6], [10, 9]), front('deep', 4.1, [10, 5.8], [10, 5.6])],
-  recorded: [box('deep', 0, 0, 0, 18, 18, 2.6), join(box('mark', 1.4, 1.4, 2.6, 15.2, 15.2, 3), above('mark', 5.6, [4.6, 9.6], [8, 13], [13.6, 5.6]))],
-  industrial: [box('mid', 1, 0, 8, 3.4, 3.4, 12), box('mid', 7, 0, 8, 3.4, 3.4, 9), box('deep', 0, 0, 0, 20, 12, 8.6), box('mark', 11.4, 12, 0, 5.6, 1, 5.6), front('deep', 12.1, [2.4, 5], [8, 5])],
-  retail: [box('deep', 0, 0, 0, 20, 9, 8), box('mid', -0.6, -0.6, 8, 21.2, 10.2, 1.8), box('deep', 11, 1.4, 9.8, 6.4, 5, 5), box('mark', 2.4, 1.8, 9.8, 5.4, 5, 5)],
-  insurance: [box('deep', 0, 0, 0, 15, 3, 20), join(box('pale', 1.4, 3, 1.4, 12.2, 0.8, 17), front('pale', 3.9, [3.8, 15], [11, 15]), front('pale', 3.9, [3.8, 11.4], [9, 11.4])), plate('mark', 3.8, 1.2, round(9.4, 5.8, 3.4))],
-} satisfies Record<string, readonly Piece[]>;
+  document: () => [box('deep', 0, 0, 0, 16, 20, 2.6), join(box('pale', 0.8, 0.8, 2.6, 14.4, 18.4, 2.6), above('pale', 5.2, [3.4, 5], [12.4, 5]), above('pale', 5.2, [3.4, 9], [12.4, 9])), box('mark', 2.8, 12.4, 5.2, 10.4, 3.6, 1.2)],
+  snapshot: () => [box('pale', 0, 0, 0, 19, 16, 2.4), box('mid', 2, 3, 2.4, 4, 8, 6), box('deep', 7.5, 3, 2.4, 4, 8, 10), box('deep', 13, 3, 2.4, 4, 8, 12), box('mark', 13, 3, 14.4, 4, 8, 3)],
+  payment: () => [box('mid', 0, 0, 0, 20, 10, 3), box('deep', 0.4, 0, 3, 20, 10, 3), join(box('mid', 0, 0, 6, 20, 10, 3), above('mid', 9, [6.4, 1], [6.4, 9]), above('mid', 9, [13.6, 1], [13.6, 9])), drum('deep', 14, 15.4, 0, 4.2, 3.4), drum('mark', 14, 15.4, 3.4, 4.2, 3)],
+  network: () => [drum('mid', 2, 2, 0, 3.8, 7), drum('mid', 17, 2, 0, 3.8, 7), drum('deep', 8, 15, 0, 3.8, 7), join(above('pale', 14, [9, 6], [9, 6]), [{ d: [[2, 2, 7], [9, 6, 14], [17, 2, 7]].map((q) => at(q as unknown as P3)), line: 'pale' }, { d: [[8, 15, 7], [9, 6, 14]].map((q) => at(q as unknown as P3)), line: 'pale' }]), ball('mark', 9, 6, 15, 3.8)],
+  privateLink: () => [box('deep', 0, 0, 0, 22, 15, 1.6), join(box('pale', 0, 0, 1.6, 22, 15, 2.2), above('pale', 3.8, [0.8, 0.8], [11, 8.6], [21.2, 0.8])), drum('mark', 11, 8.4, 3.8, 3.2, 1.8)],
+  clock: () => [plate('deep', 0, 4, round(10, 10, 10)), plate('pale', 4, 0.8, round(10, 10, 7.8)), front('pale', 4.9, [10, 15], [10, 10], [13.6, 8.4]), plate('mark', 4.9, 1, round(10, 10, 1.7))],
+  unknown: () => [box('deep', 0, 0, 0, 15, 14, 15), front('deep', 14.1, [5, 10.4], [5.8, 12.2], [7.6, 12.8], [9.4, 12], [9.8, 10.2], [8.8, 8.8], [7.5, 7.8], [7.5, 6.2]), front('deep', 14.1, [7.5, 3.4], [7.5, 3.1]), box('mark', -0.8, -0.8, 17.4, 16.6, 15.6, 2.4)],
+  attention: () => [box('mark', 1, -2.4, 0, 18, 9, 2.4), plate('deep', 0, 4, [[-0.5, 2.4], [20.5, 2.4], [11.2, 20.6], [8.8, 20.6]]), front('deep', 4.1, [10, 14.6], [10, 9]), front('deep', 4.1, [10, 5.8], [10, 5.6])],
+  recorded: () => [box('deep', 0, 0, 0, 18, 18, 2.6), join(box('mark', 1.4, 1.4, 2.6, 15.2, 15.2, 3), above('mark', 5.6, [4.6, 9.6], [8, 13], [13.6, 5.6]))],
+  industrial: () => [box('mid', 1, 0, 8, 3.4, 3.4, 12), box('mid', 7, 0, 8, 3.4, 3.4, 9), box('deep', 0, 0, 0, 20, 12, 8.6), box('mark', 11.4, 12, 0, 5.6, 1, 5.6), front('deep', 12.1, [2.4, 5], [8, 5])],
+  retail: () => [box('deep', 0, 0, 0, 20, 9, 8), box('mid', -0.6, -0.6, 8, 21.2, 10.2, 1.8), box('deep', 11, 1.4, 9.8, 6.4, 5, 5), box('mark', 2.4, 1.8, 9.8, 5.4, 5, 5)],
+  insurance: () => [box('deep', 0, 0, 0, 15, 3, 20), join(box('pale', 1.4, 3, 1.4, 12.2, 0.8, 17), front('pale', 3.9, [3.8, 15], [11, 15]), front('pale', 3.9, [3.8, 11.4], [9, 11.4])), plate('mark', 3.8, 1.2, round(9.4, 5.8, 3.4))],
+} satisfies Record<string, () => readonly Piece[]>;
 
 export type MkIconName = keyof typeof ICONS;
 
@@ -110,12 +110,14 @@ function setInGrid(pieces: readonly Piece[]): Drawn {
     })),
   }));
 }
-const DRAWN = Object.fromEntries(Object.entries(ICONS).map(([name, pieces]) => [name, setInGrid(pieces)])) as Record<MkIconName, Drawn>;
+const drawn: Partial<Record<MkIconName, Drawn>> = {};
+/** Each icon is worked out the first time it is shown, so a page does no work for the ones it does not use. */
+const draw = (name: MkIconName): Drawn => (drawn[name] ??= setInGrid(ICONS[name]()));
 
 export function MkIcon({ name, className = '' }: { name: MkIconName; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-mk-icon={name} className={`mk-icon ${className}`}>
-      {DRAWN[name].map((piece, i) => (
+      {draw(name).map((piece, i) => (
         <g key={i} className={piece.mark ? 'mk-icon-part mk-icon-mark' : 'mk-icon-part'} style={{ '--i': i } as CSSProperties}>
           {piece.faces.map((item, n) => <path key={n} d={item.d} className={item.className} />)}
         </g>

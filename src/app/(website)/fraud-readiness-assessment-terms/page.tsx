@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Wrapper from "@/components/website/Wrapper";
+import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { PageOpening } from "@/components/website/primitives/PageOpening";
 import { ReadingIndex } from "@/components/website/primitives/ReadingIndex";
 import { FRAUD_READINESS_TERMS_SECTIONS } from "@/lib/legal/fraud-readiness-terms-content";
@@ -28,13 +29,16 @@ export default function FraudReadinessAssessmentTermsPage() {
           title="Fraud Readiness Assessment Terms"
           intro="These terms govern the MK Fraud Insights Fraud Readiness Assessment and the Snapshot, Essential and Comprehensive outputs prepared from it. They are accepted before an assessment is created."
         >
-          <p className="mt-6 text-sm leading-6 text-white/75">
+          <p className="mt-6 text-sm leading-6 text-mk-muted">
             Version {FRAUD_READINESS_TERMS_VERSION} · Read together with the{" "}
-            <Link href={PRIVACY_NOTICE_PATH} className="font-medium text-white underline underline-offset-4">
+            <Link href={PRIVACY_NOTICE_PATH} className="font-medium text-mk-navy underline underline-offset-4">
               Privacy Notice
             </Link>{" "}
             (version {PRIVACY_NOTICE_VERSION})
           </p>
+          <CtaLink href="/fraud-readiness" variant="secondary" ctaName="fraud_readiness" placement="assessment_terms_opening" className="mt-6">
+            About the assessment
+          </CtaLink>
         </PageOpening>
 
         <ReadingIndex
@@ -90,22 +94,22 @@ export default function FraudReadinessAssessmentTermsPage() {
                   hello@mkfraud.co.za
                 </a>
               </p>
-              <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+              <div className="mt-6 flex flex-wrap gap-x-8 gap-y-1 text-base">
                 <Link
                   href="/fraud-readiness"
-                  className="font-medium text-mk-navy underline underline-offset-4 hover:text-mk-accent"
+                  className="inline-flex min-h-11 items-center font-medium text-mk-navy underline underline-offset-4 hover:text-mk-accent"
                 >
                   Compare Fraud Readiness options
                 </Link>
                 <Link
                   href="/terms-of-use"
-                  className="font-medium text-mk-navy underline underline-offset-4 hover:text-mk-accent"
+                  className="inline-flex min-h-11 items-center font-medium text-mk-navy underline underline-offset-4 hover:text-mk-accent"
                 >
                   General Terms of Use
                 </Link>
                 <Link
                   href={PRIVACY_NOTICE_PATH}
-                  className="font-medium text-mk-navy underline underline-offset-4 hover:text-mk-accent"
+                  className="inline-flex min-h-11 items-center font-medium text-mk-navy underline underline-offset-4 hover:text-mk-accent"
                 >
                   Privacy Notice
                 </Link>

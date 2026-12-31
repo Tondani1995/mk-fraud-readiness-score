@@ -1,6 +1,7 @@
 import { MkMark } from "@/components/website/marks/MkMark";
 import Link from 'next/link';
-import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
+import type { MkIconName } from '@/components/ui/MkIcon';
+import { NamedIcon } from '@/components/website/primitives/NamedIcon';
 import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { CtaLink } from '@/components/website/primitives/CtaLink';
 import { PageOpening } from '@/components/website/primitives/PageOpening';
@@ -11,8 +12,7 @@ import MethodologyTrust from '@/components/website/MethodologyTrust';
 import { SnapshotPreview } from '@/components/website/SnapshotPreview';
 import { COMMERCIAL_CATALOGUE } from '@/lib/commercial/product-catalogue';
 import { readinessTrack } from '@/lib/website/readiness-track';
-import { Scene } from '@/components/website/scenes/Scene';
-import type { SceneName } from '@/components/website/scenes/scenes';
+import { readinessFacts } from '@/lib/website/readiness-facts';
 import { REVIEW_STOREFRONT } from '@/lib/website/review-track-copy';
 
 function formatPrice(priceCents: number | null) {
@@ -20,26 +20,7 @@ function formatPrice(priceCents: number | null) {
   return `${new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 0 }).format(priceCents / 100)} incl. VAT`;
 }
 
-const JOURNEY_SCENES: readonly SceneName[] = ['assess', 'build', 'enable'];
-
-const ASSURANCES: readonly { icon: MkIconName; text: string }[] = [
-  { icon: 'document', text: 'No evidence uploads, customer records or transaction-level data are required to take part.' },
-  { icon: 'privateLink', text: 'Your result opens through a private link, and no account is required.' },
-  { icon: 'snapshot', text: 'Your Snapshot is available as soon as you submit.' }
-];
-
-const SCOPE: readonly { icon: MkIconName; title: string; body: string }[] = [
-  {
-    icon: 'privateLink',
-    title: 'Private and practical',
-    body: 'No account is required. Your result is available through a private link after submission.'
-  },
-  {
-    icon: 'identification',
-    title: 'Read the scope properly',
-    body: 'The assessment analyses what was reported. It does not independently test evidence or provide an assurance opinion.'
-  }
-];
+const JOURNEY_ICONS: readonly MkIconName[] = ['assess', 'snapshot', 'document'];
 
 export function FraudReadinessStorefront() {
   // The review track changes only what is true of it: the hero description, the journey and the paid-tier notice.
@@ -72,35 +53,57 @@ export function FraudReadinessStorefront() {
               : 'Complete the free MK Fraud Readiness Assessment and receive a private, self-reported Snapshot of your organisation\'s readiness and areas requiring management attention.'}
           </p>
         }
-        aside={<SnapshotPreview />}
+        aside={<SnapshotPreview level="h2" />}
       >
-        <div className="mt-9 flex flex-wrap gap-3" data-storefront-cta="start-assessment">
-          <CtaLink href="/score/start" variant="primaryOnDark" arrow ctaName="start_free_assessment" placement="fraud_readiness_hero">
+        <div className="mt-7 flex flex-wrap gap-3" data-storefront-cta="start-assessment">
+          <CtaLink href="/score/start" arrow ctaName="start_free_assessment" placement="fraud_readiness_hero">
             Start the free assessment
           </CtaLink>
-          <Link href="#products" className="mk-action" data-tone="secondaryOnDark">Compare support options</Link>
+          <Link href="#before-you-start" className="mk-action" data-tone="secondary">What to know first</Link>
         </div>
-        <ul className="mt-10 max-w-[38rem] border-t border-white/25 text-[0.9375rem] leading-relaxed text-white/80">
-          {ASSURANCES.map((item) => (
-            <li key={item.text} className="flex items-start gap-4 border-b border-white/25 py-3.5">
-              <MkIcon name={item.icon} className="!h-7 !w-7" />
-              {item.text}
+        <ul className="mt-8 max-w-[38rem] border-b border-mk-rule text-base leading-relaxed">
+          {readinessFacts('time', 'identity', 'use').map((fact) => (
+            <li key={fact.id} className="grid grid-cols-[1.75rem_minmax(0,1fr)] items-start gap-4 border-t border-mk-rule py-3">
+              <NamedIcon name={fact.icon} className="!h-7 !w-7" />
+              <span><span className="font-medium">{fact.term}.</span> <span className="text-mk-muted">{fact.short}</span></span>
             </li>
           ))}
         </ul>
       </PageOpening>
 
-      <section className="bg-white" aria-label="How the assessment is used">
-        <div className="mk-frame grid py-6 md:grid-cols-3 md:py-0" data-assessment-journey>
-          {journey.map(([title, body], index) => (
-            <article key={title} className="border-mk-rule py-8 max-md:[&+&]:border-t md:border-l md:px-8 md:py-14 md:first:border-l-0 md:first:pl-0">
-              <Scene name={JOURNEY_SCENES[index] ?? 'papers'} className="h-52 max-md:max-w-[20rem] lg:h-60" />
-              <div>
-                <h2 className="mt-6 text-[1.75rem] leading-tight">{title}</h2>
-                <p className="mt-2 max-w-[36ch] text-base leading-relaxed text-mk-muted">{body}</p>
-              </div>
-            </article>
+      <Sheet id="before-you-start" label="Before you start" icon="recorded" tone="field" labelledBy="before-heading">
+        <h2 id="before-heading" className="mk-heading max-w-[22ch]">What you give, who sees it and what you receive</h2>
+        <dl className="mt-8 grid gap-x-12 border-b border-mk-rule md:grid-cols-2">
+          {readinessFacts('identity', 'use', 'output', 'time', 'basis', 'cost').map((fact) => (
+            <div key={fact.id} className="grid grid-cols-[2rem_minmax(0,1fr)] grid-rows-[auto_1fr] content-start gap-x-4 border-t border-mk-rule py-5">
+              <NamedIcon name={fact.icon} className="!h-8 !w-8 row-span-2" />
+              <dt className="text-lg font-medium">{fact.term}</dt>
+              <dd className="mt-1 text-base leading-relaxed text-mk-muted">{fact.detail}</dd>
+            </div>
           ))}
+        </dl>
+        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <CtaLink href="/score/start" arrow ctaName="start_free_assessment" placement="fraud_readiness_before">Start the free assessment</CtaLink>
+          <Link href="/fraud-readiness-assessment-terms" className="mk-link">Read the assessment terms</Link>
+          <Link href="/privacy-policy" className="mk-link">Read the privacy policy</Link>
+        </div>
+      </Sheet>
+
+      {/* Three steps across the full frame, so each has room for its object. */}
+      <section aria-labelledby="journey-heading" className="bg-white text-mk-navy">
+        <div className="mk-frame py-[clamp(2.75rem,2rem+3vw,5rem)]">
+          <h2 id="journey-heading" className="mk-heading max-w-[20ch]">From your answers to a management decision</h2>
+          <ol className="mt-8 grid gap-x-10 md:grid-cols-3" data-assessment-journey>
+            {journey.map(([title, body], index) => (
+              <li key={title} className="flex gap-5 border-t border-mk-navy py-5 md:block">
+                <ObjectIcon name={JOURNEY_ICONS[index] ?? 'document'} className="!h-20 !w-20 shrink-0 lg:!h-24 lg:!w-24" />
+                <div>
+                  <h3 className="text-xl leading-snug md:mt-4">{title}</h3>
+                  <p className="mt-2 max-w-[40ch] text-base leading-relaxed text-mk-muted">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
@@ -157,7 +160,7 @@ export function FraudReadinessStorefront() {
             }
           />
         </div>
-        <p className="mt-6 max-w-[70ch] text-sm leading-relaxed text-mk-muted">
+        <p className="mt-6 max-w-[70ch] text-base leading-relaxed text-mk-muted">
           Prices are catalogue prices and include VAT where shown. Advisory is manually scoped and is not an online
           order.
         </p>
@@ -177,17 +180,10 @@ export function FraudReadinessStorefront() {
                 <Link href="/contact" className="mk-action" data-tone="secondary">Speak to MK</Link>
               </div>
             </div>
-            <dl className="border-b border-mk-rule">
-              {SCOPE.map((item) => (
-                <div key={item.title} className="relative border-t border-mk-rule py-6 pl-24 lg:min-h-[8rem] lg:pl-32">
-                  <dt className="text-lg font-medium">
-                    <ObjectIcon name={item.icon} className="!absolute left-0 top-3" />
-                    {item.title}
-                  </dt>
-                  <dd className="mt-1.5 text-base leading-relaxed text-mk-muted">{item.body}</dd>
-                </div>
-              ))}
-            </dl>
+            <p className="mk-lede">
+              The assessment and its Snapshot are free, and any report is a separate decision you make after reading the
+              result. If you would rather talk the position through first, MK can suggest where to begin.
+            </p>
           </div>
         </Sheet>
       </div>

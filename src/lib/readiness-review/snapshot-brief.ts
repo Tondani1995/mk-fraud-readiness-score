@@ -57,7 +57,9 @@ export function recommend(score: SnapshotBrief['score'], areasWithGaps: number):
   }
   return {
     tier: 'essential',
-    reason: `Your answers report a core-control gap in ${score.gapScenarios} of the ${score.counted} fraud scenarios counted, concentrated in ${areasWithGaps} ${areasWithGaps === 1 ? 'area' : 'areas'}. Essential explains what each gap means for prevention and detection and sets out what to fix first.`
+    reason: areasWithGaps === 0
+      ? `Your answers report no core-control gap in the ${score.counted} fraud scenarios counted. Essential sets out what you reported across the domains that apply, with evidence requirements for its prioritised actions.`
+      : `Your answers report a core-control gap in ${score.gapScenarios} of the ${score.counted} fraud scenarios counted, concentrated in ${areasWithGaps} ${areasWithGaps === 1 ? 'area' : 'areas'}. Essential explains what each gap means for prevention and detection and sets out what to fix first.`
   };
 }
 

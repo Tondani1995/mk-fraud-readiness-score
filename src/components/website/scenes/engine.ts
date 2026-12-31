@@ -160,9 +160,9 @@ uniform vec4 uCam; uniform vec4 uMap; uniform float uDepth; uniform vec4 uBounds
 void main(){ vec3 r=vec3(uBounds.xy+aS.xy*uBounds.w*1.9,uFloor); vRoom=r; float depth=r.y*uCam.y+r.z*uCam.x; float w=1.-uCam.z*depth; vec2 s=vec2(r.x,r.y*uCam.x-r.z*uCam.y);
   gl_Position=vec4(uMap.x*s.x+uMap.z*w,-uMap.y*s.y+uMap.w*w,-depth*uDepth*w,w); }`;
 const GROUND_FRAGMENT = `#version 300 es
-precision highp float; in vec3 vRoom; uniform vec4 uTint; uniform vec4 uPicture; out vec4 outColor;
+precision highp float; in vec3 vRoom; uniform vec4 uTint; uniform vec4 uPicture; uniform float uReach; out vec4 outColor;
 ${LIGHTING}
-void main(){ vec3 n=vec3(0.,0.,1.); float away=length(vRoom.xy-uBounds.xy)/uBounds.w; float a=(1.-sun(vRoom,n))*.62+(1.-sky(vRoom,n))*.5; a=clamp(a,0.,1.)*uTint.a*smoothstep(1.02,.62,away);
+void main(){ vec3 n=vec3(0.,0.,1.); float away=length(vRoom.xy-uBounds.xy)/uReach; float a=(1.-sun(vRoom,n))*.62+(1.-sky(vRoom,n))*.5; a=clamp(a,0.,1.)*uTint.a*smoothstep(1.02,.62,away);
   /* A shadow that reaches the edge of the picture fades out before it. */
   vec2 edge=min(gl_FragCoord.xy-uPicture.xy,uPicture.xy+uPicture.zw-gl_FragCoord.xy)/uPicture.zw; a*=smoothstep(0.,.16,edge.x)*smoothstep(0.,.08,edge.y); outColor=vec4(uTint.rgb*a,a); }`;
 
@@ -382,6 +382,8 @@ function build() {
     shared(ground);
     gl.uniform4f(ground.at('uPicture'), 0, canvas.height - height, width, height);
     gl.uniform1f(ground.at('uFloor'), low - camera.pivot[2]);
+    // Measured from how wide the model stands, so a tall stack does not throw a hard shape across the page beside it.
+    gl.uniform1f(ground.at('uReach'), Math.min(radius, Math.hypot(box.hi[0] - box.lo[0], box.hi[1] - box.lo[1]) * 0.62 + 24));
     gl.uniform4fv(ground.at('uTint'), dark ? [0, 0.005, 0.03, 0.85] : [0.02, 0.07, 0.16, 0.5]);
     gl.depthMask(false);
     gl.bindVertexArray(floor.vao);

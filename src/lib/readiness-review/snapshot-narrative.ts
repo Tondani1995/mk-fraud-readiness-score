@@ -97,27 +97,34 @@ export function checkNarrative(n: Omit<SnapshotNarrative, 'source'>, brief: Snap
 export function dataNarrative(b: SnapshotBrief): SnapshotNarrative {
   const top = b.areas.filter((a) => a.gaps > 0).slice(0, 3);
   const s = b.score;
+  const clear = Boolean(s) && b.areasWithGaps === 0;
   const headline = !s
     ? 'Your answers so far leave too much open for a score'
+    : clear ? 'No gap was reported in the core controls counted'
     : s.percent < 40
       ? 'Many core fraud controls are reported as missing'
       : s.percent < 70
         ? 'Core controls are partly in place, with material gaps'
         : 'Most core controls are in place, with gaps to close';
-  const diagnosis = s
+  const diagnosis = s && clear
+    ? `Your answers report no core-control gap in the ${s.counted} fraud scenarios counted, across the ${b.areas.length} areas assessed. The score of ${s.percent}% shows how far the controls you reported in place cover those scenarios.`
+    : s
     ? `Your answers report a core-control gap in ${s.gapScenarios} of the ${s.counted} fraud scenarios counted, across ${b.areasWithGaps} of the ${b.areas.length} areas assessed. The score of ${s.percent}% shows how far the controls you reported in place cover those scenarios.`
+    : !b.unknown ? 'A score cannot be calculated from these answers yet. The controls you reported are set out below.'
     : `Of the questions asked so far, ${b.unknown} were answered "I don't know", so too few scenarios have every core answer known to calculate a score.`;
   const strength = b.strongest
-    ? `${b.strongest.name} is your strongest area, with ${b.strongest.inPlace} controls reported in place. That is a base the rest of the control environment can build on.`
+    ? `${b.strongest.name} is your strongest area, with ${b.strongest.inPlace} ${b.strongest.inPlace === 1 ? 'control' : 'controls'} reported in place. That is a base the rest of the control environment can build on.`
     : 'Few controls were reported fully in place, so the report starts from the controls that matter most.';
   const signals = (top.length ? top : b.areas.slice(0, 3)).map((a) => ({
     title: a.name,
     text: a.gaps
       ? `${a.gaps} ${a.gaps === 1 ? 'control is' : 'controls are'} reported as a gap here${a.gapTitles[0] ? `, including: ${a.gapTitles[0].replace(/\.$/, '')}` : ''}.`
-      : `No gaps were reported in this area.`
+      : a.inPlace ? `${a.inPlace} ${a.inPlace === 1 ? 'control is' : 'controls are'} reported in place here, and no gap was reported.` : 'No gaps were reported in this area.'
   }));
   while (signals.length < 3) signals.push({ title: 'Open questions', text: `${b.unknown} questions were answered "I don't know" and stay open until they are answered.` });
-  const implication = 'Gaps in core controls are the routes fraud most often takes, and each one left open widens the window for a loss to go unnoticed. Closing them in the right order, with a named owner for each, is a management decision, and the report sets out that order.';
+  const implication = clear
+    ? 'These answers describe the controls as you understand them, and MK has not tested whether they operate that way. The useful next question for management is which of them it would want to see working before relying on them.'
+    : 'Gaps in core controls are the routes fraud most often takes, and each one left open widens the window for a loss to go unnoticed. Closing them in the right order, with a named owner for each, is a management decision, and the report sets out that order.';
   return { headline, diagnosis, strength, signals, implication, source: 'data' };
 }
 

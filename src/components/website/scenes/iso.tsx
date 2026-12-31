@@ -128,8 +128,8 @@ export function kit(yaw: number) {
     <path key={key()} className={className} d={path(points.map(([x, y, z]) => at(x, y, z)))} />
   );
 
-  /** The route that something takes through the organisation. It is drawn as far as `t`. */
-  const route = (points: readonly (readonly [number, number, number])[], t = 1): ReactNode => {
+  /** The route that something takes through the organisation. It is drawn as far as `t`, and in red where it is the breach itself. */
+  const route = (points: readonly (readonly [number, number, number])[], t = 1, tone: 'mark' | 'danger' = 'mark'): ReactNode => {
     if (t <= 0.004) return null;
     const flat = points.map(([x, y, z]) => at(x, y, z));
     const lengths = points.slice(1).map((point, i) => Math.hypot(point[0] - points[i][0], point[1] - points[i][1], point[2] - points[i][2]));
@@ -142,7 +142,7 @@ export function kit(yaw: number) {
     }
     const [hx, hy] = drawn[drawn.length - 1];
     return (
-      <g key={key()} className={styles.route}>
+      <g key={key()} className={styles.route} data-tone={tone}>
         <path d={path(drawn, false)} />
         <circle cx={hx} cy={hy} r={4.5} />
       </g>

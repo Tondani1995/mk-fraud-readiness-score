@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { MkIcon, type MkIconName } from '@/components/ui/MkIcon';
-import { ObjectIcon } from '@/components/website/scenes/ObjectIcon';
 import { Scene } from '@/components/website/scenes/Scene';
 import type { SceneName } from '@/components/website/scenes/scenes';
 
@@ -12,48 +11,32 @@ type Props = {
   intro?: ReactNode;
   /** Actions and notes that follow the introduction. */
   children?: ReactNode;
-  /** A document or diagram beside the statement. */
+  /** What this page is for, shown beside the statement: a choice, a register, a form or a document. */
   aside?: ReactNode;
-  /** The page's own drawing, used when there is no document to show. */
+  /** The page's own drawing, for pages that have nothing of their own to put beside the statement. */
   scene?: SceneName;
 };
 
-/** Opening of an inner page: the same margin as every sheet, carrying one statement. */
+/**
+ * Opening of an inner page. It is a white document page, so the navy opening belongs to the homepage
+ * alone, and the space beside the statement carries the page's own work.
+ */
 export function PageOpening({ id, label, icon, title, intro, children, aside, scene }: Props) {
-  const statement = (
-    <>
-      <h1 id={id} className="mk-display max-w-[17ch] data-[long=true]:max-w-[22ch]" data-long={typeof title === 'string' && title.length > 44}>{title}</h1>
-      {intro ? <div className="mk-lede mt-7">{intro}</div> : null}
-      {children}
-    </>
-  );
-  if (scene && !aside) {
-    // The model has half the opening, so it is met as a place rather than an illustration.
-    return (
-      <section aria-labelledby={id} className="on-navy overflow-x-clip bg-mk-navy text-white">
-        <div className="mk-frame grid gap-8 py-12 md:py-16 lg:min-h-[38rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-10">
-          <div>
-            <div className="mb-7 flex items-center gap-4">
-              <MkIcon name={icon} className="!h-10 !w-10" />
-              <p className="mk-label">{label}</p>
-            </div>
-            {statement}
-          </div>
-          <Scene name={scene} arrive className="mx-auto w-full max-w-[34rem] lg:max-w-none" />
-        </div>
-      </section>
-    );
-  }
+  const beside = aside ?? (scene ? <Scene name={scene} arrive className="mx-auto w-full max-w-[22rem] max-lg:hidden lg:max-w-[28rem]" /> : null);
   return (
-    <section aria-labelledby={id} className="on-navy bg-mk-navy text-white">
-      <div className="mk-frame mk-sheet">
-        <div className="mk-sheet-margin">
-          <ObjectIcon name={icon} />
-          <p className="mk-label">{label}</p>
+    <section aria-labelledby={id} className="mk-opening">
+      <div className="mk-frame">
+        <div className="mk-opening-label">
+          <MkIcon name={icon} />
+          <p>{label}</p>
         </div>
-        <div className={`mk-sheet-body ${aside ? 'grid gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] xl:gap-16' : ''}`}>
-          <div>{statement}</div>
-          {aside}
+        <div className="mk-opening-body" data-beside={Boolean(beside)} data-aside={Boolean(aside)}>
+          <div>
+            <h1 id={id} className="mk-display" data-long={typeof title === 'string' && title.length > 44}>{title}</h1>
+            {intro ? <div className="mk-lede mt-5">{intro}</div> : null}
+            {children}
+          </div>
+          {beside}
         </div>
       </div>
     </section>

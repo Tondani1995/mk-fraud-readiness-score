@@ -14,7 +14,7 @@
 .records li {
   border-top: 1px solid var(--mk-rule);
   padding: 0.875rem 0;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.5;
 }
 :global(.on-navy) .records li {
@@ -22,15 +22,20 @@
 }
 .figure figcaption {
   margin-top: 1.25rem;
-  font-size: 0.8125rem;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--mk-muted);
 }
 :global(.on-navy) .figure figcaption {
   color: rgb(255 255 255 / 0.74);
 }
+@media (min-width: 1024px) {
+  .stage > div {
+    max-width: 15rem;
+  }
+}
 /* Beside the drawing only where each record fits within its own layer; otherwise listed below it. */
-@container (min-width: 25rem) {
+@container (min-width: 30rem) {
   .stage {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
     gap: 0;

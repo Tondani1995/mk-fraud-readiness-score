@@ -8,7 +8,7 @@ const TYPE = { organisation: "Organisation", bank_account: "Bank account", phone
 const STAGES = [
   ["Fragments", (h) => `${h.path.length + 1} entities across ${h.systems.length} source systems. Each looks ordinary in the system that holds it.`],
   ["Resolve", (h) => `The records resolve to ${h.nodes.length} real-world entities: organisations, an account, a contact number, people and an address.`],
-  ["Connect", (h) => `${h.hops} verified relationships, each traceable to a source record, connect a diverted supplier payment to the household of a tender evaluator.`],
+  ["Connect", (h) => `${h.hops} verified relationships, each traceable to a record, connect a diverted supplier payment to a tender evaluator’s household.`],
   ["Decide", (h) => `${h.alerts.length} alerts route to named reviewers. ${moneyShort(h.exposure.deduplicated_zar)} at stake across ${h.exposure.transactions} transactions, each counted once. No automatic action.`],
 ];
 const ICON = {
@@ -48,21 +48,22 @@ function wrap(label, max = 20, rows = 2) {
 }
 
 // Two compositions of the same exhibit. Wide: a serpentine, two rows of four. Narrow: one vertical path with the
-// text beside it, drawn at the width it is shown at, so type keeps its stated size and nothing scrolls sideways.
+// text beside it, drawn at the width it is shown at, so type keeps its stated size and nothing scrolls sideways. It is
+// short enough to be seen whole under its stages on a phone, and its decision opens above the path, where the reader is.
 const WIDE = 640;
 function layout(width, n) {
   if (width < WIDE) {
-    const W = Math.max(240, Math.round(width)), row = 98, top = 46;
+    const W = Math.max(240, Math.round(width)), slim = W < 270, row = slim ? 56 : 62, top = 32;
     return {
-      W, H: 0, narrow: true, row, chars: Math.floor((W - 84) / 7.9),
-      pos: Array.from({ length: n }, (_, i) => ({ x: 34, y: top + i * row })),
-      frag: Array.from({ length: n }, (_, i) => ({ x: 34 + (i % 2 ? 8 : 0), y: top + i * row })),
-      dec: { x: 10, y: top + n * row - 34, w: W - 20 },
+      W, H: 0, narrow: true, slim, row, path: top + (n - 1) * row + 32, shift: 0, chars: Math.floor((W - 60) / 7.8),
+      pos: Array.from({ length: n }, (_, i) => ({ x: 26, y: top + i * row })),
+      frag: Array.from({ length: n }, (_, i) => ({ x: 26 + (i % 2 ? 8 : 0), y: top + i * row })),
+      dec: { x: 10, y: 10, w: W - 20 },
     };
   }
   const xs = [78, 238, 402, 562];
   return {
-    W: WIDE, H: 0, narrow: false,
+    W: WIDE, H: 0, narrow: false, path: 376, shift: 0,
     pos: Array.from({ length: n }, (_, i) => (i < 4 ? { x: xs[i], y: 92 } : { x: xs[7 - i], y: 262 })),
     // Fragment positions: records scattered by source system before resolution.
     frag: Array.from({ length: n }, (_, i) => ({ x: 82 + (i % 4) * 159, y: 120 + Math.floor(i / 4) * 150 + (i % 3) * 14 })),
@@ -73,7 +74,7 @@ function layout(width, n) {
 function draw(h, L, reduce) {
   const { W, pos } = L;
   const svg = el("svg", { class: "disc-svg", "data-layout": L.narrow ? "narrow" : "wide", role: "img", "aria-labelledby": "exhibitTitle discCaption", focusable: "false" });
-  const edgeLayer = el("g"), nodeLayer = el("g"), labelLayer = el("g");
+  const edgeLayer = el("g", { class: "disc-layer" }), nodeLayer = el("g"), labelLayer = el("g", { class: "disc-layer" });
   svg.append(edgeLayer, nodeLayer, labelLayer);
   const byId = Object.fromEntries(h.nodes.map((n, i) => [n.id, i]));
 
@@ -81,7 +82,7 @@ function draw(h, L, reduce) {
     let a = pos[byId[s.from]], b = pos[byId[s.to]];
     // A vertical connector starts below the upper node's name and type, so it never runs through text.
     if (L.narrow) {
-      a = { x: a.x, y: a.y + 23 }; b = { x: b.x, y: b.y - 23 };
+      a = { x: a.x, y: a.y + 17 }; b = { x: b.x, y: b.y - 17 };
     } else if (Math.abs(a.x - b.x) < 2) {
       const [top, bottom] = a.y < b.y ? [a, b] : [b, a];
       a = { x: top.x, y: top.y + 76 }; b = { x: bottom.x, y: bottom.y - 24 };
@@ -93,7 +94,7 @@ function draw(h, L, reduce) {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, vertical = Math.abs(a.x - b.x) < 2;
     // Vertical labels sit on the side of the line that faces the middle of the exhibit, so they never leave the frame.
     const inward = vertical && mx < W / 2;
-    const at = L.narrow ? [68, my + 7] : [vertical ? mx + (inward ? 10 : -10) : mx, vertical ? my : my - 18];
+    const at = L.narrow ? [54, my] : [vertical ? mx + (inward ? 10 : -10) : mx, vertical ? my : my - 18];
     const g = el("g", { class: "disc-elabel", transform: `translate(${at[0]} ${at[1]})` });
     g.style.transitionDelay = reduce ? "0s" : `${0.3 + i * 0.32}s`;
     // The relationship reads on the line; its source record is in the tooltip, the fragment cards and the list.
@@ -111,22 +112,28 @@ function draw(h, L, reduce) {
     const last = i === h.path.length;
     const f = last ? { what: "Tender evaluations", where: "Procurement", when: h.tenders ? `${h.tenders} tenders` : "" } : fragment(h.path[i]);
     if (L.narrow) {
-      const refs = wrap([f.where, f.when].filter(Boolean).join(", "), Math.floor((W - 56) / 7), 2), up = refs.length > 1 ? 7 : 0;
-      card.append(el("rect", { x: -24, y: -32 - up, width: W - 28, height: 64 + up * 2 }), el("text", { x: -8, y: -6 - up, class: "disc-sys" }, f.what));
-      refs.forEach((l, k) => card.append(el("text", { x: -8, y: 15 - up + k * 17, class: "disc-ref" }, l)));
+      const when = L.slim ? f.when.replace(/^[A-Z][a-z]+ (?=\d{4}$)/, "") : f.when;
+      card.append(el("rect", { x: -16, y: -25, width: W - 28, height: 50 }), el("text", { x: -4, y: -4, class: "disc-sys" }, f.what),
+        el("text", { x: -4, y: 14, class: "disc-ref" }, [f.where, when].filter(Boolean).join(", ")));
     }
     else card.append(el("rect", { x: -76, y: -28, width: 152, height: 56 }),
       el("text", { "text-anchor": "middle", y: -9, class: "disc-sys" }, f.what),
       el("text", { "text-anchor": "middle", y: 6, class: "disc-ref" }, f.where),
       el("text", { "text-anchor": "middle", y: 20, class: "disc-ref" }, f.when));
     const ent = el("g", { class: "disc-entity" });
-    ent.append(el("circle", { r: 21, class: "disc-dot" }),
+    ent.append(el("circle", { r: L.narrow ? 15.5 : 21, class: "disc-dot" }),
       el("path", { d: ICON[n.type] || "M-5 0h10", class: "disc-icon" }));
-    const lines = wrap(n.label, L.narrow ? L.chars : 20, 3);
     const kind = n.role ? `${TYPE[n.type]} · ${n.role.replace("_", " ")}` : TYPE[n.type] || n.type;
-    const [tx, ty, anchor] = L.narrow ? [34, [-2, -11, -19][lines.length - 1], "start"] : [0, 41, "middle"];
-    lines.forEach((l, k) => ent.append(el("text", { "text-anchor": anchor, x: tx, y: ty + k * 17, class: "disc-name" }, l)));
-    ent.append(el("text", { "text-anchor": anchor, x: tx, y: ty + lines.length * 17 + 1, class: "disc-type" }, kind));
+    if (L.narrow) {
+      // A name too long for its line finishes on the second, before the kind of entity, so every row keeps one height.
+      const [first, ...rest] = wrap(n.label.replace("(Pty) Ltd", "(Pty)\u00a0Ltd"), L.chars, 3);
+      ent.append(el("text", { x: 28, y: -4, class: "disc-name" }, first),
+        el("text", { x: 28, y: 13, class: "disc-type" }, rest.length ? `${rest.join(" ")} · ${kind}` : kind));
+    } else {
+      const lines = wrap(n.label, 20, 3);
+      lines.forEach((l, k) => ent.append(el("text", { "text-anchor": "middle", x: 0, y: 41 + k * 17, class: "disc-name" }, l)));
+      ent.append(el("text", { "text-anchor": "middle", x: 0, y: 41 + lines.length * 17 + 1, class: "disc-type" }, kind));
+    }
     g.append(card, ent);
     nodeLayer.append(g);
     return g;
@@ -143,26 +150,29 @@ function draw(h, L, reduce) {
   const cols = L.narrow ? Math.floor((D.w - 32) / 6.9) : 200;
   let y = 28;
   const put = (text, cls, step, max) => { for (const l of wrap(text, max, 6)) { dec.append(el("text", { x: 16, y, class: cls }, l)); y += step; } };
-  put(`${h.alerts.length} alerts · ${moneyShort(h.exposure.deduplicated_zar)} at stake`, "disc-dtitle", 20, L.narrow ? Math.floor(cols * .72) : 80);
+  put(`${h.alerts.length} alerts · ${moneyShort(h.exposure.deduplicated_zar)} at stake`, "disc-dtitle", 20, L.narrow ? Math.floor(cols * .78) : 80);
   put(`Adding the alerts up would show ${moneyShort(h.exposure.naive_zar)}; payments they share are counted once.`, "disc-dsub", 17, cols);
   let chipLines = 1;
   const chipsTop = y + (L.narrow ? 14 : 10);
+  let below = chipsTop;
   h.alerts.slice(0, 3).forEach((a, k) => {
-    const chip = el("g", { transform: `translate(${L.narrow ? 16 : 16 + k * 190} ${L.narrow ? chipsTop + k * 44 : chipsTop})` });
+    const chip = el("g", { transform: `translate(${L.narrow ? 16 : 16 + k * 190} ${L.narrow ? below : chipsTop})` });
     chip.append(el("rect", { width: 58, height: 20, y: -14, class: `disc-p ${a.priority.toLowerCase()}` }),
       el("text", { x: 29, y: 1, "text-anchor": "middle", class: "disc-ptext" }, prioWord(a.priority)));
     const lines = wrap(a.scenario, L.narrow ? Math.floor((D.w - 98) / 6.9) : 17, 3);
     chipLines = Math.max(chipLines, lines.length);
+    below += lines.length * 16 + 14;
     lines.forEach((l, j) => chip.append(el("text", { x: 66, y: 1 + j * 16, class: "disc-atext" }, l)));
     dec.append(chip);
   });
-  y = chipsTop + (L.narrow ? Math.min(3, h.alerts.length) * 44 + 4 : chipLines * 16 + 8);
+  y = L.narrow ? below + 2 : chipsTop + chipLines * 16 + 8;
   put("Each goes to a named reviewer; any consequential action needs a second person.", "disc-dsub", 17, cols);
   panel.setAttribute("height", y);
-  L.H = D.y + y + 10;
+  if (L.narrow) L.shift = D.y + y + 4;
+  L.H = L.narrow ? L.shift + L.path : D.y + y + 10;
   svg.setAttribute("viewBox", `0 0 ${W} ${L.H}`);
   svg.append(decPos);
-  return { svg, nodes, edges, L };
+  return { svg, nodes, edges, layers: [edgeLayer, labelLayer], L };
 }
 
 export function mountHero(root, h) {
@@ -180,10 +190,14 @@ export function mountHero(root, h) {
   function set(s, announce = true) {
     stage = s;
     view.svg.dataset.stage = String(s);
+    // The space for the decision opens with the decision, so the earlier stages end where their records end.
+    view.svg.setAttribute("viewBox", `0 0 ${view.L.W} ${s < 3 ? view.L.path : view.L.H}`);
+    const down = s === 3 ? view.L.shift : 0;
+    view.layers.forEach((g) => { g.style.transform = `translateY(${down}px)`; });
     view.nodes.forEach((g, i) => {
       const p = s === 0 ? view.L.frag[i] : view.L.pos[i];
-      g.setAttribute("transform", `translate(${p.x} ${p.y})`);
-      g.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      g.setAttribute("transform", `translate(${p.x} ${p.y + down})`);
+      g.style.transform = `translate(${p.x}px, ${p.y + down}px)`;
     });
     view.edges.forEach((line) => line.setAttribute("stroke-dashoffset", s >= 2 ? 0 : line.getAttribute("stroke-dasharray")));
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.stage === s)));

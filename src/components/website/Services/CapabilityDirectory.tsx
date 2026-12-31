@@ -6,8 +6,8 @@ import { CAPABILITIES } from '@/lib/website/capabilities';
 import styles from './Services.module.css';
 
 /**
- * The service directory. Every service is readable without interaction; the index stays in view and
- * reports which capability is being read. It is a set of entry points, so it carries no numbers.
+ * The service directory. Every service is named without interaction and described when it is opened;
+ * the index stays in view and reports which capability is being read. It is a set of entry points, so it carries no numbers.
  */
 export function CapabilityDirectory({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
