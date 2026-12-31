@@ -29,7 +29,7 @@ This is an implementation register, not a claim of client production certificati
 
 | # | Correction | Implementation and verification target |
 | --- | --- | --- |
-| 17 | Live deadline classification | `slaStatus` defaults to current SAST date; explicit-date tests cover due/overdue and day boundaries. |
+| 17 | Deadline classification | Revised 31 December 2026. `slaStatus` reads each deadline at the dataset's `as_of` date, which the page states, and has no default. The earlier use of the current SAST date made all 11 fixed example alerts overdue from 4 December. Explicit-date tests cover on track, due and overdue. |
 | 18 | Conflicting business keys | Shared index quarantines non-identical same-key records, including different source IDs; canonical equality handles reordered object fields. Input permutation tests preserve the result. |
 | 19 | Invalid scalars/dates/accounts | Null, strings, negative/non-finite values, invalid date ranges and blank beneficiary identifiers are unassessable, never zero or an ordinary clean comparison. |
 | 20 | Cumulative entitlement | Refund and loyalty ledgers consume remaining entitlement in stable event order, include prior references, apply approved adjustments and validate single-use reversals. Entitlement-window/as-of limits are stated. |

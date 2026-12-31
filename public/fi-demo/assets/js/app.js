@@ -88,9 +88,9 @@ railNav.addEventListener("click", (event) => {
   const link = event.target.closest("a");
   if (menuOpen() && link && !event.metaKey && !event.ctrlKey && !event.shiftKey && link.getAttribute("aria-current") === "page") setMenu(false, true);
 });
-// Viewing clock only; historical evidence dates and scenario/SLA calculations are unchanged.
+// Viewing clock only. Evidence, scenarios and review deadlines are read at the date the evidence was assessed.
 const decisionTime=document.getElementById("asOf");
-function updateDecisionTime(){decisionTime.textContent=viewingDecisionTime();decisionTime.title="Current South African viewing time. Evidence assessed as at 01 Dec 2026 for Northvale; sector views identify their reporting cohorts. The clock does not recalculate evidence.";}
+function updateDecisionTime(){decisionTime.textContent=viewingDecisionTime();decisionTime.title="Current South African viewing time. Evidence assessed as at 01 Dec 2026 for Northvale; sector views identify their reporting cohorts. The clock does not change the evidence or the review deadlines.";}
 updateDecisionTime();
 setInterval(updateDecisionTime,1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateDecisionTime();});

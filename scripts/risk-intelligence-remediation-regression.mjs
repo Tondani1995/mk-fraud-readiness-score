@@ -6,16 +6,18 @@ import {assessRetail,retailPortfolio,RETAIL_RULES} from '../public/fi-demo/asset
 import {assessInsurance} from '../public/fi-demo/assets/js/lib/insurance-enterprise.js';
 import {integrateMethodology,mergeSourceTables} from '../public/fi-demo/assets/js/lib/enterprise-methodology.js';
 import {indexBy,amountEqual,excess,validDate} from '../public/fi-demo/assets/js/lib/data-integrity.js';
-import {dedupedExposure,slaStatus} from '../public/fi-demo/assets/js/lib/reconcile.js';
+import {dedupedExposure,slaStatus,deadlineReached} from '../public/fi-demo/assets/js/lib/reconcile.js';
 import {reviewDecision,mergeCaseDefinitions,mergeSectorCases,canReceiveReferral} from '../public/fi-demo/assets/js/lib/review-workflow.js';
 import {simulate,route} from '../public/fi-demo/assets/js/lib/decision.js';
 import {managementPack} from '../public/fi-demo/assets/js/lib/evidence-pack.js';
 const read=p=>readFileSync(p,'utf8'),fixture=n=>JSON.parse(read('public/fi-demo/data/industry/'+n+'.json')),clone=structuredClone;
 const base=fixture('retail'),ext=fixture('retail-enterprise'),insurance=fixture('insurance'),insExt=fixture('insurance-enterprise');
 const why='Reconciled the named source records and recorded the next accountable review.';
-test('17: review dates use the supplied/current SAST date, never the frozen evidence date',()=>{
- assert.equal(slaStatus({sla_due:'2026-12-02'},'2026-12-02'),'Due today');assert.equal(slaStatus({sla_due:'2026-12-01'},'2026-12-02'),'Overdue');
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());assert.equal(slaStatus({sla_due:today}),'Due today');
+// Item 17 first read deadlines at the visitor's own date. The example's dates are fixed, so from 4 December 2026 every alert was overdue.
+test('17: review deadlines are read at the stated evidence date, and never fall back to the visitor\'s clock',()=>{
+ assert.equal(slaStatus({sla_due:'2026-12-02'},'2026-12-02'),'Due');assert.equal(slaStatus({sla_due:'2026-12-03'},'2026-12-02'),'On track');assert.equal(slaStatus({sla_due:'2026-12-01'},'2026-12-02'),'Overdue');
+ assert.equal(slaStatus({sla_due:'2026-12-02'}),'—');assert.equal(deadlineReached({sla_due:'2026-12-02'}),false);
+ for(const view of ['overview','alerts']){const source=read('public/fi-demo/assets/js/views/'+view+'.js');assert.doesNotMatch(source,/slaStatus\(a\)|deadlineReached\(a\)/);assert.ok(source.includes('as_of.slice(0, 10)'));}
 });
 test('18: conflicting business keys quarantine the comparison independently of array order',()=>{
  for(const reverse of [false,true]){const x=clone(ext);x.tables.authorisation.push({...x.tables.authorisation[0],id:'other-source-id',approved_amount:5000});if(reverse)x.tables.authorisation.reverse();const r=assessRetail('payments',base,x);assert.equal(r.rows.find(r=>r.id==='PAY-001').delta,null);assert.ok(r.missing.some(r=>r.id==='PAY-001'));assert.ok(!r.candidates.some(r=>r.id==='PAY-001'));}

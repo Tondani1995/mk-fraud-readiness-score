@@ -49,9 +49,12 @@ export function outcomesByMonth(history) {
   return [...m.values()].sort((a, b) => a.month.localeCompare(b.month));
 }
 
-export function slaStatus(alert, today = new Intl.DateTimeFormat("en-CA", {timeZone:"Africa/Johannesburg",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())) {
-  if (!alert.sla_due) return "—";
-  if (alert.sla_due < today) return "Overdue";
-  if (alert.sla_due === today) return "Due today";
+// A deadline is read at the date the example's evidence was assessed, as the page states. The records are fixed, so the
+// visitor's own date would make every one of them overdue. The date is required: there is no fall back to today.
+export function slaStatus(alert, asAt) {
+  if (!alert.sla_due || !asAt) return "—";
+  if (alert.sla_due < asAt) return "Overdue";
+  if (alert.sla_due === asAt) return "Due";
   return "On track";
 }
+export const deadlineReached = (alert, asAt) => ["Overdue", "Due"].includes(slaStatus(alert, asAt));

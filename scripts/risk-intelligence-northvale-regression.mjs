@@ -21,7 +21,9 @@ test("Northvale baseline byte identity and referential integrity",()=>{
 test("portfolio and review history reconcile without double counting",()=>{
  const a=alerts.alerts,exp=dedupedExposure(a);assert.equal(a.length,11);assert.equal(exp.total,14382580);assert.equal(exp.naive,18600580);assert.equal(exp.rows,70);assert.deepEqual(exp.conflicts,[]);
  assert.equal(Object.values(byPriority(a)).reduce((x,y)=>x+y,0),11);
- assert.equal(a.filter(a=>slaStatus(a)==="Overdue").length,1);
+ // Deadlines are read at the dataset's own date, so the expected counts do not change as real time passes.
+ const asOf=alerts.as_of.slice(0,10);assert.equal(asOf,"2026-12-01");
+ const statuses=a.map(a=>slaStatus(a,asOf));assert.equal(statuses.filter(s=>s==="Overdue").length,1);assert.equal(statuses.filter(s=>s==="On track").length,10);
  assert.equal(cases.cases.filter(c=>c.status==="Pending supervisory review").length,1);
  assert.equal(outcomesByMonth(history.history).reduce((s,m)=>s+m.total,0),240);
 });
