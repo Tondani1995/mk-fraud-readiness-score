@@ -1,6 +1,6 @@
 import {reviewForm,bindReview} from "../lib/review-workflow.js";
 import { esc, money, date, REC, FAMILY, PROFILE, PRIORITY, KIND, label, prioChip, prioWord, riskText, sentence, sourceRecords } from "../lib/format.js";
-import { slaStatus } from "../lib/reconcile.js";
+import { slaStatus, deadlineReached } from "../lib/reconcile.js";
 import { weightBarPercent } from "../lib/presentation.js";
 
 const STATUS = ["New", "Assigned", "In investigation", "In review", "Pending supervisory review", "Escalated for time-critical review", "Awaiting recovery", "Closed"];
@@ -16,12 +16,12 @@ function current(a, ctx) {
 }
 
 export async function render(el, r, ctx) {
-  const [{ alerts, reasons, entity_labels: labels },{cases}] = await Promise.all([ctx.load("org/alerts.json"),ctx.load("org/cases.json")]);
+  const [{ alerts, reasons, entity_labels: labels, as_of },{cases}] = await Promise.all([ctx.load("org/alerts.json"),ctx.load("org/cases.json")]);
   if (r.arg) return detail(el, alerts.find((a) => a.id === r.arg), reasons, ctx, labels,{alerts,cases});
-  const rows = alerts.map((a) => current(a, ctx));
+  const rows = alerts.map((a) => current(a, ctx)), asAt = as_of.slice(0, 10);
   const scen = [...new Set(rows.map((a) => a.scenario))].sort();
   el.innerHTML = `
-  <div class="view-head"><div><h1>Alert queue</h1><p>Ranked by intervention priority, then review deadline. Priority combines the evidence route with financial materiality and operational impact.</p></div></div>
+  <div class="view-head"><div><h1>Alert queue</h1><p>Ranked by intervention priority, then review deadline. Priority combines the evidence route with financial materiality and operational impact. Deadlines are read as at ${date(asAt)}, when this example's evidence was assessed.</p></div></div>
   <div class="filters panel">
     <div class="field"><label for="fp">Priority</label><select id="fp"><option value="">All</option>${Object.entries(PRIORITY).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
     <div class="field"><label for="fs">Status</label><select id="fs"><option value="">Open</option>${STATUS.map((s) => `<option>${s}</option>`).join("")}<option value="*">All</option></select></div>
@@ -33,7 +33,7 @@ export async function render(el, r, ctx) {
   if (r.query.get("deadline")==="due") el.querySelector("#fd").value="due";
   const draw = () => {
     const p = el.querySelector("#fp").value, s = el.querySelector("#fs").value, c = el.querySelector("#fc").value;
-    const list = rows.filter((a) => (!p || a.result.intervention_priority === p) && (s === "*" || (s ? a.status === s : a.status !== "Closed")) && (!c || a.scenario === c) && (!el.querySelector("#fd").value || ["Overdue","Due today"].includes(slaStatus(a))))
+    const list = rows.filter((a) => (!p || a.result.intervention_priority === p) && (s === "*" || (s ? a.status === s : a.status !== "Closed")) && (!c || a.scenario === c) && (!el.querySelector("#fd").value || deadlineReached(a, asAt)))
       .sort((x, y) => (x.result.intervention_priority || "P9").localeCompare(y.result.intervention_priority || "P9") || x.sla_due.localeCompare(y.sla_due));
     el.querySelector("#qcount").textContent = `${list.length} alert${list.length === 1 ? "" : "s"}`;
     el.querySelector("#qbody").innerHTML = list.map((a) => `<tr class="clickable" data-id="${esc(a.id)}">
@@ -42,7 +42,7 @@ export async function render(el, r, ctx) {
       <td>${esc(label(REC, a.result.recommendation))}</td><td class="num">${riskText(a.result.fraud_risk)}</td>
       <td>${esc(a.result.evidence_confidence_band)}</td><td class="num">${money(a.result.exposure_zar)}</td>
       <td>${esc(a.status)}${a.assignee ? `<br><span class="muted small">${esc(ctx.analysts[a.assignee] || a.assignee)}</span>` : ""}</td>
-      <td>${date(a.sla_due)}<br><span class="small ${slaStatus(a) === "On track" ? "muted" : ""}">${slaStatus(a)}</span></td></tr>`).join("") || '<tr><td colspan="8" class="empty">No alerts match these filters.</td></tr>';
+      <td>${date(a.sla_due)}<br><span class="small ${slaStatus(a, asAt) === "On track" ? "muted" : ""}">${slaStatus(a, asAt)}</span></td></tr>`).join("") || '<tr><td colspan="8" class="empty">No alerts match these filters.</td></tr>';
     el.querySelectorAll("tr[data-id]").forEach((tr) => tr.addEventListener("click", (e) => { if (e.target.tagName !== "A") ctx.go(`#/alerts/${encodeURIComponent(tr.dataset.id)}`); }));
   };
   el.querySelectorAll("select").forEach((s) => s.addEventListener("change", draw));

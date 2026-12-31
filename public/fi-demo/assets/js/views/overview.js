@@ -1,16 +1,17 @@
 import {bindManagementPack} from "../lib/evidence-pack.js";
 import { esc, money, moneyShort, date, REC, label, prioChip, prioWord } from "../lib/format.js";
-import { dedupedExposure, byPriority, concentration, sharedEntities, outcomesByMonth, slaStatus } from "../lib/reconcile.js";
+import { dedupedExposure, byPriority, concentration, sharedEntities, outcomesByMonth, slaStatus, deadlineReached } from "../lib/reconcile.js";
 
 export async function render(el, r, ctx) {
-  const [{ alerts, entity_labels: labels }, { cases }, { history }] = await Promise.all([ctx.load("org/alerts.json"), ctx.load("org/cases.json"), ctx.load("org/history.json")]);
-  const open = alerts.filter((a) => (ctx.override("alert", a.id).status || a.status) !== "Closed");
+  const [{ alerts, entity_labels: labels, as_of }, { cases }, { history }] = await Promise.all([ctx.load("org/alerts.json"), ctx.load("org/cases.json"), ctx.load("org/history.json")]);
+  const asAt = as_of.slice(0, 10);
+  // A due date changed in this session counts here as it does in the queue.
+  const open = alerts.filter((a) => (ctx.override("alert", a.id).status || a.status) !== "Closed").map((a) => ({ ...a, sla_due: ctx.override("alert", a.id).due || a.sla_due }));
   const exp = dedupedExposure(open);
   const pri = byPriority(open);
   const pendingCases=cases.filter(c=>(ctx.override("case",c.id).status||c.status)==="Pending supervisory review");
   const pendingSup=pendingCases.length;
-  const deadlineAlerts=open.filter(a=>["Overdue","Due today"].includes(slaStatus(a))).sort((a,b)=>a.sla_due.localeCompare(b.sla_due));
-  const overdue=deadlineAlerts.length;
+  const deadlineAlerts=open.filter(a=>deadlineReached(a,asAt)).sort((a,b)=>a.sla_due.localeCompare(b.sla_due));
   const priorities=open.filter(a=>["P1","P2"].includes(a.result.intervention_priority)).sort((a,b)=>a.result.intervention_priority.localeCompare(b.result.intervention_priority)||a.sla_due.localeCompare(b.sla_due));
   const byScenario = concentration(open, (a) => a.scenario);
   const maxExp = Math.max(1, ...byScenario.map((x) => x.exposure || 0));
@@ -25,10 +26,10 @@ export async function render(el, r, ctx) {
     <a class="btn secondary small" href="#/alerts">Open the alert queue</a></div>
   <section class="executive-summary" aria-label="Management summary">
     <div class="exposure-lead"><span class="eyebrow">Financial exposure under review</span><div class="exposure-number" title="${esc(money(exp.total))}">${exp.total===null?"Not assessed":moneyShort(exp.total)}</div><p>${exp.rows} distinct transaction records. Exposure is not a confirmed loss.</p><details><summary>How this is calculated</summary><p>Summing the individual alerts gives ${moneyShort(exp.naive)}. The portfolio figure counts shared transaction records once.${exp.conflicts.length ? " Conflicting amounts prevent a reliable total." : ""}</p></details></div>
-    <div class="executive-metrics"><a href="#/alerts" class="exec-metric"><span>Open alerts</span><strong>${open.length}</strong><small>${pri.P1} critical · ${pri.P2} high priority</small></a><a href="#/alerts?deadline=due" class="exec-metric"><span>Review deadline reached</span><strong>${overdue}</strong><small>${deadlineAlerts.filter(a=>slaStatus(a)==="Overdue").length} overdue · ${deadlineAlerts.filter(a=>slaStatus(a)==="Due today").length} due today</small></a><a href="#/cases" class="exec-metric"><span>Awaiting supervisory decision</span><strong>${pendingSup}</strong><small>Cases requiring independent oversight</small></a></div>
+    <div class="executive-metrics"><a href="#/alerts" class="exec-metric"><span>Open alerts</span><strong>${open.length}</strong><small>${pri.P1} critical · ${pri.P2} high priority</small></a><a href="#/alerts?deadline=due" class="exec-metric"><span>Review deadline reached</span><strong>${deadlineAlerts.length}</strong><small>${deadlineAlerts.filter(a=>slaStatus(a,asAt)==="Overdue").length} overdue · ${deadlineAlerts.filter(a=>slaStatus(a,asAt)==="Due").length} due, as at ${esc(date(asAt))}</small></a><a href="#/cases" class="exec-metric"><span>Awaiting supervisory decision</span><strong>${pendingSup}</strong><small>Cases requiring independent oversight</small></a></div>
   </section>
   <section class="panel decision-desk"><div class="section-line"><div><span class="eyebrow">Decision agenda</span><h2>What needs attention</h2></div><a href="#/alerts">View all alerts <span aria-hidden="true">→</span></a></div>
-    <div class="decision-columns"><div><h3>Reviews at or past deadline</h3>${deadlineAlerts.length?deadlineAlerts.map(a=>`<a class="decision-item" href="#/alerts/${encodeURIComponent(a.id)}"><span class="decision-title">${esc(a.title)}</span><span class="small muted">${esc(a.owner)} · ${esc(date(a.sla_due))}</span><span class="decision-state">${esc(slaStatus(a))}</span></a>`).join(""):'<p class="decision-empty">No open alerts are at or past their review deadline.</p>'}</div><div><h3>Supervisory decisions</h3>${pendingCases.length?pendingCases.map(c=>`<a class="decision-item" href="#/cases/${encodeURIComponent(c.id)}"><span class="decision-title">${esc(c.title)}</span><span class="small muted">${esc(ctx.analysts[c.supervisor]||c.supervisor)}</span><span class="decision-state neutral">Awaiting review</span></a>`).join(""):'<p class="decision-empty">No cases await a supervisory decision.</p>'}</div></div>
+    <div class="decision-columns"><div><h3>Reviews at or past deadline</h3>${deadlineAlerts.length?deadlineAlerts.map(a=>`<a class="decision-item" href="#/alerts/${encodeURIComponent(a.id)}"><span class="decision-title">${esc(a.title)}</span><span class="small muted">${esc(a.owner)} · ${esc(date(a.sla_due))}</span><span class="decision-state">${esc(slaStatus(a,asAt))}</span></a>`).join(""):'<p class="decision-empty">No open alerts are at or past their review deadline.</p>'}</div><div><h3>Supervisory decisions</h3>${pendingCases.length?pendingCases.map(c=>`<a class="decision-item" href="#/cases/${encodeURIComponent(c.id)}"><span class="decision-title">${esc(c.title)}</span><span class="small muted">${esc(ctx.analysts[c.supervisor]||c.supervisor)}</span><span class="decision-state neutral">Awaiting review</span></a>`).join(""):'<p class="decision-empty">No cases await a supervisory decision.</p>'}</div></div>
   </section>
   <div class="grid g-main">
     <div class="panel"><h2>Exposure by scenario</h2><p class="sub">Open alerts. Amounts deduplicated within each scenario. Scenario groups overlap: do not add these bars to obtain a portfolio total. Amounts are not confirmed losses or savings.</p>
