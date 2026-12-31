@@ -9,9 +9,12 @@ const sizes=[[390,844],[768,1024],[1024,768],[1100,768],[1280,900],[1440,900],[1
 const results=[],timings=[];
 const profile={'PR-01':'50to250','PR-12':'50to250m','PR-02':'private','PR-13':'retail','PR-04':'board','PR-03':'no','PR-05':'no','PR-06':'no','PR-07':'no','PR-08':'yes','PR-09':'no','PR-10':'no','PR-11':'yes'};
 async function main(){
- const browser=await chromium.launch({headless:true});
+ let browser;
  try {
  for(const [w,h] of sizes){
+  // A fresh browser for each size. Without a graphics card the models are drawn slowly on the processor, and drawing still
+  // queued from the full 1440 journey made the browser refuse the next size's first screenshot.
+  browser=await chromium.launch({headless:true});
   const ctx=await browser.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));const assertLayout=async()=>{
     const m=await p.evaluate(()=>{const b=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x,w:r.width,y:r.y,h:r.height,visible:r.width>0&&getComputedStyle(e).display!=='none'};};return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,entry:b('.assessment-session-entry'),instrument:b('.question-instrument'),rail:b('[data-review-areas]'),companion:b('[data-review-context]'),progress:b('.instrument-progress'),prompt:b('[data-question-stage] h1'),choices:b('.review-response-grid'),columns:getComputedStyle(document.querySelector('.review-response-grid')).gridTemplateColumns,wide:document.querySelector('.review-response-grid').dataset.wide};});
     if(m.scroll>w+1){
@@ -51,9 +54,9 @@ async function main(){
     if(i===7){const expected=await p.locator('[data-question-stage]').getAttribute('data-question-id');await p.reload({waitUntil:'networkidle'});await p.locator('[data-question-stage]').waitFor();assert.equal(await p.locator('[data-question-stage]').getAttribute('data-question-id'),expected,'resume changed current question');}
   }
   if(w===1440)assert.ok(completed,'Full journey did not reach completion');
-  assert.equal(errors.length,0,'runtime errors: '+errors.join('; '));await ctx.close();console.log('PASS '+w+'x'+h+(completed?' completed':''));
+  assert.equal(errors.length,0,'runtime errors: '+errors.join('; '));await ctx.close();await browser.close();console.log('PASS '+w+'x'+h+(completed?' completed':''));
  }
- }finally{await browser.close();fs.writeFileSync(OUT+'/measurements.json',JSON.stringify({results,timings},null,2));}
+ }finally{await browser?.close();fs.writeFileSync(OUT+'/measurements.json',JSON.stringify({results,timings},null,2));}
  console.log('SPATIAL_CERTIFICATION '+JSON.stringify({viewports:sizes.length,layoutChecks:results.length,transitions:timings.length}));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
